@@ -153,7 +153,12 @@ class ConstanciaDiplomadoController extends Controller
         }
 
         // Usar el número de registro manual si existe, sino generar automáticamente
-        $numeroRegistro = $solicitud->numero_registro ?? $this->generarNumeroRegistroDiplomado($diplomado, $tipoRegistro, $participante_id);
+        $numeroRegistro = $solicitud->numero_registro ?: $this->generarNumeroRegistroDiplomado($diplomado, $tipoRegistro, $participante_id);
+
+        if (!$solicitud->numero_registro) {
+            $solicitud->numero_registro = $numeroRegistro;
+            $solicitud->save();
+        }
 
         // Generar código QR para verificación
         $codigoQR = null;
@@ -171,8 +176,12 @@ class ConstanciaDiplomadoController extends Controller
         $tipoUsuario = $tipoRegistro; // Para compatibilidad con la plantilla
         $participante = $usuario->datos_generales; // Los datos del participante
 
+        if (!$participante) {
+            return back()->with('error', 'El usuario no tiene datos generales capturados; no es posible generar la constancia.');
+        }
+
         // Generar el PDF
-        $pdf = PDF::loadView('vistas.diplomados.pdf.constancia', compact(
+        $pdf = Pdf::loadView('vistas.diplomados.pdf.constancia', compact(
             'diplomado',
             'participante',
             'tipoUsuario',

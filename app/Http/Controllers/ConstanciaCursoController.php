@@ -56,7 +56,7 @@ class ConstanciaCursoController extends Controller
 
         return sprintf('TNM-169-%02d-%s/%03d',
             $numeroDelCurso,
-            $curso->periodo->anio,
+            $curso->periodo->anio ?? $curso->created_at->year,
             $numeroParticipante + 1
         );
     }
@@ -82,7 +82,7 @@ class ConstanciaCursoController extends Controller
 
         return sprintf('TNM-169-%02d-%s/I-%02d',
             $numeroDelCurso,
-            $curso->periodo->anio,
+            $curso->periodo->anio ?? $curso->created_at->year,
             $numeroInstructor + 1
         );
     }
