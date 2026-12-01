@@ -149,7 +149,10 @@
 
                         // Agregar participantes
                         foreach($diplomado->solicitudesParticipantes as $solicitud) {
-                            $user = $solicitud->participante->user;
+                            $user = $solicitud->participante?->user;
+                            if (!$user) {
+                                continue;
+                            }
                             $nombre = $user->datos_generales ?
                                 "{$user->datos_generales->nombre} {$user->datos_generales->apellido_paterno} {$user->datos_generales->apellido_materno}" :
                                 'Sin datos generales';
@@ -167,7 +170,10 @@
 
                         // Agregar instructores
                         foreach($diplomado->solicitudesInstructores as $solicitud) {
-                            $user = $solicitud->instructore->user;
+                            $user = $solicitud->instructore?->user;
+                            if (!$user) {
+                                continue;
+                            }
                             $nombre = $user->datos_generales ?
                                 "{$user->datos_generales->nombre} {$user->datos_generales->apellido_paterno} {$user->datos_generales->apellido_materno}" :
                                 'Sin datos generales';

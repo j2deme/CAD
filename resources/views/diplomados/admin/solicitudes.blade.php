@@ -110,9 +110,9 @@
                 @foreach ($solicitudes->solicitudesParticipantes as $solicitud_participante)
                     @if ($solicitud_participante->estatus == 0)
                         <tr>
-                            <td>{{ $solicitud_participante->participante->user->datos_generales->nombre }}</td>
-                            <td>{{ $solicitud_participante->participante->user->email }}</td>
-                            <td>{{ $solicitud_participante->participante->user->datos_generales->departamento->nombre }}</td>
+                            <td>{{ $solicitud_participante->participante?->user?->datos_generales?->nombre ?? 'Sin datos' }}</td>
+                            <td>{{ $solicitud_participante->participante?->user?->email ?? 'Sin correo' }}</td>
+                            <td>{{ $solicitud_participante->participante?->user?->datos_generales?->departamento?->nombre ?? 'Sin departamento' }}</td>
                             <td>
                                 @if ($solicitud_participante->estatus == 0)
                                     En espera
@@ -163,9 +163,9 @@
                 @foreach ($solicitudes->solicitudesInstructores as $solicitud_instructor)
                     @if ($solicitud_instructor->estatus == 0)
                         <tr>
-                            <td>{{ $solicitud_instructor->instructore->user->datos_generales->nombre }}</td>
-                            <td>{{ $solicitud_instructor->instructore->user->email }}</td>
-                            <td>{{ $solicitud_instructor->instructore->user->datos_generales->departamento->nombre }}</td>
+                            <td>{{ $solicitud_instructor->instructore?->user?->datos_generales?->nombre ?? 'Sin datos' }}</td>
+                            <td>{{ $solicitud_instructor->instructore?->user?->email ?? 'Sin correo' }}</td>
+                            <td>{{ $solicitud_instructor->instructore?->user?->datos_generales?->departamento?->nombre ?? 'Sin departamento' }}</td>
                             <td>
                                 @if ($solicitud_instructor->estatus == 0)
                                     En espera

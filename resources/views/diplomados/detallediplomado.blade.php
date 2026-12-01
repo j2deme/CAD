@@ -40,9 +40,9 @@
                     <div>
                         <span class="text-sm font-medium">{{ $modulo->nombre }}</span>
                         <div class="text-sm">
-                            <p>Instructor: {{ $modulo->instructore->user->datos_generales->nombre }}
-                                {{ $modulo->instructore->user->datos_generales->apellido_paterno }}
-                                {{ $modulo->instructore->user->datos_generales->apellido_materno }}</p>
+                            <p>Instructor: {{ $modulo->instructore?->user?->datos_generales?->nombre ?? 'Sin asignar' }}
+                                {{ $modulo->instructore?->user?->datos_generales?->apellido_paterno }}
+                                {{ $modulo->instructore?->user?->datos_generales?->apellido_materno }}</p>
                             <p>Inicio: {{ \Carbon\Carbon::parse($modulo->fecha_inicio)->format('d/m/Y') }}</p>
                             <p>Término: {{ \Carbon\Carbon::parse($modulo->fecha_termino)->format('d/m/Y') }}</p>
                         </div>

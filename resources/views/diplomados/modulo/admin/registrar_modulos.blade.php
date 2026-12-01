@@ -75,7 +75,9 @@
                     >
                         <option value="" disabled selected>Seleccione un instructor</option>
                         @foreach($instructores as $instructor)
-                            <option value="{{ $instructor->instructore->id }}">{{ $instructor->instructore->user->datos_generales->nombre}} {{ $instructor->instructore->user->datos_generales->apellido_paterno}} {{ $instructor->instructore->user->datos_generales->apellido_materno}}</option>
+                            @if($instructor->instructore)
+                            <option value="{{ $instructor->instructore->id }}">{{ $instructor->instructore->user?->datos_generales?->nombre ?? 'Sin datos' }} {{ $instructor->instructore->user?->datos_generales?->apellido_paterno }} {{ $instructor->instructore->user?->datos_generales?->apellido_materno }}</option>
+                            @endif
                         @endforeach
                     </select>
                 </div>

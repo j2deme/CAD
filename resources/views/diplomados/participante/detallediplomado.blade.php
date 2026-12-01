@@ -13,7 +13,7 @@
                     $fechaInicio = \Carbon\Carbon::parse($modulo->fecha_inicio);
                     $fechaTermino = \Carbon\Carbon::parse($modulo->fecha_termino);
 
-                    $calificacion = $modulo->calificacionesModulos->where('participante_id', $user->participante->id)->first();
+                    $calificacion = $modulo->calificacionesModulos->where('participante_id', $user->participante?->id)->first();
 
                     // Determinar el estilo según las fechas
                     if ($fechaActual->lt($fechaInicio)) {
@@ -45,7 +45,7 @@
                     <div>
                         <span class="text-sm font-medium">{{ $modulo->nombre }}</span>
                         <div class="text-sm">
-                            <p>Instructor: {{ $modulo->instructore->user->datos_generales->nombre }} {{ $modulo->instructore->user->datos_generales->apellido_paterno }} {{ $modulo->instructore->user->datos_generales->apellido_materno }}</p>
+                            <p>Instructor: {{ $modulo->instructore?->user?->datos_generales?->nombre ?? 'Sin asignar' }} {{ $modulo->instructore?->user?->datos_generales?->apellido_paterno }} {{ $modulo->instructore?->user?->datos_generales?->apellido_materno }}</p>
                             <p>Inicio: {{ $modulo->fecha_inicio }}</p>
                             <p>Término: {{ $modulo->fecha_termino }}</p>
                         </div>
