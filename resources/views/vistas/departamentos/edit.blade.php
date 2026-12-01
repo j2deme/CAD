@@ -22,11 +22,21 @@
                 <x-input-label for="jefe_departamento" value="Jefe Departamento" />
                 <select name="jefe_departamento" id="jefe_departamento"
                         class="block mt-1 w-full border-black focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
-                        @foreach ($usuarios as $usuario)
-                        <option value="{{$usuario->user->id}}" {{ $departamento->user_id == $usuario->user->id ? 'selected' : '' }}>
-                            {{$usuario->user->datos_generales->nombre}} {{$usuario->user->datos_generales->apellido_paterno}} {{$usuario->user->datos_generales->apellido_materno}}
+                        @forelse ($usuarios as $usuario)
+                        @php
+                            $datos = $usuario->user?->datos_generales;
+                            $nombre = trim(
+                                ($datos->nombre ?? '') . ' ' .
+                                ($datos->apellido_paterno ?? '') . ' ' .
+                                ($datos->apellido_materno ?? '')
+                            );
+                        @endphp
+                        <option value="{{ $usuario->user->id }}" {{ $departamento->user_id == $usuario->user->id ? 'selected' : '' }}>
+                            {{ $nombre !== '' ? $nombre : $usuario->user->email }}
                         </option>
-                        @endforeach
+                        @empty
+                        <option value="">No hay jefes de departamento disponibles</option>
+                        @endforelse
                 </select>
             </div>
 

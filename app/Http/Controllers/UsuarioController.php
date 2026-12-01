@@ -23,7 +23,6 @@ class UsuarioController extends Controller
 {
     // Usuario actual
     $user = Auth::user();
-    $rolesPermitidos = ['Admin/CAD', 'Jefe de departamento', 'Instructor', 'Subdirector académico'];
 
     // Filtros del buscador
     $busqueda = $request->input('busqueda');
@@ -156,8 +155,31 @@ class UsuarioController extends Controller
             'roles.*' => 'exists:roles,id', // Validación para cada rol
         ]);
 
+        $usuario = User::with(['datos_generales', 'roles'])->findOrFail($id);
+        $nuevoDepartamentoId = (int) $validated['departamento'];
+
+        // Departamento del que el usuario es jefe actualmente (si aplica)
+        $departamentoActualJefe = Departamento::where('user_id', $usuario->id)->first();
+
+        // Si el usuario quedará como jefe, el departamento destino debe estar libre
+        $rolJefe = Role::where('nombre', Role::JEFE_DEPARTAMENTO)->first();
+        $rolesSolicitados = $request->filled('roles') ? $validated['roles'] : [];
+        $seraJefe = $rolJefe && in_array($rolJefe->id, $rolesSolicitados);
+
+        if ($seraJefe) {
+            $destinoOcupado = Departamento::where('id', $nuevoDepartamentoId)
+                ->whereNotNull('user_id')
+                ->where('user_id', '!=', $usuario->id)
+                ->exists();
+
+            if ($destinoOcupado) {
+                return back()
+                    ->with('error', 'El departamento seleccionado ya tiene un jefe asignado.')
+                    ->withInput();
+            }
+        }
+
         // Actualizar el usuario
-        $usuario = User::findOrFail($id);
         $usuario->email = $validated['email'];
         $usuario->tipo = $validated['tipo_usuario'];
 
@@ -167,23 +189,23 @@ class UsuarioController extends Controller
         $usuario->save();
 
         // Actualizar los datos generales
-        $datosGenerales = $usuario->datos_generales;
+        $datosGenerales = $usuario->datos_generales ?? new \App\Models\Datos_generale(['user_id' => $usuario->id]);
         $datosGenerales->nombre = $validated['nombre'];
-        $datosGenerales->apellido_paterno = $validated['apellidoP'];
-        $datosGenerales->apellido_materno = $validated['apellidoM'];
-        $datosGenerales->fecha_nacimiento = $validated['fecha_nacimiento'];
-        $datosGenerales->curp = $validated['curp'];
-        $datosGenerales->rfc = $validated['rfc'];
-        $datosGenerales->telefono = $validated['telefono'];
+        $datosGenerales->apellido_paterno = $validated['apellidoP'] ?? null;
+        $datosGenerales->apellido_materno = $validated['apellidoM'] ?? null;
+        $datosGenerales->fecha_nacimiento = $validated['fecha_nacimiento'] ?? null;
+        $datosGenerales->curp = $validated['curp'] ?? null;
+        $datosGenerales->rfc = $validated['rfc'] ?? null;
+        $datosGenerales->telefono = $validated['telefono'] ?? null;
         $datosGenerales->departamento_id = $validated['departamento'];
         $datosGenerales->save();
 
         // Asignar roles al usuario
-        $role_instructor = Role::where('nombre', 'Instructor')->first();
+        $role_instructor = Role::where('nombre', Role::INSTRUCTOR)->first();
         if ($request->filled('roles')) {
             $usuario->roles()->sync($validated['roles']);
 
-            if (in_array($role_instructor->id, $validated['roles'])) {
+            if ($role_instructor && in_array($role_instructor->id, $validated['roles'])) {
                 // Si el usuario no tiene un registro de instructor, lo crea
                 if (!$usuario->instructor()->exists()) {
                     $usuario->instructor()->create(['user_id' => $usuario->id]);
@@ -191,6 +213,30 @@ class UsuarioController extends Controller
             }
         } else {
             $usuario->roles()->detach();
+        }
+
+        // Mantener sincronizada la jefatura con la adscripción del usuario
+        $usuario->refresh();
+        $esJefe = $usuario->roles->contains(function ($rol) {
+            return Role::normalizar($rol->nombre) === Role::normalizar(Role::JEFE_DEPARTAMENTO);
+        });
+
+        if ($esJefe) {
+            // Liberar la jefatura anterior cuando el usuario cambia de departamento
+            if ($departamentoActualJefe && $departamentoActualJefe->id !== $nuevoDepartamentoId) {
+                $departamentoActualJefe->user_id = null;
+                $departamentoActualJefe->save();
+            }
+
+            $nuevoDepartamento = Departamento::find($nuevoDepartamentoId);
+            if ($nuevoDepartamento && !$nuevoDepartamento->user_id) {
+                $nuevoDepartamento->user_id = $usuario->id;
+                $nuevoDepartamento->save();
+            }
+        } elseif ($departamentoActualJefe) {
+            // El usuario dejó de tener el rol de jefe
+            $departamentoActualJefe->user_id = null;
+            $departamentoActualJefe->save();
         }
 
         return Redirect::route('usuario_datos.index', $usuario->id)->with('status', 'Usuario actualizado correctamente');

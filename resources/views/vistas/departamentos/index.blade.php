@@ -86,12 +86,16 @@
                     <tr class="align-middle">
                         <td class="text-center">{{ $departamento->id }}</td>
                         <td class="text-center">{{ $departamento->nombre }}</td>
+                        @php
+                            $datosJefe = $departamento->user?->datos_generales;
+                            $nombreJefe = trim(
+                                ($datosJefe->nombre ?? '') . ' ' .
+                                ($datosJefe->apellido_paterno ?? '') . ' ' .
+                                ($datosJefe->apellido_materno ?? '')
+                            );
+                        @endphp
                         @if ($departamento->user)
-                        <td class="text-center">
-                            {{ $departamento->user->datos_generales->nombre }}
-                            {{ $departamento->user->datos_generales->apellido_paterno }}
-                            {{ $departamento->user->datos_generales->apellido_materno }}
-                        </td>
+                        <td class="text-center">{{ $nombreJefe !== '' ? $nombreJefe : 'Sin datos' }}</td>
                         @else
                         <td class="text-center"><span class="text-muted">Sin asignar</span></td>
                         @endif
