@@ -20,7 +20,14 @@ class InstructorController extends Controller
 public function index(Request $request)
 {
     // Obtener el instructor asociado al usuario autenticado
-    $instructorId = $request->user()->instructor->id;
+    $instructor = $request->user()->instructor;
+
+    if (!$instructor) {
+        return redirect()->route('inicio')
+            ->with('error', 'No tienes perfil de instructor para consultar cursos.');
+    }
+
+    $instructorId = $instructor->id;
 
     // Iniciar la consulta de cursos donde el instructor está asignado
     $query = Curso::whereHas('instructores', function ($q) use ($instructorId) {
@@ -77,10 +84,10 @@ public function index(Request $request)
      */
     public function show($id)
     {
-        $curso = Curso::find($id);
+        $curso = Curso::findOrFail($id);
         $ParticipantesInscritos = cursos_participante::where('curso_id', $id)->with(['participante'])->get();
         $ParticipantesOrdenados = $ParticipantesInscritos->sortBy(function ($cursoParticipante) {
-            return $cursoParticipante->participante->user->datos_generales->apellido_paterno;
+            return $cursoParticipante->participante?->user?->datos_generales?->apellido_paterno ?? '';
         });
         return view('vistas.cursos.instructor.show', compact('curso', 'ParticipantesOrdenados'));
     }
@@ -91,7 +98,7 @@ public function index(Request $request)
     public function edit($id)
     {
         // Obtener el registro de cursos_participante con relación a curso y participante
-        $curso_participante = cursos_participante::with('curso', 'participante')->find($id);
+        $curso_participante = cursos_participante::with('curso', 'participante')->findOrFail($id);
 
         // Retornar vista para calificar al participante
         return view('vistas.cursos.instructor.edit', compact('curso_participante'));
