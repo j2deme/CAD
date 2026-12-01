@@ -109,12 +109,12 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
     Route::get('/encuestas/resultados/{curso_id}', [EncuestaController::class, 'resultados'])->name('encuesta.resultados');
 });
 
-Route::middleware(['auth', 'role:Jefe Departamento,admin,CAD'])->group(function (){
+Route::middleware(['auth', 'role:Jefe departamento,admin,CAD'])->group(function (){
     // DNC
     Route::get('/SolicitudCurso/{id}', [SolicitarCursoController::class, 'show'])->name('solicitarcursos.show');
 });
 
-Route::middleware(['auth', 'role:Jefe Departamento'])->group(function (){
+Route::middleware(['auth', 'role:Jefe departamento'])->group(function (){
 
     // DNC
     Route::get('/SolicitarCursos', [SolicitarCursoController::class, 'create'])->name('solicitarcursos.create');
@@ -123,7 +123,7 @@ Route::middleware(['auth', 'role:Jefe Departamento'])->group(function (){
     Route::delete('/SolicitarCursos/{id}', [SolicitarCursoController::class, 'destroy'])->name('solicitarcursos.destroy');
 });
 
-Route::middleware(['auth', 'role:admin,CAD,Jefe Departamento,Subdirector Academico'])->group(function () {
+Route::middleware(['auth', 'role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {
 
     // Usuarios
     Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
@@ -231,8 +231,8 @@ Route::middleware('auth')->group(function () {
             Route::post('/calificar/participante', [ModuloController::class, 'actualizar_calificacion_participante'])->name('actualizar.calificacion.modulo.participante');
         });
 
-        // Rutas administrativas (admin, CAD, Jefe Departamento, Subdirector)
-        Route::middleware(['role:admin,CAD,Jefe Departamento,Subdirector Academico'])->group(function () {
+        // Rutas administrativas (admin, CAD, Jefe departamento, Subdirector)
+        Route::middleware(['role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {
             // Gestión de diplomados
             Route::get('/diplomados', [DiplomadosController::class, 'index'])->name('diplomados.index');
             Route::get('/diplomados/crear', [DiplomadosController::class, 'create'])->name('diplomados.create');

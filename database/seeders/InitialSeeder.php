@@ -34,16 +34,10 @@ class InitialSeeder extends Seeder
 
         $this->command->info('Usuarios creados');
 
-        $roles = [
-            ['nombre' => 'admin'],
-            ['nombre' => 'Jefe Departamento'],
-            ['nombre' => 'Subdirector Academico'],
-            ['nombre' => 'CAD'],
-            ['nombre' => 'Instructor']
-        ];
+        $roles = Role::NOMBRES;
 
-        foreach ($roles as $role) {
-            Role::firstOrCreate(['nombre' => $role['nombre']]);
+        foreach ($roles as $nombre) {
+            Role::firstOrCreate(['nombre' => $nombre]);
         }
 
         $this->command->info('Roles creados');

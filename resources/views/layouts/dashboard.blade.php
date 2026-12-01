@@ -94,7 +94,7 @@
 
                             // Definir roles por ID
                             $is_admin = in_array(1, $user_role_ids); // admin
-                            $is_jefe_departamento = in_array(2, $user_role_ids); // Jefe Departamento
+                            $is_jefe_departamento = in_array(2, $user_role_ids); // Jefe departamento
                             $is_subdirector = in_array(3, $user_role_ids); // Subdirector Academico
                             $is_cad = in_array(4, $user_role_ids); // CAD
                             $is_instructor = in_array(5, $user_role_ids); // Instructor
@@ -174,7 +174,7 @@
 
                         <!-- PARA USUARIOS CON ROLES ESPECÍFICOS (EXCEPTO INSTRUCTOR) -->
                         @if(!$is_regular_user && !$is_instructor)
-                            <!-- USUARIOS - Admin, CAD, Jefe Departamento, Subdirector -->
+                            <!-- USUARIOS - Admin, CAD, Jefe departamento, Subdirector -->
                         @if($is_admin || $is_cad || $is_jefe_departamento || $is_subdirector)
                             <div class="col-md-4 mb-4">
                                 <div class="card border-0 shadow-sm">
@@ -192,7 +192,7 @@
                             </div>
                         @endif
 
-                        <!-- DEPARTAMENTOS - Admin, CAD, Jefe Departamento, Subdirector -->
+                        <!-- DEPARTAMENTOS - Admin, CAD, Jefe departamento, Subdirector -->
                         @if($is_admin || $is_cad || $is_jefe_departamento || $is_subdirector)
                             <div class="col-md-4 mb-4">
                                 <div class="card border-0 shadow-sm">
@@ -228,7 +228,7 @@
                             </div>
                         @endif
 
-                        <!-- CURSOS - Admin, CAD, Jefe Departamento, Subdirector (NO Instructores) -->
+                        <!-- CURSOS - Admin, CAD, Jefe departamento, Subdirector (NO Instructores) -->
                         @if($is_admin || $is_cad || $is_jefe_departamento || $is_subdirector)
                             <div class="col-md-4 mb-4">
                                 <div class="card border-0 shadow-sm">
@@ -246,7 +246,7 @@
                             </div>
                         @endif
 
-                        <!-- PERIODOS - Admin, CAD, Jefe Departamento, Subdirector -->
+                        <!-- PERIODOS - Admin, CAD, Jefe departamento, Subdirector -->
                         @if($is_admin || $is_cad || $is_jefe_departamento || $is_subdirector)
                             <div class="col-md-4 mb-4">
                                 <div class="card border-0 shadow-sm">

@@ -224,7 +224,7 @@
             @if(
                 in_array('admin', $user_roles) ||
                 in_array('CAD', $user_roles) ||
-                in_array('Jefe Departamento', $user_roles) ||
+                in_array('Jefe departamento', $user_roles) ||
                 in_array('Subdirector Academico', $user_roles) ||
                 in_array('Docente', $user_roles) ||
                 empty($user_roles) ||

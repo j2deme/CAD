@@ -13,7 +13,7 @@
 
     // Definir roles por ID específicos
     $is_admin = in_array(1, $user_role_ids);           // Admin (id=1)
-    $is_jefe_departamento = in_array(2, $user_role_ids); // Jefe Departamento (id=2)
+    $is_jefe_departamento = in_array(2, $user_role_ids); // Jefe departamento (id=2)
     $is_subdirector = in_array(3, $user_role_ids);     // Subdirector Académico (id=3)
     $is_cad = in_array(4, $user_role_ids);             // CAD (id=4)
     $is_instructor = in_array(5, $user_role_ids);      // Instructor (id=5)
@@ -86,7 +86,7 @@
                     </div>
                 @endif
 
-                <!-- Diplomados Registrados - Para Admin, CAD, Jefe Departamento, Subdirector -->
+                <!-- Diplomados Registrados - Para Admin, CAD, Jefe departamento, Subdirector -->
                 @if ($is_admin || $is_cad || $is_jefe_departamento || $is_subdirector)
                     <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
                         <x-nav-link :href="route('diplomados.diplomados.index')" :active="request()->routeIs('diplomados.diplomados.index') || request()->routeIs('diplomados.diplomados.edit') || request()->routeIs('diplomados.detalle')">

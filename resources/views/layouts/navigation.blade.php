@@ -62,7 +62,7 @@
 
                 @if (in_array('admin', $user_roles) or
                         in_array('CAD', $user_roles) or
-                        in_array('Jefe Departamento', $user_roles) or
+                        in_array('Jefe departamento', $user_roles) or
                         in_array('Subdirector Academico', $user_roles))
                     <!-- Usuarios -->
                     <div class="hidden sm:flex sm:items-center sm:ms-2">
@@ -99,7 +99,7 @@
 
                     @if (in_array('admin', $user_roles) or
                             in_array('CAD', $user_roles) or
-                            in_array('Jefe Departamento', $user_roles) or
+                            in_array('Jefe departamento', $user_roles) or
                             in_array('Subdirector Academico', $user_roles))
                         <!-- Departamentos -->
                         <div class="hidden sm:flex sm:items-center sm:ms-2">
@@ -201,7 +201,7 @@
                                     {{ __('Instructor') }}
                                 </x-dropdown-link>
                             @endif
-                            @if (in_array('Jefe Departamento', $user_roles))
+                            @if (in_array('Jefe departamento', $user_roles))
                                 <x-dropdown-link :href="route('solicitarcursos.create')">
                                     {{ __('Solicitar Curso') }}
                                 </x-dropdown-link>
@@ -211,7 +211,7 @@
                             @endif
                             @if (in_array('admin', $user_roles) or
                                     in_array('CAD', $user_roles) or
-                                    in_array('Jefe Departamento', $user_roles) or
+                                    in_array('Jefe departamento', $user_roles) or
                                     in_array('Subdirector Academico', $user_roles))
                                 @if (in_array('admin', $user_roles) or in_array('CAD', $user_roles))
                                     <x-dropdown-link :href="route('cursos_estadisticas.index')">
@@ -231,7 +231,7 @@
 
                 @if (in_array('admin', $user_roles) or
                         in_array('CAD', $user_roles) or
-                        in_array('Jefe Departamento', $user_roles) or
+                        in_array('Jefe departamento', $user_roles) or
                         in_array('Subdirector Academico', $user_roles))
                     <!-- Periodos -->
                     <div class="hidden sm:flex sm:items-center sm:ms-2">

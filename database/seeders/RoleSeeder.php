@@ -13,16 +13,8 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        $roles = [
-            ['nombre' => 'admin'],
-            ['nombre' => 'Jefe departamento'],
-            ['nombre' => 'Subdirector Academico'],
-            ['nombre' => 'CAD'],
-            ['nombre' => 'Instructor']
-        ];
-
-        foreach($roles as $role){
-            role::create($role);
+        foreach (Role::NOMBRES as $nombre) {
+            Role::firstOrCreate(['nombre' => $nombre]);
         }
 
         $this->command->info('Roles creados');
