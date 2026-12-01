@@ -24,11 +24,11 @@ class dnc extends Model
 
     public function user()
     {
-        return $this->hasMany(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     public function departamento()
     {
-        return $this->hasMany(Departamento::class, 'departamento_id');
+        return $this->belongsTo(Departamento::class, 'departamento_id');
     }
 }

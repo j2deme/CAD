@@ -99,6 +99,18 @@
             <h5>{{ $solicitarcurso->nombre }}</h5>
 
             <div class="info-item">
+                <span class="info-label">Solicitante:</span>
+                <span class="info-value">
+                    {{ trim(($solicitarcurso->user?->datos_generales?->nombre ?? '') . ' ' . ($solicitarcurso->user?->datos_generales?->apellido_paterno ?? '')) ?: ($solicitarcurso->user?->email ?? 'Sin datos') }}
+                </span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Departamento:</span>
+                <span class="info-value">{{ $solicitarcurso->departamento?->nombre ?? 'Sin departamento' }}</span>
+            </div>
+
+            <div class="info-item">
                 <span class="info-label">Instructor:</span>
                 <span class="info-value">{{ $solicitarcurso->instructor_propuesto }}</span>
             </div>
@@ -147,10 +159,7 @@
             @if (in_array('admin', $user_roles) or in_array('CAD', $user_roles))
                 @if ($solicitarcurso->estatus == 0)
                     <div class="btn-container">
-                        <form action="{{ route('cursos.create', $solicitarcurso->id) }}" method="PUT">
-                            @csrf
-                            <button type="submit" class="btn-primary">Registrar</button>
-                        </form>
+                        <a href="{{ route('cursos.create', $solicitarcurso->id) }}" class="btn-primary">Registrar</a>
                         <form action="{{ route('negar_solicitud.update', $solicitarcurso->id) }}" method="POST">
                             @csrf
                             @method('PUT')

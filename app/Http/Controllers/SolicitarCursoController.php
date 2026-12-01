@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Departamento;
 use App\Models\dnc;
 use App\Models\Periodo;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -139,9 +142,17 @@ class SolicitarCursoController extends Controller
             'requerimientos' => 'required',
         ]);
 
+        $departamentoId = $this->departamentoDelUsuario(auth()->user());
+
+        if (!$departamentoId) {
+            return back()
+                ->with('error', 'Tu usuario no tiene un departamento asignado. Contacta al administrador.')
+                ->withInput();
+        }
+
         $solicitud = new dnc();
         $solicitud->user_id = auth()->user()->id;
-        $solicitud->departamento_id = 1; // puedes cambiar esto según tu lógica
+        $solicitud->departamento_id = $departamentoId;
         $solicitud->nombre = $request->nombre;
         $solicitud->objetivo = $request->objetivo;
         $solicitud->instructor_propuesto = $request->instructor;
@@ -161,8 +172,14 @@ class SolicitarCursoController extends Controller
      */
     public function show($id)
     {
-        $solicitarcurso = dnc::find($id);
-        return view('vistas.dnc.show', compact('solicitarcurso'));
+        $solicitarcurso = dnc::with(['user.datos_generales', 'departamento'])->findOrFail($id);
+        $usuario = auth()->user();
+
+        if (!$this->esAdmin($usuario) && $solicitarcurso->user_id !== $usuario->id) {
+            return redirect()->route('inicio')->with('error', 'No tienes acceso a esta solicitud.');
+        }
+
+        return view('vistas.DNC.show', compact('solicitarcurso'));
     }
 
     /**
@@ -170,7 +187,7 @@ class SolicitarCursoController extends Controller
      */
     public function negar($id)
     {
-        $solicitarcurso = dnc::find($id);
+        $solicitarcurso = dnc::findOrFail($id);
         $solicitarcurso->estatus = 1;
         $solicitarcurso->save();
 
@@ -182,9 +199,42 @@ class SolicitarCursoController extends Controller
      */
     public function destroy($id)
     {
-        $solicitarcurso = dnc::find($id);
+        $solicitarcurso = dnc::findOrFail($id);
+        $usuario = auth()->user();
+
+        if (!$this->esAdmin($usuario) && $solicitarcurso->user_id !== $usuario->id) {
+            return redirect()->route('inicio')->with('error', 'No tienes acceso a esta solicitud.');
+        }
+
         $solicitarcurso->delete();
 
         return redirect(route('jefe_solicitarcursos.index'));
+    }
+
+    /**
+     * Determina el departamento al que pertenece la solicitud: primero la
+     * jefatura que encabeza el usuario y, si no, su adscripción.
+     */
+    private function departamentoDelUsuario(User $usuario): ?int
+    {
+        $jefatura = Departamento::where('user_id', $usuario->id)->value('id');
+        if ($jefatura) {
+            return (int) $jefatura;
+        }
+
+        return $usuario->datos_generales?->departamento_id;
+    }
+
+    /**
+     * Indica si el usuario tiene un rol administrativo (admin o CAD).
+     */
+    private function esAdmin(User $usuario): bool
+    {
+        return $usuario->roles->contains(function ($rol) {
+            return in_array(Role::normalizar($rol->nombre), [
+                Role::normalizar(Role::ADMIN),
+                Role::normalizar(Role::CAD),
+            ], true);
+        });
     }
 }
