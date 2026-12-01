@@ -17,7 +17,6 @@ use App\Models\User;
 use Barryvdh\DomPDF\PDF;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Psy\CodeCleaner\FunctionReturnInWriteContextPass;
 
 class CursoController extends Controller
 {
@@ -37,41 +36,6 @@ class CursoController extends Controller
 
     // Obtener el periodo actual
     $periodo = Periodo::latest()->first();
-
-    // Control de acceso por roles
-    $user = $request->user();
-    $allowedRoles = [
-        'admin',
-        'cad',
-        'jefe_departamento',
-        'instructor',
-        'subdirector_academico'
-    ];
-
-    $canView = false;
-
-    if ($user && method_exists($user, 'hasAnyRole')) {
-        $canView = $user->hasAnyRole($allowedRoles);
-    }
-
-    if (!$canView && $user && method_exists($user, 'roles')) {
-        try {
-            $roleNames = $user->roles()->pluck('nombre')->map(fn($r) => strtolower($r))->toArray();
-            foreach ($allowedRoles as $r) {
-                if (in_array(strtolower($r), $roleNames)) {
-                    $canView = true;
-                    break;
-                }
-            }
-        } catch (\Throwable $e) {}
-    }
-
-    if (!$canView && $user) {
-        $userRoleAttr = strtolower($user->role ?? '');
-        if (in_array($userRoleAttr, $allowedRoles)) {
-            $canView = true;
-        }
-    }
 
     // Query principal
     $query = Curso::with([
