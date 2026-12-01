@@ -28,7 +28,7 @@
 
         <!-- Variables para pasar a las vistas -->
         @php
-            $user_roles = auth()->user()->user_roles->pluck('role.name')->toArray();
+            $user_roles = auth()->user()->user_roles->pluck('nombre')->toArray();
             $tipo_usuario = auth()->user()->tipo_usuario;
         @endphp
     </head>

@@ -25,9 +25,8 @@ class DiplomadosController extends Controller
 {
     $user = Auth::user();
 
-    // Verificación de roles permitidos
-    $roles_permitidos = ['admin', 'CAD', 'jefe_departamento', 'subdirector'];
-    $user_roles = method_exists($user, 'getRoleNames') ? $user->getRoleNames()->toArray() : [];
+    // Nombres de rol canónicos para la vista
+    $user_roles = $user->roles->pluck('nombre')->toArray();
 
 
     //  Filtros de búsqueda
