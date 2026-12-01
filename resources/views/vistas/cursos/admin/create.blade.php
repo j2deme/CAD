@@ -44,7 +44,7 @@
                 <x-input-label for="departamento" :value="__('Departamento')" />
                 <select name="departamento" id="departamento" class="block mt-1 w-full border-black focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
                     @foreach ($departamentos as $departamento )
-                        <option value="{{$departamento->id}}">{{$departamento->nombre}}</option>
+                        <option value="{{$departamento->id}}" {{ ($solicitarcurso->departamento_id ?? null) == $departamento->id ? 'selected' : '' }}>{{$departamento->nombre}}</option>
                     @endforeach
                 </select>
                 <x-input-error :messages="$errors->get('departamento')" class="mt-2" />

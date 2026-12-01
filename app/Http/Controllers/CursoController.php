@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\cursos_participante;
 use App\Models\Departamento;
 use App\Models\dnc;
+use App\Models\Role;
 use App\Models\User;
 use Barryvdh\DomPDF\PDF;
 use Illuminate\Http\Request;
@@ -142,10 +143,10 @@ class CursoController extends Controller
      */
     public function create($id)
     {
-        $solicitarcurso = dnc::find($id);
+        $solicitarcurso = dnc::findOrFail($id);
         $departamentos = Departamento::all();
         $instructores = User::whereHas('roles', function ($query) {
-            $query->where('nombre', 'instructor');
+            $query->where('nombre', Role::INSTRUCTOR);
         })->where('estatus', 1)
             ->get();
         $periodos = Periodo::orderBy('created_at')->get();
@@ -172,6 +173,8 @@ class CursoController extends Controller
             'periodo' => 'required',
             'tipo' => 'required',
             'clase' => 'required',
+            'departamento' => 'required|exists:departamentos,id',
+            'dncId' => 'nullable|exists:dncs,id',
             'limite_participantes' => 'required',
             'es_tics' => 'sometimes|boolean',
             'es_tutorias' => 'sometimes|boolean',
