@@ -11,11 +11,12 @@ class Modulo extends Model
 
     protected $fillable = [
         'diplomado_id',
-        'instructor_id',
+        'instructore_id',
         'numero',
         'nombre',
         'fecha_inicio',
-        'fecha_termino'
+        'fecha_termino',
+        'duracion',
     ];
 
     public function diplomado()

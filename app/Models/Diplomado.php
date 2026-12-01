@@ -34,12 +34,12 @@ class Diplomado extends Model
 
     public function participante()
     {
-        return $this->belongsToMany(Participante::class, 'solicitud_docente', 'diplomado_id', 'participante_id');
+        return $this->belongsToMany(Participante::class, 'solicitud_docentes', 'diplomado_id', 'participante_id');
     }
 
     public function instructore()
     {
-        return $this->belongsToMany(Instructore::class, 'solicitud_instructor', 'diplomado_id', 'intructore_id');
+        return $this->belongsToMany(Instructore::class, 'solicitud_instructores', 'diplomado_id', 'instructore_id');
     }
     public function solicitudesParticipantes()
     {
