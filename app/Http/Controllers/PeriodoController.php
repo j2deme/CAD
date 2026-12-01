@@ -43,14 +43,14 @@ class PeriodoController extends Controller
         $periodos->periodo = $request->periodo;
         $periodos->anio = $request->anio;
         $periodos->trimestre = $request->trimestre;
+        $periodos->save();
 
-        // Guardar archivo si se subió
+        // Guardar archivo si se subió (después de tener el id del periodo)
         if ($request->hasFile('archivo')) {
             $ruta = $request->file('archivo')->store('periodos/'.$periodos->id, 'public');
             $periodos->archivo_fondo = $ruta;
+            $periodos->save();
         }
-
-        $periodos->save();
 
 
         // Redirigir al listado de periodos
