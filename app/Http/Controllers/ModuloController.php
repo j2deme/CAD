@@ -26,7 +26,7 @@ class ModuloController extends Controller
 
     public function detalles_modulo(Modulo $modulo)
     {
-        $diplomado = Diplomado::with('solicitudDocentes.participante.user.datos_generales')->find($modulo->diplomado_id);
+        $diplomado = Diplomado::with('solicitudDocentes.participante.user.datos_generales')->findOrFail($modulo->diplomado_id);
 
         // Obtener todos los módulos del diplomado, ordenados por el campo 'numero' (campo de orden)
         $modulos = Modulo::where('diplomado_id', $diplomado->id)
@@ -35,6 +35,12 @@ class ModuloController extends Controller
 
         // Obtener todos los docentes del diplomado con sus calificaciones si existen
         $docentes = $diplomado->solicitudDocentes->map(function ($solicitud) use ($modulo, $diplomado, $modulos) {
+            $participanteId = $solicitud->participante_id;
+
+            if (!$participanteId) {
+                return null;
+            }
+
             // Verificar si el participante tiene calificación reprobada en algún módulo anterior
             $reprobado = false;
 
@@ -47,7 +53,7 @@ class ModuloController extends Controller
                 // Obtener la calificación de un módulo anterior
                 $calificacion = Calificacion_modulo::where('modulo_id', $moduloAnterior->id)
                     ->where('diplomado_id', $diplomado->id)
-                    ->where('participante_id', $solicitud->participante->id)
+                    ->where('participante_id', $participanteId)
                     ->first();
 
                 // Si en cualquier módulo anterior la calificación es menor a 70, el participante está reprobado
@@ -65,11 +71,11 @@ class ModuloController extends Controller
             // Obtener la calificación en el módulo actual
             $calificacionActual = Calificacion_modulo::where('modulo_id', $modulo->id)
                 ->where('diplomado_id', $diplomado->id)
-                ->where('participante_id', $solicitud->participante->id)
+                ->where('participante_id', $participanteId)
                 ->first();
 
             return [
-                'docente' => $solicitud->participante->user->datos_generales,
+                'docente' => $solicitud->participante?->user?->datos_generales,
                 'calificacion' => $calificacionActual->calificacion ?? null,
                 'numero_modulo' => $modulo->numero, // Incluir el número del módulo en la respuesta si es necesario
             ];
@@ -119,16 +125,23 @@ class ModuloController extends Controller
         $modulo->instructore_id = $validatedData['instructor'];
         $modulo->save();
 
-        $participantes = solicitud_docente::where('diplomado_id', $validatedData['diplomado_id'])->with('participante')->get();
+        $participantes = solicitud_docente::where('diplomado_id', $validatedData['diplomado_id'])
+            ->where('estatus', 2)
+            ->whereNotNull('participante_id')
+            ->get();
 
-        // Crear una calificación para cada participante
+        // Crear una calificación para cada participante aceptado
         foreach ($participantes as $participante) {
-            Calificacion_modulo::create([
-                'diplomado_id' => $validatedData['diplomado_id'],
-                'modulo_id' => $modulo->id,
-                'participante_id' => $participante->participante->id,
-                'calificacion' => null,  // O establecer un valor predeterminado si es necesario
-            ]);
+            Calificacion_modulo::firstOrCreate(
+                [
+                    'participante_id' => $participante->participante_id,
+                    'modulo_id' => $modulo->id,
+                ],
+                [
+                    'diplomado_id' => $validatedData['diplomado_id'],
+                    'calificacion' => null,
+                ]
+            );
         }
 
         return redirect()->route('diplomados.diplomados.index', $request->diplomado_id)
@@ -210,7 +223,7 @@ class ModuloController extends Controller
         ]);
 
         // Redirigir con un mensaje de éxito
-        return redirect()->route('diplomados.diplomados.detalle', $modulo->diplomado_id)->with('success', 'Módulo actualizado correctamente.');
+        return redirect()->route('diplomados.detalle', $modulo->diplomado_id)->with('success', 'Módulo actualizado correctamente.');
     }
 
     /**

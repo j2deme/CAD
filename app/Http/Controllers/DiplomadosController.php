@@ -59,7 +59,7 @@ class DiplomadosController extends Controller
 
     public function detalles($id)
     {
-        $diplomado = Diplomado::find($id);
+        $diplomado = Diplomado::findOrFail($id);
         $modulos = Modulo::where('diplomado_id', $id)->with('instructore', 'calificacionesModulos')->orderBy('numero')->get();
 
         return view('diplomados.detallediplomado', compact('diplomado', 'modulos'));
@@ -67,7 +67,7 @@ class DiplomadosController extends Controller
 
     public function detalles_participante($id)
     {
-        $diplomado = Diplomado::find($id);
+        $diplomado = Diplomado::findOrFail($id);
         $user = Auth::user();
         $modulos = Modulo::where('diplomado_id', $id)->with('instructore')->orderBy('numero')->get();
 
@@ -76,7 +76,7 @@ class DiplomadosController extends Controller
 
     public function detalles_instructor($id)
     {
-        $diplomado = Diplomado::find($id);
+        $diplomado = Diplomado::findOrFail($id);
 
         // Obtener los módulos junto con el instructor y las calificaciones
         $modulos = Modulo::where('diplomado_id', $id)
@@ -132,7 +132,22 @@ class DiplomadosController extends Controller
     public function update(Request $request, $id)
     {
         $diplomado = Diplomado::findOrFail($id);
-        $diplomado->update($request->all());
+
+        $validatedData = $request->validate([
+            'nombre' => 'required|string|max:255',
+            'objetivo' => 'required|string|max:255',
+            'tipo' => 'required|string',
+            'clase' => 'required|string',
+            'sede' => 'required|string|max:255',
+            'responsable' => 'required|string|max:255',
+            'correo_contacto' => 'required|email',
+            'inicio_oferta' => 'required|date',
+            'termino_oferta' => 'required|date',
+            'inicio_realizacion' => 'required|date',
+            'termino_realizacion' => 'required|date',
+        ]);
+
+        $diplomado->update($validatedData);
 
         return redirect()->route('diplomados.diplomados.index')->with('success', 'Diplomado actualizado exitosamente');
     }
@@ -172,6 +187,11 @@ class DiplomadosController extends Controller
 {
     $user = Auth::user();
     $hoy = Carbon::today();
+
+    if (!$user->participante) {
+        return redirect()->route('diplomados.index')
+            ->with('error', 'No tienes perfil de participante para consultar diplomados.');
+    }
 
     $query = solicitud_docente::where('participante_id', $user->participante->id)
         ->where('estatus', 2)
@@ -213,6 +233,11 @@ class DiplomadosController extends Controller
         $user = Auth::user();
         $hoy = Carbon::today();
 
+        if (!$user->participante) {
+            return redirect()->route('diplomados.index')
+                ->with('error', 'No tienes perfil de participante para consultar diplomados.');
+        }
+
         // Obtener los diplomados en curso asociados al participante autenticado
         $diplomados = solicitud_docente::where('participante_id', $user->participante->id)
             ->where('estatus', 2)
@@ -229,6 +254,11 @@ class DiplomadosController extends Controller
 {
     $user = Auth::user();
     $hoy = Carbon::today();
+
+    if (!$user->instructor) {
+        return redirect()->route('diplomados.index')
+            ->with('error', 'No tienes perfil de instructor para consultar diplomados.');
+    }
 
     // Diplomados asociados al instructor actual que están en curso
     $query = solicitud_instructore::where('instructore_id', $user->instructor->id)
@@ -271,6 +301,11 @@ class DiplomadosController extends Controller
     {
         $user = Auth::user();
         $hoy = Carbon::today();
+
+        if (!$user->instructor) {
+            return redirect()->route('diplomados.index')
+                ->with('error', 'No tienes perfil de instructor para consultar diplomados.');
+        }
 
         // Obtener los diplomados en curso asociados al instructor autenticado
         $diplomados = solicitud_instructore::where('instructore_id', $user->instructor->id)
@@ -390,5 +425,12 @@ class DiplomadosController extends Controller
     return response()->json(["success" => true]);
 }
 
+    /**
+     * Alias de compatibilidad para la ruta /guardar-numero-registro.
+     */
+    public function guardarNumeroRegistro(Request $request)
+    {
+        return $this->guardarRegistro($request);
+    }
 
 }

@@ -17,7 +17,7 @@ class SolicitudesController extends Controller
         $solicitudes = Diplomado::with([
             'solicitudesParticipantes',
             'solicitudesInstructores'
-        ])->where('id', $id)->first();
+        ])->findOrFail($id);
         // Pasar las solicitudes con los datos relacionados a la vista
         return view('diplomados.admin.solicitudes', compact('solicitudes'));
     }
@@ -91,7 +91,7 @@ class SolicitudesController extends Controller
 
         if (!$participante) {
             // Si no se encuentra un participante asociado al usuario, redirigir con un error
-            return redirect()->route('dashboard')->with('error', 'No se encontró un participante para este usuario.');
+            return redirect()->route('diplomados.oferta')->with('error', 'No se encontró un participante para este usuario.');
         }
 
         // Obtener el diplomado con el ID proporcionado
@@ -148,14 +148,18 @@ class SolicitudesController extends Controller
         $diplomado = $solicitud->diplomado; // Asume que hay una relación entre solicitud y diplomado
         $modulos = $diplomado->modulos; // Asume que un diplomado tiene muchos módulos
 
-        // Itera sobre los módulos y crea registros en la tabla calificacion_modulo
+        // Iterar sobre los módulos y crear registros en la tabla calificacion_modulo
         foreach ($modulos as $modulo) {
-            Calificacion_modulo::create([
-                'participante_id' => $solicitud->participante_id, // ID del docente aceptado
-                'modulo_id' => $modulo->id,             // ID del módulo
-                'diplomado_id' => $diplomado->id,
-                'calificacion' => null,                 // Inicializa con NULL o el valor predeterminado
-            ]);
+            Calificacion_modulo::firstOrCreate(
+                [
+                    'participante_id' => $solicitud->participante_id,
+                    'modulo_id' => $modulo->id,
+                ],
+                [
+                    'diplomado_id' => $diplomado->id,
+                    'calificacion' => null,
+                ]
+            );
         }
 
         // Redirige con un mensaje de éxito
