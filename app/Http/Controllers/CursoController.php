@@ -91,6 +91,11 @@ class CursoController extends Controller
     {
         $participante = $request->user()->participante;
 
+        if (!$participante) {
+            return redirect()->route('inicio')
+                ->with('error', 'No tienes perfil de participante para consultar cursos.');
+        }
+
         // Obtener cursos donde el docente no está inscrito, que estén activos y tengan cupo disponible
         $cursos = Curso::whereDoesntHave('cursos_participantes', function ($query) use ($participante) {
             $query->where('participante_id', $participante->id);

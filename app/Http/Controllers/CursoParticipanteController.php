@@ -20,9 +20,14 @@ class CursoParticipanteController extends Controller
 
     public function cursando_index(Request $request)
     {
-        $participante = $request->user()->participante->id;
+        $participante = $request->user()->participante;
 
-        $cursosCursando = cursos_participante::where('participante_id', $participante)
+        if (!$participante) {
+            return redirect()->route('inicio')
+                ->with('error', 'No tienes perfil de participante para consultar cursos.');
+        }
+
+        $cursosCursando = cursos_participante::where('participante_id', $participante->id)
             ->whereHas('curso', function ($query) {
                 $query->where('estatus', '1');
             })
@@ -36,9 +41,14 @@ class CursoParticipanteController extends Controller
     public function terminados_index(Request $request)
     {
 
-        $participante = $request->user()->participante->id;
+        $participante = $request->user()->participante;
 
-        $cursosTerminados = cursos_participante::where('participante_id', $participante)
+        if (!$participante) {
+            return redirect()->route('inicio')
+                ->with('error', 'No tienes perfil de participante para consultar cursos.');
+        }
+
+        $cursosTerminados = cursos_participante::where('participante_id', $participante->id)
             ->whereHas('curso', function ($query) {
                 $query->where('estatus', '0');
             })
@@ -71,6 +81,11 @@ class CursoParticipanteController extends Controller
 
         // Verificar si el usuario es instructor del curso que está intentando tomar
         $user = $request->user();
+        $participante = $user->participante;
+
+        if (!$participante) {
+            return back()->with('error', 'No tienes perfil de participante para inscribirte a un curso.')->withInput();
+        }
 
         // Verificar si el usuario tiene rol de instructor (usando la tabla user_roles directamente)
         $user_role_ids = \Illuminate\Support\Facades\DB::table('user_roles')
@@ -101,7 +116,7 @@ class CursoParticipanteController extends Controller
 
         // Crear el registro en la tabla pivot
         $cursoParticipante = new cursos_participante();
-        $cursoParticipante->participante_id = $request->user()->participante->id;
+        $cursoParticipante->participante_id = $participante->id;
         $cursoParticipante->curso_id = $request->curso_id;
 
         $cursoParticipante->save();
@@ -116,6 +131,11 @@ class CursoParticipanteController extends Controller
     public function show($id)
     {
         $user = Auth::user()->participante;
+
+        if (!$user) {
+            return redirect()->route('inicio')
+                ->with('error', 'No tienes perfil de participante para consultar cursos.');
+        }
 
         $curso_participante = cursos_participante::where('participante_id', $user->id)
             ->where('curso_id', $id)

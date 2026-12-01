@@ -15,22 +15,29 @@ class EncuestaController extends Controller
     // Muestra el formulario de la encuesta
     public function formulario($curso_id)
     {
-        if (Auth::id()) {
-            // Obtener los datos necesarios (si es necesario) o simplemente pasar los IDs a la vista
-            $curso = Curso::find($curso_id);
-            $user = Auth::user();
-            $participante = Participante::find($user->participante->id);
+        $user = Auth::user();
 
-            // Verificar si ya existe una encuesta para el participante y el curso
-            $encuesta = encuesta::where('participante_id', $participante->id)
-                                ->where('curso_id', $curso_id)
-                                ->first();
-            if ($encuesta) {
-                return redirect()->route('cursos_terminados.show', $curso_id)->with('success', 'Encuesta ya contestada');
-            }
-
-            return view('vistas.encuesta.formulario', compact('curso', 'participante'));
+        if (!$user) {
+            return redirect()->route('login');
         }
+
+        $curso = Curso::findOrFail($curso_id);
+        $participante = $user->participante;
+
+        if (!$participante) {
+            return redirect()->route('inicio')
+                ->with('error', 'No tienes perfil de participante para contestar la encuesta.');
+        }
+
+        // Verificar si ya existe una encuesta para el participante y el curso
+        $encuesta = encuesta::where('participante_id', $participante->id)
+                            ->where('curso_id', $curso_id)
+                            ->first();
+        if ($encuesta) {
+            return redirect()->route('cursos_terminados.show', $curso_id)->with('success', 'Encuesta ya contestada');
+        }
+
+        return view('vistas.encuesta.formulario', compact('curso', 'participante'));
     }
 
     public function store(Request $request)
