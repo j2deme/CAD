@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\RegistroCapacitacionesExt;
+use App\Models\Role;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +16,6 @@ class RegistroCapacitacionesExtController extends Controller
     {
         // Validación de los datos
         $validatedData = $request->validate([
-            'correo' => 'required|email',
             'nombre' => 'required|string|max:255',
             'apellido_paterno' => 'required|string|max:255',
             'apellido_materno' => 'nullable|string|max:255',
@@ -28,6 +28,9 @@ class RegistroCapacitacionesExtController extends Controller
             'fecha_inicio' => 'required|date',
             'fecha_termino' => 'required|date',
         ]);
+
+        // El correo siempre corresponde al usuario que captura
+        $validatedData['correo'] = $request->user()->email;
 
         // Manejo del archivo
         if ($request->hasFile('evidencia')) {
@@ -119,10 +122,30 @@ class RegistroCapacitacionesExtController extends Controller
         'is_mis_capacitaciones' => true // Agregar este parámetro
     ]);
 }
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         // Buscar la capacitación por ID
         $capacitacion = RegistroCapacitacionesExt::findOrFail($id);
+
+        // Una capacitación validada (con folio) no se puede eliminar
+        if ($capacitacion->folio) {
+            return redirect()->back()->with('error', 'No se puede eliminar una capacitación con folio asignado.');
+        }
+
+        $user = $request->user();
+        $esCoordinador = $user->user_roles
+            ->pluck('nombre')
+            ->map(fn ($nombre) => Role::normalizar($nombre))
+            ->contains(fn ($nombre) => in_array($nombre, [
+                Role::normalizar(Role::ADMIN),
+                Role::normalizar(Role::CAD),
+            ], true));
+
+        $esPropietario = strcasecmp((string) $capacitacion->correo, (string) $user->email) === 0;
+
+        if (!$esCoordinador && !$esPropietario) {
+            abort(403, 'No puedes eliminar una capacitación que no te pertenece.');
+        }
 
         // Eliminar el archivo de evidencia del almacenamiento (si existe)
         if ($capacitacion->evidencia) {
