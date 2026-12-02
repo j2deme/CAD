@@ -45,7 +45,6 @@ class EncuestaController extends Controller
         // Validación de las respuestas
         $request->validate([
             'curso_id' => 'required|exists:cursos,id',
-            'participante_id' => 'required|exists:participantes,id',
             // Validar las respuestas de las secciones
             'evento_expectativas' => 'required|integer|between:1,5',
             'evento_objetivo' => 'required|integer|between:1,5',
@@ -65,10 +64,28 @@ class EncuestaController extends Controller
         ]);
 
 
+        // El participante se toma de la sesión para evitar suplantaciones
+        $participante = $request->user()?->participante;
+
+        if (!$participante) {
+            return redirect()->route('inicio')
+                ->with('error', 'No tienes perfil de participante para contestar la encuesta.');
+        }
+
+        // Evitar encuestas duplicadas para el mismo curso
+        $existente = encuesta::where('curso_id', $request->curso_id)
+            ->where('participante_id', $participante->id)
+            ->first();
+
+        if ($existente) {
+            return redirect()->route('cursos_terminados.show', $request->curso_id)
+                ->with('success', 'Encuesta ya contestada');
+        }
+
         // Crear un nuevo registro de encuesta
         $encuesta = new Encuesta();
         $encuesta->curso_id = $request->curso_id;
-        $encuesta->participante_id = $request->participante_id;
+        $encuesta->participante_id = $participante->id;
 
         // Guardar las respuestas de las secciones
         $encuesta->evento_expectativas = $request->evento_expectativas;
@@ -122,11 +139,7 @@ class EncuestaController extends Controller
         $usuarios = Participante::with(['user.datos_generales.departamento'])->whereIn('id', $participantesIds)->get();
 
         $departamentos = $usuarios->groupBy(function ($usuario) {
-            // Verifica si las relaciones están correctamente cargadas
-            if ($usuario->user->datos_generales && $usuario->user->datos_generales->departamento) {
-                return $usuario->user->datos_generales->departamento->nombre;
-            }
-            return 'Sin departamento';
+            return $usuario->user?->datos_generales?->departamento?->nombre ?? 'Sin departamento';
         })->map(function ($group) {
             return $group->count();
         });
@@ -166,20 +179,28 @@ class EncuestaController extends Controller
      */
     private function contarRespuestas(&$resultados, $encuesta)
     {
-        $resultados['evento_expectativas'][$encuesta->evento_expectativas - 1]++;
-        $resultados['evento_objetivo'][$encuesta->evento_objetivo - 1]++;
-        $resultados['instructor_dudas'][$encuesta->instructor_dudas - 1]++;
-        $resultados['contenidos_material'][$encuesta->contenidos_material - 1]++;
-        $resultados['contenidos_curso'][$encuesta->contenidos_curso - 1]++;
-        $resultados['condiciones_adecuadas'][$encuesta->condiciones_adecuadas - 1]++;
-        $resultados['personal_organizador'][$encuesta->personal_organizador - 1]++;
-        $resultados['instructor_habilidad'][$encuesta->instructor_habilidad - 1]++;
-        $resultados['instructor_exposicion'][$encuesta->instructor_exposicion - 1]++;
-        $resultados['instructor_aclara'][$encuesta->instructor_aclara - 1]++;
-        $resultados['competencias_desarrolladas'][$encuesta->competencias_desarrolladas - 1]++;
-        $resultados['competencias_adquiridas'][$encuesta->competencias_adquiridas - 1]++;
-        $resultados['competencias_comprension'][$encuesta->competencias_comprension - 1]++;
+        $resultados['evento_expectativas'][$this->indice($encuesta->evento_expectativas)]++;
+        $resultados['evento_objetivo'][$this->indice($encuesta->evento_objetivo)]++;
+        $resultados['instructor_dudas'][$this->indice($encuesta->instructor_dudas)]++;
+        $resultados['contenidos_material'][$this->indice($encuesta->contenidos_material)]++;
+        $resultados['contenidos_curso'][$this->indice($encuesta->contenidos_curso)]++;
+        $resultados['condiciones_adecuadas'][$this->indice($encuesta->condiciones_adecuadas)]++;
+        $resultados['personal_organizador'][$this->indice($encuesta->personal_organizador)]++;
+        $resultados['instructor_habilidad'][$this->indice($encuesta->instructor_habilidad)]++;
+        $resultados['instructor_exposicion'][$this->indice($encuesta->instructor_exposicion)]++;
+        $resultados['instructor_aclara'][$this->indice($encuesta->instructor_aclara)]++;
+        $resultados['competencias_desarrolladas'][$this->indice($encuesta->competencias_desarrolladas)]++;
+        $resultados['competencias_adquiridas'][$this->indice($encuesta->competencias_adquiridas)]++;
+        $resultados['competencias_comprension'][$this->indice($encuesta->competencias_comprension)]++;
         $resultados['participacion'][$encuesta->participacion == '1' ? 0 : 1]++;
+    }
+
+    /**
+     * Convierte una respuesta (1-5) en un índice de arreglo válido.
+     */
+    private function indice($valor): int
+    {
+        return max(1, min(5, (int) $valor)) - 1;
     }
 
 }
