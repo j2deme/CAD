@@ -269,23 +269,6 @@ Route::middleware('auth')->group(function () {
             // Constancias de diplomados
             Route::get('/constancia/{diplomado_id}/{participante_id}/{tipo}', [ConstanciaDiplomadoController::class, 'generarPDF'])->name('constancia');
         });
-
-        // Vistas estáticas adicionales (temporal)
-        Route::get('/en-curso', function () {
-            return view('diplomados.participante.en_curso');
-        })->name('en_curso');
-
-        Route::get('/historial', function () {
-            return view('historial');
-        })->name('historial');
-
-        Route::get('/progreso', function () {
-            return view('progreso');
-        })->name('progreso');
-
-        Route::get('/calificar', function () {
-            return view('calificar');
-        })->name('calificar');
     });
 });
 
