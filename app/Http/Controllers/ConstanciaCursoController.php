@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Curso;
 use App\Models\cursos_participante;
+use App\Support\QrCodeGenerator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class ConstanciaCursoController extends Controller
 {
@@ -121,17 +121,9 @@ class ConstanciaCursoController extends Controller
         // Actualizar el número de registro en la base de datos
         $participanteInscrito->update(['numero_registro' => $numeroRegistro]);
 
-        // Generar código QR descargando imagen de API externa
+        // Generar código QR local para verificación
         $urlVerificacion = route('verificacion.constancia', $numeroRegistro);
-        $qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=' . urlencode($urlVerificacion);
-
-        // Descargar la imagen QR y convertirla a base64
-        try {
-            $qrImageData = file_get_contents($qrApiUrl);
-            $codigoQR = 'data:image/png;base64,' . base64_encode($qrImageData);
-        } catch (\Exception $e) {
-            $codigoQR = null; // Si falla, no mostrar QR
-        }
+        $codigoQR = QrCodeGenerator::dataUri($urlVerificacion);
 
         // Obtener imagen de fondo del periodo asociado al curso
         $imagenFondo = null;
@@ -200,17 +192,9 @@ class ConstanciaCursoController extends Controller
             $cursoInstructor->update(['numero_registro' => $numeroRegistro]);
         }
 
-        // Generar código QR descargando imagen de API externa
+        // Generar código QR local para verificación
         $urlVerificacion = route('verificacion.reconocimiento', $numeroRegistro);
-        $qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=' . urlencode($urlVerificacion);
-
-        // Descargar la imagen QR y convertirla a base64
-        try {
-            $qrImageData = file_get_contents($qrApiUrl);
-            $codigoQR = 'data:image/png;base64,' . base64_encode($qrImageData);
-        } catch (\Exception $e) {
-            $codigoQR = null; // Si falla, no mostrar QR
-        }
+        $codigoQR = QrCodeGenerator::dataUri($urlVerificacion);
 
         // Obtener imagen de fondo del periodo asociado al curso
         $imagenFondo = null;

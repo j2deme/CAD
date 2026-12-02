@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\RegistroCapacitacionesExt;
 use App\Models\User;
+use App\Support\QrCodeGenerator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class ConstanciaController extends Controller
 {
@@ -62,16 +62,11 @@ class ConstanciaController extends Controller
             $capacitacion->save();
         }
 
-        // Generar código QR usando el número de registro - usando API externa para compatibilidad PDF
+        // Generar código QR local para verificación
         $codigoQR = null;
         if ($numeroRegistro && $numeroRegistro !== 'Rechazado') {
             $urlVerificacion = route('verificacion.general', $numeroRegistro);
-            $qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=' . urlencode($urlVerificacion);
-
-            $qrImageData = @file_get_contents($qrApiUrl);
-            if ($qrImageData !== false) {
-                $codigoQR = 'data:image/png;base64,' . base64_encode($qrImageData);
-            }
+            $codigoQR = QrCodeGenerator::dataUri($urlVerificacion);
         }
 
         // Obtener imagen de fondo del periodo más reciente (último registrado)

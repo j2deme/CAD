@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Diplomado;
 use App\Models\solicitud_docente;
 use App\Models\solicitud_instructore;
+use App\Support\QrCodeGenerator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 
@@ -160,16 +161,11 @@ class ConstanciaDiplomadoController extends Controller
             $solicitud->save();
         }
 
-        // Generar código QR para verificación
+        // Generar código QR local para verificación
         $codigoQR = null;
         if ($numeroRegistro) {
             $urlVerificacion = route('verificacion.general', $numeroRegistro);
-            $qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=' . urlencode($urlVerificacion);
-
-            $qrImageData = @file_get_contents($qrApiUrl);
-            if ($qrImageData !== false) {
-                $codigoQR = 'data:image/png;base64,' . base64_encode($qrImageData);
-            }
+            $codigoQR = QrCodeGenerator::dataUri($urlVerificacion);
         }
 
         // Preparar datos para la vista
