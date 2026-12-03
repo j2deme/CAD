@@ -17,22 +17,36 @@ class VerificacionPublicaController extends Controller
      */
     public function verificarConstancia($numeroRegistro)
     {
-        // Buscar en capacitaciones externas primero (exacto)
-        $capacitacionExterna = RegistroCapacitacionesExt::where('folio', $numeroRegistro)->first();
+        // Buscar en capacitaciones externas primero (exacto).
+        // Se excluyen folios nulos y el estado "Rechazado": solo una
+        // capacitación validada puede verificarse como VÁLIDA.
+        $capacitacionExterna = RegistroCapacitacionesExt::whereNotNull('folio')
+            ->where('folio', '!=', 'Rechazado')
+            ->where('folio', $numeroRegistro)
+            ->first();
 
         // Si no se encuentra exacto, buscar por LIKE
         if (!$capacitacionExterna) {
-            $capacitacionExterna = RegistroCapacitacionesExt::where('folio', 'LIKE', "%{$numeroRegistro}%")->first();
+            $capacitacionExterna = RegistroCapacitacionesExt::whereNotNull('folio')
+                ->where('folio', '!=', 'Rechazado')
+                ->where('folio', 'LIKE', "%{$numeroRegistro}%")
+                ->first();
         }
 
         // Si aún no se encuentra y el número tiene el formato TNM-169-, buscar solo la parte final
         if (!$capacitacionExterna && strpos($numeroRegistro, 'TNM-169-') === 0) {
             $parteNumero = str_replace('TNM-169-', '', $numeroRegistro);
-            $capacitacionExterna = RegistroCapacitacionesExt::where('folio', $parteNumero)->first();
+            $capacitacionExterna = RegistroCapacitacionesExt::whereNotNull('folio')
+                ->where('folio', '!=', 'Rechazado')
+                ->where('folio', $parteNumero)
+                ->first();
 
             // También buscar por LIKE con la parte del número
             if (!$capacitacionExterna) {
-                $capacitacionExterna = RegistroCapacitacionesExt::where('folio', 'LIKE', "%{$parteNumero}%")->first();
+                $capacitacionExterna = RegistroCapacitacionesExt::whereNotNull('folio')
+                    ->where('folio', '!=', 'Rechazado')
+                    ->where('folio', 'LIKE', "%{$parteNumero}%")
+                    ->first();
             }
         }
 
@@ -270,7 +284,7 @@ class VerificacionPublicaController extends Controller
                 ->leftJoin('users', 'participantes.user_id', '=', 'users.id')
                 ->leftJoin('datos_generales', 'users.id', '=', 'datos_generales.user_id')
                 ->where('solicitud_docentes.numero_registro', $numeroRegistro)
-                // ->where('solicitud_docentes.estatus', 2) // Temporalmente removido para pruebas
+                ->where('solicitud_docentes.estatus', 2) // Solo solicitudes aprobadas
                 ->select(
                     'diplomados.nombre as diplomado_nombre',
                     'diplomados.tipo',
@@ -343,7 +357,7 @@ class VerificacionPublicaController extends Controller
                 ->leftJoin('users', 'instructores.user_id', '=', 'users.id')
                 ->leftJoin('datos_generales', 'users.id', '=', 'datos_generales.user_id')
                 ->where('solicitud_instructores.numero_registro', $numeroRegistro)
-                // ->where('solicitud_instructores.estatus', 2) // Temporalmente removido
+                ->where('solicitud_instructores.estatus', 2) // Solo solicitudes aprobadas
                 ->select(
                     'diplomados.nombre as diplomado_nombre',
                     'diplomados.tipo',
@@ -406,8 +420,11 @@ class VerificacionPublicaController extends Controller
             // Buscar en participantes con la parte del número
             $solicitudParticipanteParte = DB::table('solicitud_docentes')
                 ->leftJoin('diplomados', 'solicitud_docentes.diplomado_id', '=', 'diplomados.id')
-                ->where('solicitud_docentes.numero_registro', $parteNumero)
-                ->orWhere('solicitud_docentes.numero_registro', 'LIKE', "%{$parteNumero}%")
+                ->where(function ($q) use ($parteNumero) {
+                    $q->where('solicitud_docentes.numero_registro', $parteNumero)
+                      ->orWhere('solicitud_docentes.numero_registro', 'LIKE', "%{$parteNumero}%");
+                })
+                ->where('solicitud_docentes.estatus', 2) // Solo solicitudes aprobadas
                 ->select(
                     'diplomados.*',
                     'solicitud_docentes.created_at as fecha_solicitud',
@@ -442,8 +459,11 @@ class VerificacionPublicaController extends Controller
             // Buscar en instructores con la parte del número
             $solicitudInstructorParte = DB::table('solicitud_instructores')
                 ->leftJoin('diplomados', 'solicitud_instructores.diplomado_id', '=', 'diplomados.id')
-                ->where('solicitud_instructores.numero_registro', $parteNumero)
-                ->orWhere('solicitud_instructores.numero_registro', 'LIKE', "%{$parteNumero}%")
+                ->where(function ($q) use ($parteNumero) {
+                    $q->where('solicitud_instructores.numero_registro', $parteNumero)
+                      ->orWhere('solicitud_instructores.numero_registro', 'LIKE', "%{$parteNumero}%");
+                })
+                ->where('solicitud_instructores.estatus', 2) // Solo solicitudes aprobadas
                 ->select(
                     'diplomados.*',
                     'solicitud_instructores.created_at as fecha_solicitud',
@@ -507,14 +527,20 @@ class VerificacionPublicaController extends Controller
             // Si no existe en internos, continuar buscando en otros módulos
         }
 
-        // Buscar en capacitaciones externas por folio exacto
-        $capacitacionExterna = RegistroCapacitacionesExt::where('folio', $numeroRegistro)->first();
+        // Buscar en capacitaciones externas por folio exacto (solo validadas)
+        $capacitacionExterna = RegistroCapacitacionesExt::whereNotNull('folio')
+            ->where('folio', '!=', 'Rechazado')
+            ->where('folio', $numeroRegistro)
+            ->first();
         if ($capacitacionExterna) {
             return $this->verificarConstancia($numeroRegistro);
         }
 
         // Búsqueda alternativa en externa: por LIKE
-        $capacitacionExternaLike = RegistroCapacitacionesExt::where('folio', 'LIKE', "%{$numeroRegistro}%")->first();
+        $capacitacionExternaLike = RegistroCapacitacionesExt::whereNotNull('folio')
+            ->where('folio', '!=', 'Rechazado')
+            ->where('folio', 'LIKE', "%{$numeroRegistro}%")
+            ->first();
         if ($capacitacionExternaLike) {
             return $this->verificarConstancia($numeroRegistro);
         }
@@ -522,8 +548,12 @@ class VerificacionPublicaController extends Controller
         // Si tiene formato TNM-169- pero no se encontró en externa, buscar solo la parte del número
         if (strpos($numeroRegistro, 'TNM-169-') === 0) {
             $parteNumero = str_replace('TNM-169-', '', $numeroRegistro);
-            $capacitacionExternaParcial = RegistroCapacitacionesExt::where('folio', $parteNumero)
-                ->orWhere('folio', 'LIKE', "%{$parteNumero}%")
+            $capacitacionExternaParcial = RegistroCapacitacionesExt::whereNotNull('folio')
+                ->where('folio', '!=', 'Rechazado')
+                ->where(function ($q) use ($parteNumero) {
+                    $q->where('folio', $parteNumero)
+                      ->orWhere('folio', 'LIKE', "%{$parteNumero}%");
+                })
                 ->first();
             if ($capacitacionExternaParcial) {
                 return $this->verificarConstancia($numeroRegistro);
