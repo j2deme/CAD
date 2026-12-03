@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Curso;
+use App\Models\cursos_instructore;
 use App\Models\cursos_participante;
+use App\Models\Departamento;
 use App\Models\encuesta;
 use App\Models\Participante;
+use App\Models\Role;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,6 +30,12 @@ class EncuestaController extends Controller
         if (!$participante) {
             return redirect()->route('inicio')
                 ->with('error', 'No tienes perfil de participante para contestar la encuesta.');
+        }
+
+        // Solo los participantes inscritos en el curso pueden contestar
+        if (!$this->estaInscrito($curso->id, $participante->id)) {
+            return redirect()->route('inicio')
+                ->with('error', 'No estás inscrito en este curso.');
         }
 
         // Verificar si ya existe una encuesta para el participante y el curso
@@ -70,6 +79,12 @@ class EncuestaController extends Controller
         if (!$participante) {
             return redirect()->route('inicio')
                 ->with('error', 'No tienes perfil de participante para contestar la encuesta.');
+        }
+
+        // Solo los participantes inscritos en el curso pueden contestar
+        if (!$this->estaInscrito((int) $request->curso_id, $participante->id)) {
+            return redirect()->route('inicio')
+                ->with('error', 'No estás inscrito en este curso.');
         }
 
         // Evitar encuestas duplicadas para el mismo curso
@@ -121,6 +136,9 @@ class EncuestaController extends Controller
 
     public function resultados($curso_id)
     {
+        $curso = Curso::findOrFail($curso_id);
+        $this->autorizarConsultaResultados($curso);
+
         // Obtener las encuestas para un curso específico
         $encuestas = Encuesta::where('curso_id', $curso_id)->get();
 
@@ -144,11 +162,67 @@ class EncuestaController extends Controller
             return $group->count();
         });
 
-        // Obtener información del curso
-        $curso = Curso::findOrFail($curso_id);
-
         // Pasar los resultados, curso y departamentos a la vista
         return view('vistas.encuesta.resultados', compact('resultados', 'curso', 'departamentos', 'encuestas'));
+    }
+
+    /**
+     * Verifica que el usuario pueda consultar los resultados de un curso.
+     *
+     * Pueden consultarlos la coordinación (admin/CAD/subdirector), el jefe
+     * del departamento al que pertenece el curso y los instructores del curso.
+     */
+    private function autorizarConsultaResultados(Curso $curso): void
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            abort(403);
+        }
+
+        $roles = $user->roles
+            ->pluck('nombre')
+            ->map(fn ($nombre) => Role::normalizar($nombre));
+
+        $rolesGestion = [
+            Role::normalizar(Role::ADMIN),
+            Role::normalizar(Role::CAD),
+            Role::normalizar(Role::SUBDIRECTOR),
+        ];
+
+        if ($roles->contains(fn ($rol) => in_array($rol, $rolesGestion, true))) {
+            return;
+        }
+
+        $esInstructor = $user->instructor
+            && cursos_instructore::where('curso_id', $curso->id)
+                ->where('instructore_id', $user->instructor->id)
+                ->exists();
+
+        if ($esInstructor) {
+            return;
+        }
+
+        $esJefeDepartamento = $curso->departamento_id
+            && Departamento::where('id', $curso->departamento_id)
+                ->where('user_id', $user->id)
+                ->exists();
+
+        if ($esJefeDepartamento) {
+            return;
+        }
+
+        abort(403, 'No tienes acceso a los resultados de esta encuesta.');
+    }
+
+    /**
+     * Indica si el participante está inscrito en el curso.
+     */
+    private function estaInscrito(int $cursoId, int $participanteId): bool
+    {
+        return cursos_participante::where('curso_id', $cursoId)
+            ->where('participante_id', $participanteId)
+            ->exists();
     }
 
     /**
