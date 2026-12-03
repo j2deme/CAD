@@ -309,8 +309,3 @@ Route::get('/verificar/{numero}', [VerificacionPublicaController::class, 'verifi
 
 
 require __DIR__.'/auth.php';
-
-// Incluir rutas de prueba para QR (comentar en producción)
-if (app()->environment('local')) {
-    require __DIR__.'/test-qr.php';
-}
