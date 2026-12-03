@@ -418,6 +418,14 @@ class DiplomadosController extends Controller
         ]);
     }
 
+    // Solo se asigna número de registro a solicitudes aprobadas
+    if ((int) $solicitud->estatus !== 2) {
+        return response()->json([
+            "success" => false,
+            "message" => "Solo se puede asignar número de registro a solicitudes aprobadas."
+        ], 422);
+    }
+
     // Guardar en BD
     $solicitud->numero_registro = $numeroCompleto;
     $solicitud->save();
