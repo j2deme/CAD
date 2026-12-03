@@ -7,6 +7,7 @@ use App\Models\Curso;
 use App\Models\cursos_participante;
 use App\Models\RegistroCapacitacionesExt;
 use App\Models\Diplomado;
+use App\Support\Folio;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -17,38 +18,16 @@ class VerificacionPublicaController extends Controller
      */
     public function verificarConstancia($numeroRegistro)
     {
-        // Buscar en capacitaciones externas primero (exacto).
-        // Se excluyen folios nulos y el estado "Rechazado": solo una
-        // capacitación validada puede verificarse como VÁLIDA.
-        $capacitacionExterna = RegistroCapacitacionesExt::whereNotNull('folio')
-            ->where('folio', '!=', 'Rechazado')
-            ->where('folio', $numeroRegistro)
-            ->first();
+        $numeroRegistro = Folio::normalizar($numeroRegistro) ?? $numeroRegistro;
 
-        // Si no se encuentra exacto, buscar por LIKE
-        if (!$capacitacionExterna) {
-            $capacitacionExterna = RegistroCapacitacionesExt::whereNotNull('folio')
-                ->where('folio', '!=', 'Rechazado')
-                ->where('folio', 'LIKE', "%{$numeroRegistro}%")
-                ->first();
+        // Un folio formado solo por el prefijo no identifica ningún documento.
+        if (Folio::variantes($numeroRegistro) === []) {
+            return $this->documentoInvalido($numeroRegistro, 'Externa');
         }
 
-        // Si aún no se encuentra y el número tiene el formato TNM-169-, buscar solo la parte final
-        if (!$capacitacionExterna && strpos($numeroRegistro, 'TNM-169-') === 0) {
-            $parteNumero = str_replace('TNM-169-', '', $numeroRegistro);
-            $capacitacionExterna = RegistroCapacitacionesExt::whereNotNull('folio')
-                ->where('folio', '!=', 'Rechazado')
-                ->where('folio', $parteNumero)
-                ->first();
-
-            // También buscar por LIKE con la parte del número
-            if (!$capacitacionExterna) {
-                $capacitacionExterna = RegistroCapacitacionesExt::whereNotNull('folio')
-                    ->where('folio', '!=', 'Rechazado')
-                    ->where('folio', 'LIKE', "%{$parteNumero}%")
-                    ->first();
-            }
-        }
+        // Solo las capacitaciones externas validadas y con folio completo
+        // pueden verificarse como VÁLIDAS.
+        $capacitacionExterna = $this->buscarCapacitacionExterna($numeroRegistro);
 
         if ($capacitacionExterna) {
             // Generar descripción completa como en la constancia
@@ -184,6 +163,12 @@ class VerificacionPublicaController extends Controller
      */
     public function verificarReconocimiento($numeroRegistro)
     {
+        $numeroRegistro = Folio::normalizar($numeroRegistro) ?? $numeroRegistro;
+
+        if (Folio::variantes($numeroRegistro) === []) {
+            return $this->documentoInvalido($numeroRegistro, 'Reconocimiento');
+        }
+
         // Primero buscar instructor en cursos internos
         $instructor = $this->buscarInstructorEnCursosInternos($numeroRegistro);
 
@@ -264,6 +249,12 @@ class VerificacionPublicaController extends Controller
      */
     public function verificarDiploma($numeroRegistro)
     {
+        $numeroRegistro = Folio::normalizar($numeroRegistro) ?? $numeroRegistro;
+
+        if (Folio::variantes($numeroRegistro) === []) {
+            return $this->documentoInvalido($numeroRegistro, 'Diploma');
+        }
+
         // PASO 1: Buscar directamente en solicitud_docentes sin filtros complejos
         $solicitudBasica = DB::table('solicitud_docentes')
             ->where('numero_registro', $numeroRegistro)
@@ -510,7 +501,12 @@ class VerificacionPublicaController extends Controller
     public function verificarDocumento($numeroRegistro)
     {
         // Limpiar el número de espacios y caracteres extraños
-        $numeroRegistro = trim($numeroRegistro);
+        $numeroRegistro = Folio::normalizar(trim($numeroRegistro)) ?? trim($numeroRegistro);
+
+        // Un folio formado solo por el prefijo no identifica ningún documento.
+        if (Folio::variantes($numeroRegistro) === []) {
+            return $this->documentoInvalido($numeroRegistro, 'Documento');
+        }
 
         // Detectar tipo por formato del número de registro
         if (strpos($numeroRegistro, '/I-') !== false) {
@@ -527,37 +523,9 @@ class VerificacionPublicaController extends Controller
             // Si no existe en internos, continuar buscando en otros módulos
         }
 
-        // Buscar en capacitaciones externas por folio exacto (solo validadas)
-        $capacitacionExterna = RegistroCapacitacionesExt::whereNotNull('folio')
-            ->where('folio', '!=', 'Rechazado')
-            ->where('folio', $numeroRegistro)
-            ->first();
-        if ($capacitacionExterna) {
+        // Buscar en capacitaciones externas validadas (con o sin prefijo)
+        if ($this->buscarCapacitacionExterna($numeroRegistro)) {
             return $this->verificarConstancia($numeroRegistro);
-        }
-
-        // Búsqueda alternativa en externa: por LIKE
-        $capacitacionExternaLike = RegistroCapacitacionesExt::whereNotNull('folio')
-            ->where('folio', '!=', 'Rechazado')
-            ->where('folio', 'LIKE', "%{$numeroRegistro}%")
-            ->first();
-        if ($capacitacionExternaLike) {
-            return $this->verificarConstancia($numeroRegistro);
-        }
-
-        // Si tiene formato TNM-169- pero no se encontró en externa, buscar solo la parte del número
-        if (strpos($numeroRegistro, 'TNM-169-') === 0) {
-            $parteNumero = str_replace('TNM-169-', '', $numeroRegistro);
-            $capacitacionExternaParcial = RegistroCapacitacionesExt::whereNotNull('folio')
-                ->where('folio', '!=', 'Rechazado')
-                ->where(function ($q) use ($parteNumero) {
-                    $q->where('folio', $parteNumero)
-                      ->orWhere('folio', 'LIKE', "%{$parteNumero}%");
-                })
-                ->first();
-            if ($capacitacionExternaParcial) {
-                return $this->verificarConstancia($numeroRegistro);
-            }
         }
 
         // Buscar en diplomados
@@ -842,5 +810,39 @@ class VerificacionPublicaController extends Controller
         }
 
         return null;
+    }
+
+    /**
+     * Busca una capacitación externa validada por su folio.
+     *
+     * Acepta el folio con o sin prefijo y compara sin distinguir
+     * mayúsculas ni espacios sobrantes.
+     */
+    private function buscarCapacitacionExterna(string $numeroRegistro)
+    {
+        $variantes = Folio::variantes($numeroRegistro);
+
+        if ($variantes === []) {
+            return null;
+        }
+
+        return RegistroCapacitacionesExt::query()
+            ->where('estado', RegistroCapacitacionesExt::ESTADO_VALIDADO)
+            ->whereNotNull('folio')
+            ->whereIn(DB::raw('UPPER(TRIM(folio))'), $variantes)
+            ->first();
+    }
+
+    /**
+     * Respuesta uniforme para folios inválidos o incompletos.
+     */
+    private function documentoInvalido(string $numeroRegistro, string $modulo)
+    {
+        return view('verificacion.documento', [
+            'documento' => null,
+            'numeroRegistro' => $numeroRegistro,
+            'estado' => 'INVÁLIDO',
+            'modulo' => $modulo,
+        ]);
     }
 }
