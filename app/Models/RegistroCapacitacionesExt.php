@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class RegistroCapacitacionesExt extends Model
 {
+    public const ESTADO_PENDIENTE = 'pendiente';
+    public const ESTADO_VALIDADO = 'validado';
+    public const ESTADO_RECHAZADO = 'rechazado';
+
     protected $table = 'registrocapacitacionesext';
 
     protected $fillable = [
@@ -23,5 +27,14 @@ class RegistroCapacitacionesExt extends Model
         'fecha_termino',
         'status',
         'folio',
+        'estado',
     ];
+
+    /**
+     * Capacitaciones que pueden verificarse y generar constancia.
+     */
+    public function scopeValidadas($query)
+    {
+        return $query->where('estado', self::ESTADO_VALIDADO);
+    }
 }
