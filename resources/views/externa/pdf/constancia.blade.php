@@ -266,7 +266,7 @@
                 <img src="{{ $codigoQR }}" alt="QR Code" style="width: 80px; height: 80px;">
             @else
                 <div style="border: 1px solid #ccc; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 8px; color: #999;">
-                    @if(!isset($capacitacion->folio) || !$capacitacion->folio || $capacitacion->folio === 'Rechazado')
+                    @if(!isset($capacitacion->folio) || !$capacitacion->folio)
                         Sin folio
                     @else
                         QR no generado
@@ -279,14 +279,10 @@
         <div class="status">
             <p>
                 @if($capacitacion->folio)
-                    @if($capacitacion->folio == 'Rechazado')
+                    @if(str_starts_with($capacitacion->folio, 'TNM-169-'))
                         {{ $capacitacion->folio }}
                     @else
-                        @if(str_starts_with($capacitacion->folio, 'TNM-169-'))
-                            {{ $capacitacion->folio }}
-                        @else
-                            TNM-169-{{ $capacitacion->folio }}
-                        @endif
+                        TNM-169-{{ $capacitacion->folio }}
                     @endif
                 @else
                     Sin asignar

@@ -297,7 +297,8 @@
                             <th class="text-center">Organismo</th>
                             <th class="text-center">Horas</th>
                             <th class="text-center">Evidencia</th>
-                            <th class="text-center">Comentarios</th>
+                            <th class="text-center">Comentario</th>
+                            <th class="text-center">Estado</th>
                             <th class="text-center">Folio</th>
                             <th class="text-center">Acciones</th>
                             @if($tipo_usuario == 1) <!-- Verifica si no es docente para mostrar las acciones -->
@@ -350,27 +351,36 @@
 
 
                                 <td class="text-center">
-                                    <!-- Mostrar el estado de la capacitación -->
+                                    <!-- Comentario de la revisión -->
                                     @if($capacitacion->status)
-                                        <span class="badge bg-success small">{{ $capacitacion->status }}</span>
+                                        <span class="small">{{ $capacitacion->status }}</span>
                                     @else
                                         <span class="text-muted small">-</span>
                                     @endif
                                 </td>
                                 <td class="text-center">
+                                    <!-- Estado de validación -->
+                                    @switch($capacitacion->estado)
+                                        @case('validado')
+                                            <span class="badge bg-success small">Validado</span>
+                                            @break
+                                        @case('rechazado')
+                                            <span class="badge bg-danger small">Rechazado</span>
+                                            @break
+                                        @default
+                                            <span class="badge bg-warning text-dark small">Pendiente</span>
+                                    @endswitch
+                                </td>
+                                <td class="text-center">
                                     <!-- Mostrar el folio de la capacitación -->
                                     @if($capacitacion->folio)
-                                        @if($capacitacion->folio == 'Rechazado')
-                                            <span class="badge bg-danger small">{{ $capacitacion->folio }}</span>
-                                        @else
-                                            <span class="badge bg-primary small">
-                                                @if(str_starts_with($capacitacion->folio, 'TNM-169-'))
-                                                    {{ $capacitacion->folio }}
-                                                @else
-                                                    TNM-169-{{ $capacitacion->folio }}
-                                                @endif
-                                            </span>
-                                        @endif
+                                        <span class="badge bg-primary small">
+                                            @if(str_starts_with($capacitacion->folio, 'TNM-169-'))
+                                                {{ $capacitacion->folio }}
+                                            @else
+                                                TNM-169-{{ $capacitacion->folio }}
+                                            @endif
+                                        </span>
                                     @else
                                         <span class="text-muted small">-</span>
                                     @endif
@@ -379,11 +389,11 @@
                                     <form action="{{ route('capacitacionesext.destroy', $capacitacion->id) }}" method="POST" class="delete-form d-inline">
                                         @csrf
                                         @method('DELETE')
-                                        @if ($capacitacion->folio)
+                                        @if ($capacitacion->folio || $capacitacion->estado !== 'pendiente')
                                             <button type="button"
                                                 class="action-btn btn-delete opacity-50"
                                                 disabled
-                                                title="No se puede eliminar">
+                                                title="No se puede eliminar una capacitación validada o rechazada">
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         @else
@@ -400,12 +410,21 @@
                                 @if($tipo_usuario == 1) <!-- Verifica si no es docente para mostrar las acciones -->
                                     @if (in_array('admin', $user_roles) or in_array('CAD', $user_roles))
                                         <td class="text-center">
-                                            <a href="{{ route('capacitacionesext.constancia', $capacitacion->id) }}"
-                                               target="_blank"
-                                               class="action-btn btn-certificate"
-                                               title="Generar constancia">
-                                                <i class="fas fa-file-alt"></i>
-                                            </a>
+                                            @if($capacitacion->estado === 'rechazado')
+                                                <button type="button"
+                                                    class="action-btn btn-certificate opacity-50"
+                                                    disabled
+                                                    title="No se puede generar constancia de una capacitación rechazada">
+                                                    <i class="fas fa-file-alt"></i>
+                                                </button>
+                                            @else
+                                                <a href="{{ route('capacitacionesext.constancia', $capacitacion->id) }}"
+                                                   target="_blank"
+                                                   class="action-btn btn-certificate"
+                                                   title="Generar constancia">
+                                                    <i class="fas fa-file-alt"></i>
+                                                </a>
+                                            @endif
                                         </td>
                                         <td class="text-center">
                                             <button type="button"
@@ -426,10 +445,10 @@
                                                         <div class="modal-body">
                                                             <form action="{{ route('capacitacionesext.actualizarDatos', $capacitacion->id) }}" method="POST">
                                                                 @csrf
-                                                                <!-- Input para comentario -->
+                                                                <!-- Comentario de la revisión -->
                                                                 <div class="mb-3">
                                                                     <label for="comentario_{{ $capacitacion->id }}" class="form-label label-left">Comentario</label>
-                                                                    <input type="text" name="comentario" id="comentario_{{ $capacitacion->id }}" class="form-control" placeholder="Escribe un comentario...">
+                                                                    <input type="text" name="comentario" id="comentario_{{ $capacitacion->id }}" class="form-control" placeholder="Motivo o comentario de la revisión..." value="{{ $capacitacion->status }}">
                                                                 </div>
                                                                 <!-- Input para folio -->
                                                                 <div class="mb-3">
@@ -441,11 +460,17 @@
                                                                     <small class="form-text text-muted">Formato: XX-YYYY/XXX (con ceros, ej: 09-2025/004). No se permite formato de instructor (/I-)</small>
                                                                     <div id="error_{{ $capacitacion->id }}" class="text-danger" style="display: none;">No se permite el formato de instructor (/I-) en capacitaciones externas</div>
                                                                 </div>
-                                                                <!-- Botón de guardar -->
-                                                                <div class="d-flex justify-content-end">
-                                                                    <x-primary-button type="submit" class="bg-green-600 hover:bg-green-700 active:bg-green-800 focus:outline-none focus:ring-0">
-                                                                        Guardar
-                                                                    </x-primary-button>
+                                                                <!-- Acciones de revisión -->
+                                                                <div class="d-flex justify-content-end gap-2">
+                                                                    <button type="submit" name="accion" value="comentario" class="btn btn-outline-secondary">
+                                                                        Guardar comentario
+                                                                    </button>
+                                                                    <button type="submit" name="accion" value="validar" class="btn btn-success">
+                                                                        Validar folio
+                                                                    </button>
+                                                                    <button type="submit" name="accion" value="rechazar" class="btn btn-danger" onclick="return confirm('¿Rechazar esta capacitación?')">
+                                                                        Rechazar
+                                                                    </button>
                                                                 </div>
                                                             </form>
                                                         </div>

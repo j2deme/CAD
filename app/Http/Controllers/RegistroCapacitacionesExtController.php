@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\RegistroCapacitacionesExt;
 use App\Models\Role;
+use App\Support\Folio;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -127,9 +128,11 @@ class RegistroCapacitacionesExtController extends Controller
         // Buscar la capacitación por ID
         $capacitacion = RegistroCapacitacionesExt::findOrFail($id);
 
-        // Una capacitación validada (con folio) no se puede eliminar
-        if ($capacitacion->folio) {
-            return redirect()->back()->with('error', 'No se puede eliminar una capacitación con folio asignado.');
+        // Una capacitación validada o rechazada no se puede eliminar: con
+        // folio queda bloqueada para todos y el rechazo se conserva como
+        // evidencia de la revisión.
+        if ($capacitacion->folio || $capacitacion->estado !== RegistroCapacitacionesExt::ESTADO_PENDIENTE) {
+            return redirect()->back()->with('error', 'No se puede eliminar una capacitación validada o rechazada.');
         }
 
         $user = $request->user();
@@ -218,75 +221,133 @@ class RegistroCapacitacionesExtController extends Controller
 
     public function actualizarStatus(Request $request, $id)
     {
-        // Validar el número de registro si es necesario
         $request->validate([
-        'comentario' => 'nullable|string|max:255',
+            'comentario' => 'nullable|string|max:255',
         ]);
 
-        // Obtener la capacitación por ID
         $capacitacion = RegistroCapacitacionesExt::findOrFail($id);
 
-        // Actualizar el campo status dependiendo del botón seleccionado
-        if ($request->has('action') && $request->action === 'comentario') {
-            $capacitacion->status = $request->input('comentario');
-        } elseif ($request->has('rechazado') && $request->rechazado === 'rechazado') {
-            $capacitacion->status = 'Rechazado';
+        if ($request->input('rechazado') === 'rechazado') {
+            // El rechazo es un estado, no un folio.
+            $capacitacion->estado = RegistroCapacitacionesExt::ESTADO_RECHAZADO;
+            $capacitacion->folio = null;
+
+            if ($request->filled('comentario')) {
+                $capacitacion->status = $request->comentario;
+            }
+        } elseif ($request->has('comentario')) {
+            $capacitacion->status = $request->comentario;
         }
 
-        // Guardar los cambios en la base de datos
         $capacitacion->save();
 
-        // Redirigir con un mensaje de éxito
         return redirect()->back()->with('success', 'El estado de la capacitación se ha actualizado correctamente.');
     }
 
     public function actualizarFolio(Request $request, $id)
     {
-        // Validar el folio si es necesario
         $request->validate([
-        'numero_folio' => 'nullable|string|max:255',
+            'numero_folio' => 'nullable|string|max:255',
         ]);
 
-        // Obtener la capacitación por ID
         $capacitacion = RegistroCapacitacionesExt::findOrFail($id);
 
-        // Actualizar el campo status dependiendo del botón seleccionado
-        if ($request->has('action') && $request->action === 'numero_folio') {
-            // Concatenar el prefijo TNM-169- con la parte ingresada por el admin
-            $numero_ingresado = $request->input('numero_folio');
+        if ($request->input('rechazado') === 'rechazado') {
+            $capacitacion->estado = RegistroCapacitacionesExt::ESTADO_RECHAZADO;
+            $capacitacion->folio = null;
+            $capacitacion->save();
 
-            // Validar que no contenga formato de instructor (/I-)
-            if (!empty($numero_ingresado) && strpos(strtoupper($numero_ingresado), '/I-') !== false) {
-                return redirect()->back()->withErrors(['numero_folio' => 'No se permite el formato de instructor (/I-) en capacitaciones externas.']);
-            }
-
-            $capacitacion->folio = !empty($numero_ingresado) ? 'TNM-169-' . $numero_ingresado : null;
-        } elseif ($request->has('rechazado') && $request->rechazado === 'rechazado') {
-            $capacitacion->folio = 'Rechazado';
+            return redirect()->back()->with('success', 'La capacitación se ha marcado como rechazada.');
         }
 
-        // Guardar los cambios en la base de datos
+        $numeroIngresado = (string) $request->input('numero_folio');
+
+        if (str_contains(strtoupper($numeroIngresado), '/I-')) {
+            return redirect()->back()->withErrors([
+                'numero_folio' => 'No se permite el formato de instructor (/I-) en capacitaciones externas.',
+            ]);
+        }
+
+        $folio = Folio::normalizar($numeroIngresado);
+
+        if ($folio === null) {
+            return redirect()->back()->withErrors([
+                'numero_folio' => 'Escribe el número de registro completo (ej. 09-2026/004).',
+            ]);
+        }
+
+        $capacitacion->folio = $folio;
+        $capacitacion->estado = RegistroCapacitacionesExt::ESTADO_VALIDADO;
         $capacitacion->save();
 
-        // Redirigir con un mensaje de éxito
         return redirect()->back()->with('success', 'El folio de la capacitación se ha actualizado correctamente.');
     }
 
     public function actualizarDatos(Request $request, $id)
     {
-        // Validar los datos
         $request->validate([
-            'comentario' => 'required|string|max:255',
-            'numero_folio' => 'required|string|max:255',
+            'accion' => 'nullable|in:comentario,validar,rechazar',
+            'comentario' => 'nullable|string|max:255',
+            'numero_folio' => 'nullable|string|max:255',
         ]);
 
-        // Buscar y actualizar la capacitación
         $capacitacion = RegistroCapacitacionesExt::findOrFail($id);
-        $capacitacion->status = $request->comentario;
-        $capacitacion->folio = $request->numero_folio;
+        $accion = $request->input('accion');
+
+        // Compatibilidad con formularios anteriores: si envían folio sin
+        // acción explícita, se interpreta como validación.
+        if ($accion === null) {
+            $accion = $request->filled('numero_folio') ? 'validar' : 'comentario';
+        }
+
+        if ($accion === 'rechazar') {
+            $capacitacion->estado = RegistroCapacitacionesExt::ESTADO_RECHAZADO;
+            $capacitacion->folio = null;
+
+            if ($request->filled('comentario')) {
+                $capacitacion->status = $request->comentario;
+            }
+
+            $capacitacion->save();
+
+            return redirect()->back()->with('success', 'La capacitación se ha marcado como rechazada.');
+        }
+
+        if ($accion === 'validar') {
+            $numeroIngresado = (string) $request->input('numero_folio');
+
+            if (str_contains(strtoupper($numeroIngresado), '/I-')) {
+                return redirect()->back()->withErrors([
+                    'numero_folio' => 'No se permite el formato de instructor (/I-) en capacitaciones externas.',
+                ]);
+            }
+
+            $folio = Folio::normalizar($numeroIngresado);
+
+            if ($folio === null) {
+                return redirect()->back()->withErrors([
+                    'numero_folio' => 'Escribe el número de registro completo (ej. 09-2026/004).',
+                ]);
+            }
+
+            $capacitacion->folio = $folio;
+            $capacitacion->estado = RegistroCapacitacionesExt::ESTADO_VALIDADO;
+
+            if ($request->filled('comentario')) {
+                $capacitacion->status = $request->comentario;
+            }
+
+            $capacitacion->save();
+
+            return redirect()->back()->with('success', 'El folio se ha validado correctamente.');
+        }
+
+        if ($request->filled('comentario')) {
+            $capacitacion->status = $request->comentario;
+        }
+
         $capacitacion->save();
 
-        // Redirigir con mensaje de éxito
-        return redirect()->back()->with('success', 'Datos actualizados correctamente.');
+        return redirect()->back()->with('success', 'El comentario se ha actualizado correctamente.');
     }
 }

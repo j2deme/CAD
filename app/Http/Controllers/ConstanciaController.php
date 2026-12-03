@@ -40,6 +40,10 @@ class ConstanciaController extends Controller
         // Recuperar los datos de la capacitación específica
         $capacitacion = RegistroCapacitacionesExt::findOrFail($id);
 
+        if ($capacitacion->estado === RegistroCapacitacionesExt::ESTADO_RECHAZADO) {
+            return redirect()->back()->with('error', 'No se puede generar una constancia de una capacitación rechazada.');
+        }
+
         // Determinar tipo de usuario basado en el rol del usuario que registró la capacitación
         $user = User::where('email', $capacitacion->correo)->first();
         $esInstructor = false;
@@ -56,15 +60,17 @@ class ConstanciaController extends Controller
         // Generar número de registro sistemático
         $numeroRegistro = $capacitacion->folio ?: $this->generarNumeroRegistroExterno($capacitacion, $tipoUsuario);
 
-        // Actualizar folio si no existe
+        // Actualizar folio si no existe. Al generar la constancia desde una
+        // capacitación pendiente se valida automáticamente.
         if (!$capacitacion->folio && $numeroRegistro) {
             $capacitacion->folio = $numeroRegistro;
+            $capacitacion->estado = RegistroCapacitacionesExt::ESTADO_VALIDADO;
             $capacitacion->save();
         }
 
         // Generar código QR local para verificación
         $codigoQR = null;
-        if ($numeroRegistro && $numeroRegistro !== 'Rechazado') {
+        if ($numeroRegistro) {
             $urlVerificacion = route('verificacion.general', $numeroRegistro);
             $codigoQR = QrCodeGenerator::dataUri($urlVerificacion);
         }
