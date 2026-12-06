@@ -44,6 +44,30 @@ class ReferenciasRutasTest extends TestCase
         );
     }
 
+    public function test_las_referencias_internas_no_usan_nombres_renombrados(): void
+    {
+        $renombrados = array_keys(config('rutas-compatibilidad.renamed', []));
+        $hallazgos = [];
+
+        foreach ($this->archivos() as $archivo) {
+            foreach ($this->referencias($archivo) as $referencia) {
+                foreach ($renombrados as $nombre) {
+                    if ($referencia === $nombre || str_starts_with($referencia, $nombre.'.')) {
+                        $hallazgos[] = $referencia.' → '.$this->rutaRelativa($archivo);
+                    }
+                }
+            }
+        }
+
+        $hallazgos = array_values(array_unique($hallazgos));
+
+        $this->assertSame(
+            [],
+            $hallazgos,
+            "El código interno todavía usa nombres renombrados:\n".implode("\n", $hallazgos)
+        );
+    }
+
     private function archivos(): array
     {
         $archivos = [];

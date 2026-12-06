@@ -239,7 +239,7 @@ class UsuarioController extends Controller
             $departamentoActualJefe->save();
         }
 
-        return Redirect::route('usuario_datos.index', $usuario->id)->with('status', 'Usuario actualizado correctamente');
+        return Redirect::route('usuarios.show', $usuario->id)->with('status', 'Usuario actualizado correctamente');
     }
 
     /**
@@ -252,7 +252,7 @@ class UsuarioController extends Controller
             $usuario->estatus = true;
             $usuario->save();
 
-            return redirect(route('usuario_datos.index', $id))->with('success', 'Usuario activado correctamente');
+            return redirect(route('usuarios.show', $id))->with('success', 'Usuario activado correctamente');
         } catch (\Exception $e) {
             // Si ocurre un error, redirigir al inicio con el mensaje de error
             return redirect()->route('inicio')->with('error', 'Error al activar el usuario.');
@@ -266,7 +266,7 @@ class UsuarioController extends Controller
             $usuario->estatus = false;
             $usuario->save();
 
-            return redirect(route('usuario_datos.index', $id))->with('success', 'Usuario desactivado correctamente');
+            return redirect(route('usuarios.show', $id))->with('success', 'Usuario desactivado correctamente');
         } catch (\Exception $e) {
             // Si ocurre un error, redirigir al inicio con el mensaje de error
             return redirect()->route('inicio')->with('error', 'Error al desactivar el usuario.');

@@ -42,7 +42,7 @@ La transición propuesta separa dos contratos:
 | Fase | Estado | Evidencia |
 |---|---|---|
 | 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y `8e00a7a` |
-| 1. Nombres canónicos | Pendiente | — |
+| 1. Nombres canónicos | En curso. Lote 1 (usuarios) aplicado; lotes 2 a 6 pendientes. | Pendiente de commit |
 | 2. Normalización de URIs | Pendiente | — |
 | 3. Retiro de aliases | Pendiente | — |
 | 4. Guardarraíles | Pendiente | — |
@@ -55,6 +55,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-05 | Plan de transición | `98612da` |
 | 2026-12-05 | Fase 0: higiene, closures, navegación y pruebas | `fc7a4ae` |
 | 2026-12-05 | Cierre fase 0: suite aislada en SQLite, humo corregido y validación de `route:cache` | `8e00a7a` |
+| 2026-12-05 | Fase 1, lote 1: nombres canónicos de usuarios sin cambiar URIs | Pendiente de commit |
 
 ## 2. Principios de la transición
 
@@ -136,6 +137,8 @@ Las rutas no listadas conservan su nombre actual. La columna “compatibilidad�
 | `usuario.desactivar` | `usuarios.desactivar` | Alias temporal. |
 | `usuarios.index` | Sin cambio | — |
 | `usuario_datos.index` | `usuarios.show` | Alias temporal. |
+
+**Aplicado en el lote 1:** los siete renombres se hicieron sin alias de nombre. Todos los consumidores eran internos y se actualizaron en el mismo cambio; las URIs y los métodos quedaron intactos. Los nombres anteriores ya no están registrados y se fijan con `tests/Feature/Rutas/RenombresRutasTest.php`. La razón técnica está en la sección 7.2.
 
 ### 4.2 Cursos internos, instructor y encuestas
 
@@ -401,17 +404,17 @@ En fase 1, estos `routeIs` se actualizan de nuevo si el nombre de la ruta cambia
 
 ### 7.2 Implementación de aliases
 
-Para nombres: registrar la ruta canónica y una definición legacy con el mismo método, URI, acción y middleware. Ambas deben apuntar exactamente a la misma acción.
+**Corrección técnica (2026-12-05):** la estrategia original de registrar dos definiciones con el mismo método y URI **no funciona en Laravel 10**. `RouteCollection::add()` guarda una sola ruta por método + URI y `refreshNameLookups()` reconstruye la lista de nombres desde las rutas vigentes, de modo que el nombre canónico desaparece y solo sobrevive el último registrado. Verificado con `route:list` y con `Route::has()`.
 
-```php
-// Ruta canónica
-Route::get('/cursos/terminados', [CursoParticipanteController::class, 'terminados_index'])
-    ->name('cursos.terminados.index');
+Opciones viables para alias solo de nombre:
 
-// Alias temporal de nombre (misma URI y acción)
-Route::get('/cursos/terminados', [CursoParticipanteController::class, 'terminados_index'])
-    ->name('cursos_terminados.index');
-```
+| Opción | Cuándo usarla |
+|---|---|
+| Actualizar todos los consumidores en el mismo cambio | Consumidores internos y sin referencias dinámicas. Es la opción aplicada en el lote 1. |
+| Resolvedor explícito de alias (extensión del generador de URLs con `config/rutas-compatibilidad.php`) | Consumidor externo o dinámico que no se puede actualizar. Requiere prueba propia. |
+| Mantener el nombre anterior como único nombre | Solo si todavía no se puede migrar al canónico; no permite ambos a la vez. |
+
+No se deben duplicar definiciones de ruta con la misma URI: ensucian `route:list` y el nombre canónico termina descartado.
 
 Para URIs GET: una ruta de redirección permanente. Si la URL antigua llevaba filtros o paginación, la redirección debe preservar el query string (`redirect()->route('...', request()->query(), 301)` o `withQueryString()`), no solo la ruta base.
 
@@ -495,7 +498,7 @@ Tareas:
 
 Orden de lotes:
 
-1. Usuarios, periodos y departamentos.
+1. Usuarios, periodos y departamentos. **Aplicado:** solo usuarios requería renombres; periodos y departamentos ya eran canónicos. Se actualizaron consumidores y no se dejaron alias de nombre (ver 7.2).
 2. Cursos internos, instructor y encuestas.
 3. DNC y solicitudes.
 4. Diplomados.

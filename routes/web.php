@@ -71,12 +71,12 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
 
     // Usuarios
-    Route::get('/register', [RegisteredUserController::class, 'create'])->name('register_user');
-    Route::post('/register', [RegisteredUserController::class, 'store'])->name('store_user');
-    Route::get('/usuario/editar/{id}', [UsuarioController::class, 'edit'])->name('usuario.edit');
-    Route::put('/usuario/{usuario}', [UsuarioController::class, 'update'])->name('user.update');
-    Route::put('/usuario/{id}/Activar', [UsuarioController::class, 'activar'])->name('usuario.activar');
-    Route::put('/usuario/{id}/desactivar', [UsuarioController::class, 'desactivar'])->name('usuario.desactivar');
+    Route::get('/register', [RegisteredUserController::class, 'create'])->name('usuarios.create');
+    Route::post('/register', [RegisteredUserController::class, 'store'])->name('usuarios.store');
+    Route::get('/usuario/editar/{id}', [UsuarioController::class, 'edit'])->name('usuarios.edit');
+    Route::put('/usuario/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
+    Route::put('/usuario/{id}/Activar', [UsuarioController::class, 'activar'])->name('usuarios.activar');
+    Route::put('/usuario/{id}/desactivar', [UsuarioController::class, 'desactivar'])->name('usuarios.desactivar');
 
     // DNC
     Route::get('/Solicitudes', [SolicitarCursoController::class, 'admin_index'])->name('admin_solicitarcursos.index');
@@ -125,7 +125,7 @@ Route::middleware(['auth', 'role:admin,CAD,Jefe departamento,Subdirector Academi
 
     // Usuarios
     Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
-    Route::get('/usuarios/datos/{id}', [UsuarioController::class, 'show'])->name('usuario_datos.index');
+    Route::get('/usuarios/datos/{id}', [UsuarioController::class, 'show'])->name('usuarios.show');
 
     // Cursos
     Route::get('/Cursos', [CursoController::class, 'index'])->name('cursos.index');

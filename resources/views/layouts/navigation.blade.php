@@ -91,7 +91,7 @@
                             </x-slot>
                             <x-slot name="content">
                                 @if (in_array('admin', $user_roles) or in_array('CAD', $user_roles))
-                                    <x-dropdown-link :href="route('register_user')">
+                                    <x-dropdown-link :href="route('usuarios.create')">
                                         {{ __('Registrar') }}
                                     </x-dropdown-link>
                                 @endif
@@ -345,7 +345,7 @@
             </x-responsive-nav-link>
         </div>
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('register_user')" :active="request()->routeIs('register_user')">
+            <x-responsive-nav-link :href="route('usuarios.create')" :active="request()->routeIs('usuarios.create')">
                 {{ __('Registrar usuario') }}
             </x-responsive-nav-link>
         </div>

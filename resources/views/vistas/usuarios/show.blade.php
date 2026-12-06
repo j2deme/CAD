@@ -249,14 +249,14 @@
 
             @if (in_array('admin', $user_roles) or in_array('CAD', $user_roles))
             <div class="actions-container">
-                <form action="{{ route('usuario.edit', $usuario->id) }}" method="POST" style="display: inline;">
+                <form action="{{ route('usuarios.edit', $usuario->id) }}" method="POST" style="display: inline;">
                     @csrf
                     @method('GET')
                     <button type="submit" class="btn-action btn-edit">Editar</button>
                 </form>
 
                 @if ($usuario->estatus == 1)
-                    <form action="{{ route('usuario.desactivar', $usuario->id) }}" method="POST" style="display: inline;">
+                    <form action="{{ route('usuarios.desactivar', $usuario->id) }}" method="POST" style="display: inline;">
                         @csrf
                         @method('PUT')
                         <button type="submit" class="btn-action btn-deactivate"
@@ -265,7 +265,7 @@
                         </button>
                     </form>
                 @else
-                    <form action="{{ route('usuario.activar', $usuario->id) }}" method="POST" style="display: inline;">
+                    <form action="{{ route('usuarios.activar', $usuario->id) }}" method="POST" style="display: inline;">
                         @csrf
                         @method('PUT')
                         <button type="submit" class="btn-action btn-activate"

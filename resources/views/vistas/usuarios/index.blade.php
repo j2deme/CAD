@@ -224,7 +224,7 @@
                                 @endif
                             </td>
                             <td class="text-center">
-                                <a href="{{ route('usuario_datos.index', $usuario->id) }}"
+                                <a href="{{ route('usuarios.show', $usuario->id) }}"
                                    class="btn-action btn-view"
                                    title="Ver detalles">
                                     <i class="fas fa-eye"></i>
