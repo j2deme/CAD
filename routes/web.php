@@ -74,14 +74,14 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
     // Usuarios
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('usuarios.create');
     Route::post('/register', [RegisteredUserController::class, 'store'])->name('usuarios.store');
-    Route::get('/usuario/editar/{id}', [UsuarioController::class, 'edit'])->name('usuarios.edit');
-    Route::put('/usuario/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
-    Route::put('/usuario/{id}/Activar', [UsuarioController::class, 'activar'])->name('usuarios.activar');
-    Route::put('/usuario/{id}/desactivar', [UsuarioController::class, 'desactivar'])->name('usuarios.desactivar');
+    Route::get('/usuarios/{usuario}/edit', [UsuarioController::class, 'edit'])->name('usuarios.edit');
+    Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
+    Route::put('/usuarios/{usuario}/activar', [UsuarioController::class, 'activar'])->name('usuarios.activar');
+    Route::put('/usuarios/{usuario}/desactivar', [UsuarioController::class, 'desactivar'])->name('usuarios.desactivar');
 
     // DNC
-    Route::get('/Solicitudes', [SolicitarCursoController::class, 'admin_index'])->name('solicitudes.index');
-    Route::put('/solicitud/negar/{id}', [SolicitarCursoController::class, 'negar'])->name('solicitudes.negar');
+    Route::get('/solicitudes', [SolicitarCursoController::class, 'admin_index'])->name('solicitudes.index');
+    Route::put('/solicitudes/{solicitud}/negar', [SolicitarCursoController::class, 'negar'])->name('solicitudes.negar');
 
     // Cursos
     Route::get('/RegistrarCurso/{id}', [CursoController::class, 'create'])->name('cursos.create');
@@ -110,23 +110,23 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
 
 Route::middleware(['auth', 'role:Jefe departamento,admin,CAD'])->group(function (){
     // DNC
-    Route::get('/SolicitudCurso/{id}', [SolicitarCursoController::class, 'show'])->name('solicitudes.show');
+    Route::get('/solicitudes/{solicitud}', [SolicitarCursoController::class, 'show'])->name('solicitudes.show');
 });
 
 Route::middleware(['auth', 'role:Jefe departamento'])->group(function (){
 
     // DNC
-    Route::get('/SolicitarCursos', [SolicitarCursoController::class, 'create'])->name('solicitudes.create');
-    Route::post('/SolicitarCursos', [SolicitarCursoController::class, 'store'])->name('solicitudes.store');
-    Route::get('/MisSolicitudes', [SolicitarCursoController::class, 'jefe_departamento_index'])->name('solicitudes.propias.index');
-    Route::delete('/SolicitarCursos/{id}', [SolicitarCursoController::class, 'destroy'])->name('solicitudes.destroy');
+    Route::get('/solicitudes/create', [SolicitarCursoController::class, 'create'])->name('solicitudes.create');
+    Route::post('/solicitudes', [SolicitarCursoController::class, 'store'])->name('solicitudes.store');
+    Route::get('/solicitudes/propias', [SolicitarCursoController::class, 'jefe_departamento_index'])->name('solicitudes.propias.index');
+    Route::delete('/solicitudes/{solicitud}', [SolicitarCursoController::class, 'destroy'])->name('solicitudes.destroy');
 });
 
 Route::middleware(['auth', 'role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {
 
     // Usuarios
     Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
-    Route::get('/usuarios/datos/{id}', [UsuarioController::class, 'show'])->name('usuarios.show');
+    Route::get('/usuarios/{usuario}', [UsuarioController::class, 'show'])->name('usuarios.show');
 
     // Cursos
     Route::get('/Cursos', [CursoController::class, 'index'])->name('cursos.index');
@@ -262,6 +262,21 @@ Route::middleware('auth')->group(function () {
             Route::get('/constancia/{diplomado_id}/{participante_id}/{tipo}', [ConstanciaDiplomadoController::class, 'generarPDF'])->name('constancias.show');
         });
     });
+});
+
+// Compatibilidad de URIs normalizadas: usuarios y solicitudes DNC
+Route::middleware('auth')->group(function () {
+    Route::get('/usuario/editar/{id}', [UsuarioController::class, 'redirectEditLegacy'])->name('legacy.usuarios.edit');
+    Route::get('/usuarios/datos/{id}', [UsuarioController::class, 'redirectShowLegacy'])->name('legacy.usuarios.show');
+    Route::get('/Solicitudes', [SolicitarCursoController::class, 'redirectAdminLegacy'])->name('legacy.solicitudes.index');
+    Route::get('/SolicitudCurso/{id}', [SolicitarCursoController::class, 'redirectShowLegacy'])->name('legacy.solicitudes.show');
+    Route::get('/SolicitarCursos', [SolicitarCursoController::class, 'redirectCreateLegacy'])->name('legacy.solicitudes.create');
+    Route::get('/MisSolicitudes', [SolicitarCursoController::class, 'redirectOwnLegacy'])->name('legacy.solicitudes.propias');
+
+    Route::put('/usuario/{id}/Activar', [UsuarioController::class, 'activar'])->name('legacy.usuarios.activar');
+    Route::put('/usuario/{id}/desactivar', [UsuarioController::class, 'desactivar'])->name('legacy.usuarios.desactivar');
+    Route::put('/solicitud/negar/{id}', [SolicitarCursoController::class, 'negar'])->name('legacy.solicitudes.negar');
+    Route::delete('/SolicitarCursos/{id}', [SolicitarCursoController::class, 'destroy'])->name('legacy.solicitudes.destroy');
 });
 
 // Rutas para usar los nombres originales manteniendo compatibilidad

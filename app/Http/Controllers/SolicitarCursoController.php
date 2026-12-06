@@ -11,6 +11,26 @@ use Illuminate\Support\Facades\Auth;
 
 class SolicitarCursoController extends Controller
 {
+    public function redirectAdminLegacy()
+    {
+        return redirect()->route('solicitudes.index', [], 301)->withQueryString();
+    }
+
+    public function redirectShowLegacy(string $solicitud)
+    {
+        return redirect()->route('solicitudes.show', ['solicitud' => $solicitud], 301)->withQueryString();
+    }
+
+    public function redirectCreateLegacy()
+    {
+        return redirect()->route('solicitudes.create', [], 301)->withQueryString();
+    }
+
+    public function redirectOwnLegacy()
+    {
+        return redirect()->route('solicitudes.propias.index', [], 301)->withQueryString();
+    }
+
     /**
      * ADMIN: Ver todas las solicitudes DNC
      */
@@ -169,9 +189,9 @@ class SolicitarCursoController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show($solicitud)
     {
-        $solicitarcurso = dnc::with(['user.datos_generales', 'departamento'])->findOrFail($id);
+        $solicitarcurso = dnc::with(['user.datos_generales', 'departamento'])->findOrFail($solicitud);
         $usuario = auth()->user();
 
         if (!$this->esAdmin($usuario) && $solicitarcurso->user_id !== $usuario->id) {
@@ -184,9 +204,9 @@ class SolicitarCursoController extends Controller
     /**
      * Cambiar estatus a “negado”.
      */
-    public function negar($id)
+    public function negar($solicitud)
     {
-        $solicitarcurso = dnc::findOrFail($id);
+        $solicitarcurso = dnc::findOrFail($solicitud);
         $solicitarcurso->estatus = 1;
         $solicitarcurso->save();
 
@@ -196,9 +216,9 @@ class SolicitarCursoController extends Controller
     /**
      * Eliminar solicitud
      */
-    public function destroy($id)
+    public function destroy($solicitud)
     {
-        $solicitarcurso = dnc::findOrFail($id);
+        $solicitarcurso = dnc::findOrFail($solicitud);
         $usuario = auth()->user();
 
         if (!$this->esAdmin($usuario) && $solicitarcurso->user_id !== $usuario->id) {

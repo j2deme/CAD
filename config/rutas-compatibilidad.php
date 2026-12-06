@@ -122,6 +122,18 @@ return [
     |
     */
 
-    'uris' => [],
+    'uris' => [
+        '/usuario/editar/{id}' => '/usuarios/{usuario}/edit',
+        '/usuario/{usuario}' => '/usuarios/{usuario}',
+        '/usuario/{id}/Activar' => '/usuarios/{usuario}/activar',
+        '/usuario/{id}/desactivar' => '/usuarios/{usuario}/desactivar',
+        '/usuarios/datos/{id}' => '/usuarios/{usuario}',
+        '/Solicitudes' => '/solicitudes',
+        '/solicitud/negar/{id}' => '/solicitudes/{solicitud}/negar',
+        '/SolicitudCurso/{id}' => '/solicitudes/{solicitud}',
+        '/SolicitarCursos' => '/solicitudes/create',
+        '/MisSolicitudes' => '/solicitudes/propias',
+        '/SolicitarCursos/{id}' => '/solicitudes/{solicitud}',
+    ],
 
 ];

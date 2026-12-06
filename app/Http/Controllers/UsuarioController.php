@@ -16,6 +16,16 @@ use Illuminate\Support\Facades\Redirect;
 
 class UsuarioController extends Controller
 {
+    public function redirectEditLegacy(string $id)
+    {
+        return redirect()->route('usuarios.edit', ['usuario' => $id], 301)->withQueryString();
+    }
+
+    public function redirectShowLegacy(string $id)
+    {
+        return redirect()->route('usuarios.show', ['usuario' => $id], 301)->withQueryString();
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -98,13 +108,11 @@ class UsuarioController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show(User $usuario)
     {
         try {
-            $usuario = User::findOrFail($id);
-
             // Buscar el participante usando el user_id, no el id directamente
-            $participante = Participante::where('user_id', $id)->first();
+            $participante = Participante::where('user_id', $usuario->id)->first();
 
             $cursos = [];
             if ($participante) {
@@ -118,10 +126,9 @@ class UsuarioController extends Controller
         }
     }
 
-    public function edit(string $id)
+    public function edit(User $usuario)
     {
         try {
-            $usuario = User::findOrFail($id);
             $departamentos = Departamento::all();
             $roles = Role::all();
 
@@ -136,8 +143,9 @@ class UsuarioController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, User $usuario)
     {
+        $id = $usuario->id;
         // Validación de los datos de entrada
         $validated = $request->validate([
             'nombre' => 'required|string|max:255',
@@ -245,28 +253,32 @@ class UsuarioController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function activar($id)
+    public function activar($usuario)
     {
         try {
-            $usuario = User::findOrFail($id);
+            if (! $usuario instanceof User) {
+                $usuario = User::findOrFail($usuario);
+            }
             $usuario->estatus = true;
             $usuario->save();
 
-            return redirect(route('usuarios.show', $id))->with('success', 'Usuario activado correctamente');
+            return redirect(route('usuarios.show', $usuario))->with('success', 'Usuario activado correctamente');
         } catch (\Exception $e) {
             // Si ocurre un error, redirigir al inicio con el mensaje de error
             return redirect()->route('inicio')->with('error', 'Error al activar el usuario.');
         }
     }
 
-    public function desactivar($id)
+    public function desactivar($usuario)
     {
         try {
-            $usuario = User::findOrFail($id);
+            if (! $usuario instanceof User) {
+                $usuario = User::findOrFail($usuario);
+            }
             $usuario->estatus = false;
             $usuario->save();
 
-            return redirect(route('usuarios.show', $id))->with('success', 'Usuario desactivado correctamente');
+            return redirect(route('usuarios.show', $usuario))->with('success', 'Usuario desactivado correctamente');
         } catch (\Exception $e) {
             // Si ocurre un error, redirigir al inicio con el mensaje de error
             return redirect()->route('inicio')->with('error', 'Error al desactivar el usuario.');
