@@ -41,7 +41,7 @@ La transición propuesta separa dos contratos:
 
 | Fase | Estado | Evidencia |
 |---|---|---|
-| 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y cierre |
+| 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y `8e00a7a` |
 | 1. Nombres canónicos | Pendiente | — |
 | 2. Normalización de URIs | Pendiente | — |
 | 3. Retiro de aliases | Pendiente | — |
@@ -54,7 +54,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-05 | Auditoría e inventario de rutas | `4089c4b` |
 | 2026-12-05 | Plan de transición | `98612da` |
 | 2026-12-05 | Fase 0: higiene, closures, navegación y pruebas | `fc7a4ae` |
-| 2026-12-05 | Cierre fase 0: suite aislada en SQLite, humo corregido y validación de `route:cache` | Pendiente de commit |
+| 2026-12-05 | Cierre fase 0: suite aislada en SQLite, humo corregido y validación de `route:cache` | `8e00a7a` |
 
 ## 2. Principios de la transición
 
