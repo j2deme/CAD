@@ -160,7 +160,7 @@
                 @if ($solicitarcurso->estatus == 0)
                     <div class="btn-container">
                         <a href="{{ route('cursos.create', $solicitarcurso->id) }}" class="btn-primary">Registrar</a>
-                        <form action="{{ route('negar_solicitud.update', $solicitarcurso->id) }}" method="POST">
+                        <form action="{{ route('solicitudes.negar', $solicitarcurso->id) }}" method="POST">
                             @csrf
                             @method('PUT')
                             <button type="submit" class="btn-danger" onclick="return confirm('¿Estás seguro de que quieres negar este curso?');">Negar</button>

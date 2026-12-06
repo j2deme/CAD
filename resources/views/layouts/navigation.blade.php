@@ -161,7 +161,7 @@
                             </x-slot>
 
                             <x-slot name="content">
-                                <x-dropdown-link :href="route('admin_solicitarcursos.index')">
+                                <x-dropdown-link :href="route('solicitudes.index')">
                                     {{ __('Solicitudes') }}
                                 </x-dropdown-link>
                             </x-slot>
@@ -208,10 +208,10 @@
                                 </x-dropdown-link>
                             @endif
                             @if (in_array('Jefe departamento', $user_roles))
-                                <x-dropdown-link :href="route('solicitarcursos.create')">
+                                <x-dropdown-link :href="route('solicitudes.create')">
                                     {{ __('Solicitar Curso') }}
                                 </x-dropdown-link>
-                                <x-dropdown-link :href="route('jefe_solicitarcursos.index')">
+                                <x-dropdown-link :href="route('solicitudes.propias.index')">
                                     {{ __('Mis solicitudes') }}
                                 </x-dropdown-link>
                             @endif
@@ -350,7 +350,7 @@
             </x-responsive-nav-link>
         </div>
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('jefe_solicitarcursos.index')" :active="request()->routeIs('jefe_solicitarcursos.*')">
+            <x-responsive-nav-link :href="route('solicitudes.propias.index')" :active="request()->routeIs('solicitudes.propias.*')">
                 {{ __('Solicitudes de curso') }}
             </x-responsive-nav-link>
         </div>

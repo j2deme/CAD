@@ -49,7 +49,7 @@ class HumoModulosTest extends TestCase
             'inicio',
             'documentacion.index',
             'cursos.index',
-            'admin_solicitarcursos.index',
+            'solicitudes.index',
             'usuarios.index',
             'periodos.index',
             'departamentos.index',

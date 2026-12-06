@@ -42,7 +42,7 @@ La transición propuesta separa dos contratos:
 | Fase | Estado | Evidencia |
 |---|---|---|
 | 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y `8e00a7a` |
-| 1. Nombres canónicos | En curso. Lotes 1 (usuarios) y 2 (cursos, instructor y encuestas) aplicados; lotes 3 a 6 pendientes. | `9258271`, `cc4ea0b` y `ffff030` |
+| 1. Nombres canónicos | En curso. Lotes 1 (usuarios), 2 (cursos, instructor y encuestas) y 3 (solicitudes) aplicados; lotes 4 a 6 pendientes. | `9258271`, `cc4ea0b`, `ffff030` y lote 3 |
 | 2. Normalización de URIs | Pendiente | — |
 | 3. Retiro de aliases | Pendiente | — |
 | 4. Guardarraíles | Pendiente | — |
@@ -58,6 +58,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-05 | Fase 1, lote 1: nombres canónicos de usuarios sin cambiar URIs | `9258271` |
 | 2026-12-05 | Fase 1, lote 2a: nombres canónicos de cursos internos sin cambiar URIs | `cc4ea0b` |
 | 2026-12-06 | Fase 1, lote 2b: nombres canónicos de instructor y encuestas sin cambiar URIs | `ffff030` |
+| 2026-12-06 | Fase 1, lote 3: nombres canónicos de DNC y solicitudes sin cambiar URIs | Pendiente de commit |
 
 ## 2. Principios de la transición
 
@@ -190,6 +191,8 @@ Las rutas no listadas conservan su nombre actual. La columna “compatibilidad�
 | `solicitarcursos.store` | `solicitudes.store` | Alias temporal. |
 | `jefe_solicitarcursos.index` | `solicitudes.propias.index` | Alias temporal. |
 | `solicitarcursos.destroy` | `solicitudes.destroy` | Alias temporal; verificar uso real antes de retirar. |
+
+**Aplicado en el lote 3:** se renombraron `admin_solicitarcursos.index`, `negar_solicitud.update`, `solicitarcursos.show`, `solicitarcursos.create`, `solicitarcursos.store`, `jefe_solicitarcursos.index` y `solicitarcursos.destroy`, conservando URIs y métodos. `solicitarcursos.destroy` sigue sin referencias literales; solo se renombró, su retiro se decide en fase 3 con telemetría.
 
 ### 4.4 Diplomados
 
@@ -506,7 +509,7 @@ Orden de lotes:
 
 1. Usuarios, periodos y departamentos. **Aplicado:** solo usuarios requería renombres; periodos y departamentos ya eran canónicos. Se actualizaron consumidores y no se dejaron alias de nombre (ver 7.2).
 2. Cursos internos, instructor y encuestas. **Aplicado:** lote 2a (cursos internos) y 2b (instructor y encuestas).
-3. DNC y solicitudes.
+3. DNC y solicitudes. **Aplicado.**
 4. Diplomados.
 5. Capacitación externa.
 6. Verificación y autenticación: solo pruebas y congelamiento.

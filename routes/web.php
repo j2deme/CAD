@@ -80,8 +80,8 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
     Route::put('/usuario/{id}/desactivar', [UsuarioController::class, 'desactivar'])->name('usuarios.desactivar');
 
     // DNC
-    Route::get('/Solicitudes', [SolicitarCursoController::class, 'admin_index'])->name('admin_solicitarcursos.index');
-    Route::put('/solicitud/negar/{id}', [SolicitarCursoController::class, 'negar'])->name('negar_solicitud.update');
+    Route::get('/Solicitudes', [SolicitarCursoController::class, 'admin_index'])->name('solicitudes.index');
+    Route::put('/solicitud/negar/{id}', [SolicitarCursoController::class, 'negar'])->name('solicitudes.negar');
 
     // Cursos
     Route::get('/RegistrarCurso/{id}', [CursoController::class, 'create'])->name('cursos.create');
@@ -110,16 +110,16 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
 
 Route::middleware(['auth', 'role:Jefe departamento,admin,CAD'])->group(function (){
     // DNC
-    Route::get('/SolicitudCurso/{id}', [SolicitarCursoController::class, 'show'])->name('solicitarcursos.show');
+    Route::get('/SolicitudCurso/{id}', [SolicitarCursoController::class, 'show'])->name('solicitudes.show');
 });
 
 Route::middleware(['auth', 'role:Jefe departamento'])->group(function (){
 
     // DNC
-    Route::get('/SolicitarCursos', [SolicitarCursoController::class, 'create'])->name('solicitarcursos.create');
-    Route::post('/SolicitarCursos', [SolicitarCursoController::class, 'store'])->name('solicitarcursos.store');
-    Route::get('/MisSolicitudes', [SolicitarCursoController::class, 'jefe_departamento_index'])->name('jefe_solicitarcursos.index');
-    Route::delete('/SolicitarCursos/{id}', [SolicitarCursoController::class, 'destroy'])->name('solicitarcursos.destroy');
+    Route::get('/SolicitarCursos', [SolicitarCursoController::class, 'create'])->name('solicitudes.create');
+    Route::post('/SolicitarCursos', [SolicitarCursoController::class, 'store'])->name('solicitudes.store');
+    Route::get('/MisSolicitudes', [SolicitarCursoController::class, 'jefe_departamento_index'])->name('solicitudes.propias.index');
+    Route::delete('/SolicitarCursos/{id}', [SolicitarCursoController::class, 'destroy'])->name('solicitudes.destroy');
 });
 
 Route::middleware(['auth', 'role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {

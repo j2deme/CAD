@@ -54,6 +54,14 @@ return [
         'instructor.edit' => 'instructor.calificaciones.edit',
         'instructor.update' => 'instructor.calificaciones.update',
         'instructor.subir_calificacion' => 'instructor.calificaciones.subir',
+
+        'admin_solicitarcursos.index' => 'solicitudes.index',
+        'negar_solicitud.update' => 'solicitudes.negar',
+        'solicitarcursos.show' => 'solicitudes.show',
+        'solicitarcursos.create' => 'solicitudes.create',
+        'solicitarcursos.store' => 'solicitudes.store',
+        'jefe_solicitarcursos.index' => 'solicitudes.propias.index',
+        'solicitarcursos.destroy' => 'solicitudes.destroy',
     ],
 
     /*

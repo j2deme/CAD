@@ -104,7 +104,7 @@
     <div class="optimized-container bg-white shadow-lg rounded-lg">
 
         <!-- Buscador con filtros -->
-        <form method="GET" action="{{ route('admin_solicitarcursos.index') }}" class="mb-6" id="buscarForm">
+        <form method="GET" action="{{ route('solicitudes.index') }}" class="mb-6" id="buscarForm">
             <div class="flex flex-row flex-wrap gap-4 w-full items-center">
                 <!-- Input de búsqueda -->
                 <div class="flex-1 min-w-[350px]">
@@ -239,7 +239,7 @@
                                 @endif
                             </td>
                             <td class="text-center">
-                                <a href="{{ route('solicitarcursos.show', $solicitar->id) }}"
+                                <a href="{{ route('solicitudes.show', $solicitar->id) }}"
                                    class="btn-action btn-view"
                                    title="Ver detalles">
                                     <i class="fas fa-eye"></i>

@@ -6,7 +6,7 @@
     </x-slot>
 
     <div class="min-h-screen flex flex-col items-center pt-6 bg-gray-100">
-        <form action="{{ route('solicitarcursos.store') }}" method="POST"
+        <form action="{{ route('solicitudes.store') }}" method="POST"
             class="w-full sm:max-w-4xl mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
             @csrf
 

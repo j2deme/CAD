@@ -163,7 +163,7 @@ class SolicitarCursoController extends Controller
 
         $solicitud->save();
 
-        return redirect(route('jefe_solicitarcursos.index'));
+        return redirect(route('solicitudes.propias.index'));
     }
 
     /**
@@ -190,7 +190,7 @@ class SolicitarCursoController extends Controller
         $solicitarcurso->estatus = 1;
         $solicitarcurso->save();
 
-        return redirect(route('admin_solicitarcursos.index'));
+        return redirect(route('solicitudes.index'));
     }
 
     /**
@@ -207,7 +207,7 @@ class SolicitarCursoController extends Controller
 
         $solicitarcurso->delete();
 
-        return redirect(route('jefe_solicitarcursos.index'));
+        return redirect(route('solicitudes.propias.index'));
     }
 
     /**

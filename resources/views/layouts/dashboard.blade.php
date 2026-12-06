@@ -220,7 +220,7 @@
                                         </div>
                                         <h5 class="card-title">DNC</h5>
                                         <p class="card-text">Detección de Necesidades de Capacitación</p>
-                                        <a href="{{ route('admin_solicitarcursos.index') }}" class="btn btn-warning">
+                                        <a href="{{ route('solicitudes.index') }}" class="btn btn-warning">
                                             Solicitudes
                                         </a>
                                     </div>

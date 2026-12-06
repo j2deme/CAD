@@ -127,7 +127,7 @@
     </style>
 
     <div class="optimized-container bg-white shadow-lg rounded-lg">
-        <form id="searchForm" action="{{ route('jefe_solicitarcursos.index') }}" method="GET" class="search-form">
+        <form id="searchForm" action="{{ route('solicitudes.propias.index') }}" method="GET" class="search-form">
             <input
                 type="text"
                 name="q"
@@ -204,7 +204,7 @@
                             </td>
 
                             <td class="text-center">
-                                <a href="{{ route('solicitarcursos.show', $solicitar->id) }}"
+                                <a href="{{ route('solicitudes.show', $solicitar->id) }}"
                                    class="btn-action btn-view"
                                    title="Ver detalles">
                                     <i class="fas fa-eye"></i>
