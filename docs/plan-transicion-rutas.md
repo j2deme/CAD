@@ -1,6 +1,6 @@
 # Plan de transición de rutas
 
-**Estado:** propuesta para revisión. No se han cambiado rutas, nombres ni URLs.  
+**Estado:** fase 0 aplicada en el commit `fc7a4ae`; fases 1 a 4 pendientes. La fase 0 no cambió nombres ni URLs visibles.  
 **Línea base:** [`auditoria-rutas.md`](auditoria-rutas.md) e [`inventario-rutas.csv`](inventario-rutas.csv), corte del 5 de diciembre de 2026.  
 **Alcance:** rutas web y API propias de la aplicación. Quedan fuera las rutas de infraestructura de Ignition y Sanctum.
 
@@ -30,12 +30,30 @@ La transición propuesta separa dos contratos:
 | Total en `route:list` | 142 |
 | Rutas propias con nombre | 134 |
 | Rutas propias sin nombre | 4 |
-| URIs propias con mayúsculas | 23 |
+| URIs propias con mayúsculas | 23 entradas de ruta (20 URIs únicas) |
 | Nombres de parámetro distintos | 18 |
 | Llamadas literales a `route()` / `routeIs()` | 276 en 71 archivos |
 | Pares de alias `externa.*` / `capacitacionesext.*` | 9 |
 | Rutas con nombre sin referencia literal | 10 |
 | Comparaciones `routeIs('dashboard')` sin ruta | 7 |
+
+### 1.2 Estado de ejecución
+
+| Fase | Estado | Evidencia |
+|---|---|---|
+| 0. Preparación e higiene | Aplicada. Falta validar PHPUnit y `route:cache` en contenedor o CI. | Commit `fc7a4ae` |
+| 1. Nombres canónicos | Pendiente | — |
+| 2. Normalización de URIs | Pendiente | — |
+| 3. Retiro de aliases | Pendiente | — |
+| 4. Guardarraíles | Pendiente | — |
+
+**Bitácora:**
+
+| Fecha | Cambio | Commit |
+|---|---|---|
+| 2026-12-05 | Auditoría e inventario de rutas | `4089c4b` |
+| 2026-12-05 | Plan de transición | `98612da` |
+| 2026-12-05 | Fase 0: higiene, closures, navegación y pruebas | `fc7a4ae` |
 
 ## 2. Principios de la transición
 
@@ -444,6 +462,8 @@ Si alguna condición no se cumple, el alias se conserva y se documenta.
 ## 8. Fases de ejecución
 
 ### Fase 0 — Preparación e higiene (1 semana)
+
+**Estado:** aplicada en `fc7a4ae`. Pendiente ejecutar PHPUnit y `route:cache` en contenedor o CI.
 
 **Objetivo:** dejar una base confiable y corregir defectos que no cambian contratos.
 
