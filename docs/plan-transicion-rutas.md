@@ -42,7 +42,7 @@ La transición propuesta separa dos contratos:
 | Fase | Estado | Evidencia |
 |---|---|---|
 | 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y `8e00a7a` |
-| 1. Nombres canónicos | En curso. Lotes 1 (usuarios), 2 (cursos, instructor y encuestas), 3 (solicitudes) y 4 (diplomados) aplicados; lotes 5 a 6 pendientes. | `9258271`, `cc4ea0b`, `ffff030`, `ecffd14` y lote 4 pendiente de commit |
+| 1. Nombres canónicos | En curso. Lotes 1 (usuarios), 2 (cursos, instructor y encuestas), 3 (solicitudes) y 4 (diplomados) aplicados; lotes 5 a 6 pendientes. | `9258271`, `cc4ea0b`, `ffff030`, `ecffd14` y `8d49c14` |
 | 2. Normalización de URIs | Pendiente | — |
 | 3. Retiro de aliases | Pendiente | — |
 | 4. Guardarraíles | Pendiente | — |
@@ -59,7 +59,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-05 | Fase 1, lote 2a: nombres canónicos de cursos internos sin cambiar URIs | `cc4ea0b` |
 | 2026-12-06 | Fase 1, lote 2b: nombres canónicos de instructor y encuestas sin cambiar URIs | `ffff030` |
 | 2026-12-06 | Fase 1, lote 3: nombres canónicos de DNC y solicitudes sin cambiar URIs | `ecffd14` |
-| 2026-12-06 | Fase 1, lote 4: nombres canónicos y limpieza de registro redundante en diplomados | Pendiente de commit |
+| 2026-12-06 | Fase 1, lote 4: nombres canónicos y limpieza de registro redundante en diplomados | `8d49c14` |
 
 ## 2. Principios de la transición
 
