@@ -471,7 +471,7 @@ Si alguna condición no se cumple, el alias se conserva y se documenta.
 
 **Nota de aislamiento:** `phpunit.xml` usa ahora `DB_CONNECTION=sqlite` y `DB_DATABASE=:memory:`. Antes, como esas líneas estaban comentadas, `RefreshDatabase` ejecutaba `migrate:fresh` sobre la base MySQL de desarrollo y la vaciaba. Los datos de demo se restauraron con `migrate:fresh --seed` y `DemoSeeder`.
 
-**Deuda externa detectada:** veinte pruebas heredadas de Breeze (`tests/Feature/Auth/*`, `tests/Feature/ProfileTest.php`) siguen fallando porque asumen el esquema original (`name`, `email_verified_at`) y rutas que esta aplicación no conserva. No pertenecen a la transición de rutas; requieren su propia tarea de actualización o retiro. El criterio de cierre de fase 0 se valida con `php artisan test tests/Feature/Rutas`.
+**Deuda externa detectada:** diecinueve pruebas heredadas de Breeze (`tests/Feature/Auth/*`, `tests/Feature/ProfileTest.php`) siguen fallando porque asumen el esquema original (`name`, `email_verified_at`) y rutas que esta aplicación no conserva. No pertenecen a la transición de rutas; requieren su propia tarea de actualización o retiro. El criterio de cierre de fase 0 se valida con `php artisan test tests/Feature/Rutas`.
 
 **Objetivo:** dejar una base confiable y corregir defectos que no cambian contratos.
 
