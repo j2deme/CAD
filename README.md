@@ -8,6 +8,10 @@ Con una sesión activa, la sección **Documentación** presenta el mapa operativ
 
 Los escenarios de comportamiento actual se conservan en `features/actual/` y se muestran en la página. Los escenarios BDD que ya existían en `features/` aparecen aparte para contrastarlos, no como comportamiento verificado. Ninguno constituye por sí solo una suite de pruebas automatizadas ni una aprobación de las reglas. Cuando cambie la aplicación, hay que revisar escenarios, resúmenes y diagramas: no se generan automáticamente a partir del código. No incluir datos personales ni registros reales.
 
+## Auditoría de rutas
+
+La fotografía actual de rutas, nombres, middleware y referencias internas está en [`docs/auditoria-rutas.md`](docs/auditoria-rutas.md), con el inventario completo y filtrable en [`docs/inventario-rutas.csv`](docs/inventario-rutas.csv). Es un snapshot de referencia; se debe regenerar después de cambios en rutas o consumidores.
+
 ## Requisitos del Sistema
 
 ### Software Necesario
