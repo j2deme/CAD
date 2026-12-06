@@ -60,6 +60,12 @@
                     </x-nav-link>
                 </div>
 
+                <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
+                    <x-nav-link :href="route('documentacion.index')" :active="request()->routeIs('documentacion.*')">
+                        {{ __('Documentación') }}
+                    </x-nav-link>
+                </div>
+
                 @if (in_array('admin', $user_roles) or
                         in_array('CAD', $user_roles) or
                         in_array('Jefe departamento', $user_roles) or
@@ -333,6 +339,9 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('inicio')" :active="request()->routeIs('dashboard')">
                 {{ __('Inicio') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('documentacion.index')" :active="request()->routeIs('documentacion.*')">
+                {{ __('Documentación') }}
             </x-responsive-nav-link>
         </div>
         <div class="pt-2 pb-3 space-y-1">

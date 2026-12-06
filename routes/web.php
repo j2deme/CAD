@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\EncuestaController;
 use App\Http\Controllers\InicioController;
+use App\Http\Controllers\DocumentacionController;
 use App\Http\Controllers\CursoController;
 use App\Http\Controllers\SolicitarCursoController;
 use App\Http\Controllers\PeriodoController;
@@ -46,6 +47,9 @@ Route::get('/', function () {
 Route::get('/inicio', [InicioController::class,'index'])->middleware('auth')->name('inicio');
 
 Route::middleware('auth')->group(function () {
+
+    // Documentación operativa
+    Route::get('/documentacion', [DocumentacionController::class, 'index'])->name('documentacion.index');
 
     // Perfil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

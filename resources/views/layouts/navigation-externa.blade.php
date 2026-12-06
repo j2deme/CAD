@@ -77,6 +77,10 @@
                     </x-nav-link>
                 </div>
 
+                <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
+                    <x-nav-link :href="route('documentacion.index')">{{ __('Documentación') }}</x-nav-link>
+                </div>
+
                 <!-- Visualizar Capacitaciones - Para Admin, CAD, Jefe departamento y Subdirector -->
                 @if ($is_admin or $is_cad or $is_jefe_departamento or $is_subdirector)
                     <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
@@ -161,6 +165,9 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('externa.index')" :active="request()->routeIs('externa.index')">
                 {{ __('Inicio') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('documentacion.index')">
+                {{ __('Documentación') }}
             </x-responsive-nav-link>
 
             @if ($is_admin or $is_cad or $is_jefe_departamento or $is_subdirector)

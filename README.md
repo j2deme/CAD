@@ -2,6 +2,12 @@
 
 Sistema para gestión de capacitaciones internas, externas y diplomados desarrollado en Laravel.
 
+## Documentación operativa
+
+Con una sesión activa, la sección **Documentación** presenta el mapa operativo por actores, recorridos de navegación y procesos de la plataforma, con diagramas y escenarios descriptivos. Se puede acceder desde los menús principales o en `/documentacion`.
+
+Los escenarios de comportamiento actual se conservan en `features/actual/` y se muestran en la página. Los escenarios BDD que ya existían en `features/` aparecen aparte para contrastarlos, no como comportamiento verificado. Ninguno constituye por sí solo una suite de pruebas automatizadas ni una aprobación de las reglas. Cuando cambie la aplicación, hay que revisar escenarios, resúmenes y diagramas: no se generan automáticamente a partir del código. No incluir datos personales ni registros reales.
+
 ## Requisitos del Sistema
 
 ### Software Necesario

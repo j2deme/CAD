@@ -77,6 +77,10 @@
                     </x-nav-link>
                 </div>
 
+                <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
+                    <x-nav-link :href="route('documentacion.index')">{{ __('Documentación') }}</x-nav-link>
+                </div>
+
                 <!-- Registrar Diplomado - Solo para Admin (id=1) y CAD (id=4) -->
                 @if ($is_admin || $is_cad)
                     <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
@@ -213,6 +217,9 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('diplomados.index')" :active="request()->routeIs('diplomados.index')">
                 {{ __('Inicio') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('documentacion.index')">
+                {{ __('Documentación') }}
             </x-responsive-nav-link>
 
             @if ($is_admin || $is_cad || $is_jefe_departamento || $is_subdirector)

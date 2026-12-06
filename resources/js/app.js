@@ -7,3 +7,7 @@ window.Alpine = Alpine;
 
 Alpine.start();
 
+if (document.querySelector('.docs-diagram .mermaid')) {
+    import('./documentacion');
+}
+
