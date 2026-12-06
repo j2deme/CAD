@@ -219,6 +219,40 @@ class RenombresRutasTest extends TestCase
         }
     }
 
+    public function test_los_nombres_canonicos_de_capacitacion_externa_conservan_su_uri_y_metodo(): void
+    {
+        $esperadas = [
+            'externa.registros.create' => ['GET', 'externa/formulario'],
+            'externa.registros.store' => ['POST', 'externa/store'],
+            'externa.registros.propios.index' => ['GET', 'externa/mis-capacitaciones'],
+            'externa.registros.destroy' => ['DELETE', 'externa/eliminar/{id}'],
+            'externa.registros.index' => ['GET', 'externa/datos'],
+            'externa.registros.filtrar' => ['GET', 'externa/filtrar'],
+            'externa.registros.actualizar_status' => ['PUT', 'externa/actualizar-status/{id}'],
+            'externa.registros.actualizar_folio' => ['PUT', 'externa/actualizar-folio/{id}'],
+            'externa.registros.actualizar_datos' => ['POST', 'externa/actualizar-datos/{id}'],
+            'externa.constancias.show' => ['GET', 'externa/constancia/{id}'],
+        ];
+
+        foreach ($esperadas as $nombre => [$metodo, $uri]) {
+            $this->assertTrue(Route::has($nombre), "Falta la ruta '{$nombre}'.");
+
+            $ruta = Route::getRoutes()->getByName($nombre);
+
+            $this->assertContains(
+                $metodo,
+                $ruta->methods(),
+                "La ruta '{$nombre}' no responde al método {$metodo}."
+            );
+
+            $this->assertSame(
+                $uri,
+                $ruta->uri(),
+                "La ruta '{$nombre}' cambió de URI; la fase 1 no debe tocar URLs."
+            );
+        }
+    }
+
     public function test_los_nombres_anteriores_ya_no_estan_registrados(): void
     {
         foreach (array_keys(config('rutas-compatibilidad.renamed', [])) as $nombre) {

@@ -87,6 +87,17 @@ return [
         'diplomados.solicitudes_aceptar_instructor' => 'diplomados.solicitudes.instructor.aceptar',
         'diplomados.solicitudes_negar_instructor' => 'diplomados.solicitudes.instructor.negar',
         'diplomados.guardarRegistro' => 'diplomados.registros.store',
+
+        'externa.formulario' => 'externa.registros.create',
+        'externa.store' => 'externa.registros.store',
+        'externa.mis_capacitaciones' => 'externa.registros.propios.index',
+        'externa.destroy' => 'externa.registros.destroy',
+        'externa.datos' => 'externa.registros.index',
+        'externa.filtrar' => 'externa.registros.filtrar',
+        'externa.actualizar.status' => 'externa.registros.actualizar_status',
+        'externa.actualizar.folio' => 'externa.registros.actualizar_folio',
+        'externa.actualizarDatos' => 'externa.registros.actualizar_datos',
+        'externa.constancia' => 'externa.constancias.show',
     ],
 
     /*
