@@ -84,6 +84,38 @@ class RenombresRutasTest extends TestCase
         }
     }
 
+    public function test_los_nombres_canonicos_de_instructor_y_encuestas_conservan_su_uri_y_metodo(): void
+    {
+        $esperadas = [
+            'encuestas.formulario' => ['GET', 'encuesta/{curso_id}'],
+            'encuestas.store' => ['POST', 'encuesta'],
+            'encuestas.resultados' => ['GET', 'encuestas/resultados/{curso_id}'],
+            'instructor.cursos.index' => ['GET', 'instructor/cursos'],
+            'instructor.cursos.show' => ['GET', 'instructor/curso/{id}'],
+            'instructor.calificaciones.edit' => ['GET', 'instructor/calificar/{id}'],
+            'instructor.calificaciones.update' => ['PUT', 'instructor/calificar/{cursos_participante}'],
+            'instructor.calificaciones.subir' => ['GET', 'instructor/subir-calificacion/{id}'],
+        ];
+
+        foreach ($esperadas as $nombre => [$metodo, $uri]) {
+            $this->assertTrue(Route::has($nombre), "Falta la ruta '{$nombre}'.");
+
+            $ruta = Route::getRoutes()->getByName($nombre);
+
+            $this->assertContains(
+                $metodo,
+                $ruta->methods(),
+                "La ruta '{$nombre}' no responde al método {$metodo}."
+            );
+
+            $this->assertSame(
+                $uri,
+                $ruta->uri(),
+                "La ruta '{$nombre}' cambió de URI; la fase 1 no debe tocar URLs."
+            );
+        }
+    }
+
     public function test_los_nombres_anteriores_ya_no_estan_registrados(): void
     {
         foreach (array_keys(config('rutas-compatibilidad.renamed', [])) as $nombre) {

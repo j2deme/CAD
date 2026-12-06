@@ -203,7 +203,7 @@
                                 </x-dropdown-link>
                             @endif
                             @if (in_array('Instructor', $user_roles))
-                                <x-dropdown-link :href="route('instructor.index')">
+                                <x-dropdown-link :href="route('instructor.cursos.index')">
                                     {{ __('Instructor') }}
                                 </x-dropdown-link>
                             @endif

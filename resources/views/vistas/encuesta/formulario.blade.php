@@ -8,7 +8,7 @@
         <h2 class="text-2xl font-bold text-gray-800 text-center mb-6">Encuesta para Participantes Inscritos</h2>
 
         <!-- Formulario completo con tres secciones -->
-        <form id="surveyForm" action="{{ route('encuesta.store') }}" method="POST" class="w-full lg:max-w-6xl mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
+        <form id="surveyForm" action="{{ route('encuestas.store') }}" method="POST" class="w-full lg:max-w-6xl mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
             @csrf
             <input type="hidden" name="curso_id" value="{{ $curso->id }}">
         <input type="hidden" name="participante_id" value="{{ $participante->id }}">

@@ -125,7 +125,7 @@ public function index(Request $request)
             'acreditado' => $acreditado
         ]);
 
-        return redirect()->route('instructor.show', $cursos_participante->curso_id)->with('status', 'Calificación actualizada correctamente');
+        return redirect()->route('instructor.cursos.show', $cursos_participante->curso_id)->with('status', 'Calificación actualizada correctamente');
     }
 
     /**
@@ -143,7 +143,7 @@ public function index(Request $request)
         $curso->estado_calificacion = 1;
         $curso->save();
 
-        return redirect()->route('instructor.show', $id)->with('success', 'Calificaciónes subidas correctamente.');
+        return redirect()->route('instructor.cursos.show', $id)->with('success', 'Calificaciónes subidas correctamente.');
     }
 
     /**

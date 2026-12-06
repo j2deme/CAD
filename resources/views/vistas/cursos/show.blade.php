@@ -270,7 +270,7 @@
                                 @endif
 
                                 @if ($curso->estatus == 0)
-                                    <form action="{{ route('encuesta.resultados', $curso->id) }}" method="GET"
+                                    <form action="{{ route('encuestas.resultados', $curso->id) }}" method="GET"
                                         class="">
                                         @csrf
                                         @method('GET')

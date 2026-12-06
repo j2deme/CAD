@@ -313,7 +313,7 @@
                                 <td class="text-center">
                                     @if ($curso->estado_calificacion == 0 && $curso->estatus == 0)
                                         @if ($estatus_usuario == 1)
-                                            <a href="{{ route('instructor.edit', $participanteInscrito->id) }}"
+                                            <a href="{{ route('instructor.calificaciones.edit', $participanteInscrito->id) }}"
                                                class="btn btn-sm"
                                                title="Calificar participante"
                                                style="background-color: #10b981; color: white; border: none; padding: 6px 10px; border-radius: 4px; text-decoration: none;">
@@ -333,7 +333,7 @@
             <div class="mt-4 text-center">
                 @if ($curso->estado_calificacion == 0 && $curso->estatus == 0)
                     @if ($estatus_usuario == 1)
-                        <form action="{{ route('instructor.subir_calificacion', $curso->id) }}" method="GET" style="display: inline;">
+                        <form action="{{ route('instructor.calificaciones.subir', $curso->id) }}" method="GET" style="display: inline;">
                             @csrf
                             <button type="submit"
                                     class="btn btn-lg fw-bold"

@@ -51,8 +51,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Encuesta
-    Route::get('/encuesta/{curso_id}', [EncuestaController::class, 'formulario'])->name('encuesta.formulario');
-    Route::post('/encuesta', [EncuestaController::class, 'store'])->name('encuesta.store');
+    Route::get('/encuesta/{curso_id}', [EncuestaController::class, 'formulario'])->name('encuestas.formulario');
+    Route::post('/encuesta', [EncuestaController::class, 'store'])->name('encuestas.store');
 
     // Cursos
     // /CursosDocente conserva su nombre hasta la fase 2, cuando redirija a /cursos/disponibles.
@@ -105,7 +105,7 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
 
 
     //Encuesta
-    Route::get('/encuestas/resultados/{curso_id}', [EncuestaController::class, 'resultados'])->name('encuesta.resultados');
+    Route::get('/encuestas/resultados/{curso_id}', [EncuestaController::class, 'resultados'])->name('encuestas.resultados');
 });
 
 Route::middleware(['auth', 'role:Jefe departamento,admin,CAD'])->group(function (){
@@ -144,11 +144,11 @@ Route::middleware(['auth', 'role:Instructor'])->group(function (){
     // Instructores
     //Route::resource('instructor', InstructorController::class);
 
-    Route::get('/instructor/cursos', [InstructorController::class, 'index'])->name('instructor.index');
-    Route::get('/instructor/curso/{id}', [InstructorController::class, 'show'])->name('instructor.show');
-    Route::get('/instructor/calificar/{id}', [InstructorController::class, 'edit'])->name('instructor.edit');
-    Route::put('/instructor/calificar/{cursos_participante}', [InstructorController::class, 'update'])->name('instructor.update');
-    Route::get('/instructor/subir-calificacion/{id}', [InstructorController::class, 'subir_calificaciones'])->name('instructor.subir_calificacion');
+    Route::get('/instructor/cursos', [InstructorController::class, 'index'])->name('instructor.cursos.index');
+    Route::get('/instructor/curso/{id}', [InstructorController::class, 'show'])->name('instructor.cursos.show');
+    Route::get('/instructor/calificar/{id}', [InstructorController::class, 'edit'])->name('instructor.calificaciones.edit');
+    Route::put('/instructor/calificar/{cursos_participante}', [InstructorController::class, 'update'])->name('instructor.calificaciones.update');
+    Route::get('/instructor/subir-calificacion/{id}', [InstructorController::class, 'subir_calificaciones'])->name('instructor.calificaciones.subir');
     Route::post('/curso/{curso_id}/subir-ficha-tecnica', [InstructorController::class, 'subir_fichatecnica'])->name('cursos.ficha_tecnica.store');
 });
 

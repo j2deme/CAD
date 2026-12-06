@@ -45,6 +45,15 @@ return [
         'curso.constancia' => 'cursos.constancias.show',
         'curso.reconocimiento.instructor' => 'cursos.reconocimientos.instructor',
         'curso.subir_fichatecnica' => 'cursos.ficha_tecnica.store',
+
+        'encuesta.formulario' => 'encuestas.formulario',
+        'encuesta.store' => 'encuestas.store',
+        'encuesta.resultados' => 'encuestas.resultados',
+        'instructor.index' => 'instructor.cursos.index',
+        'instructor.show' => 'instructor.cursos.show',
+        'instructor.edit' => 'instructor.calificaciones.edit',
+        'instructor.update' => 'instructor.calificaciones.update',
+        'instructor.subir_calificacion' => 'instructor.calificaciones.subir',
     ],
 
     /*

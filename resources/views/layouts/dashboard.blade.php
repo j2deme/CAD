@@ -164,7 +164,7 @@
                                         </div>
                                         <h5 class="card-title">Instructor</h5>
                                         <p class="card-text">Gestión de cursos como instructor</p>
-                                        <a href="{{ route('instructor.index') }}" class="btn btn-green">
+                                        <a href="{{ route('instructor.cursos.index') }}" class="btn btn-green">
                                             Ver Cursos
                                         </a>
                                     </div>

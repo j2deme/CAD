@@ -24,7 +24,7 @@
             <div class="optimized-container bg-white shadow-lg rounded-lg">
                 <!-- BUSCADOR -->
                 <div class="mb-6">
-                    <form id="searchForm" action="{{ route('instructor.index') }}" method="GET" class="flex flex-wrap items-center gap-3">
+                    <form id="searchForm" action="{{ route('instructor.cursos.index') }}" method="GET" class="flex flex-wrap items-center gap-3">
 
                         <!-- Campo de búsqueda -->
                         <input
@@ -101,7 +101,7 @@
                                 <td class="py-2 px-4 border-b border-gray-200 text-sm text-center">{{ optional($curso->periodo)->periodo ?? '-' }}</td>
                                 <td class="py-2 px-4 border-b border-gray-200 text-sm text-center">{{ $curso->lugar ?? '-' }}</td>
                                 <td class="py-2 px-4 border-b border-gray-200 text-center">
-                                    <a href="{{ route('instructor.show', $curso->id) }}"
+                                    <a href="{{ route('instructor.cursos.show', $curso->id) }}"
                                        class="inline-flex items-center px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-md hover:bg-blue-600 transition-colors duration-200"
                                        title="Ver detalles">
                                         <i class="fas fa-eye"></i>
