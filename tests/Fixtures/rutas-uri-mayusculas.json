@@ -1,0 +1,22 @@
+[
+    "Curso/{curso}",
+    "Curso/{id}",
+    "CursoIniciar/{curso}",
+    "CursoParticipante",
+    "CursoParticipante/{participanteInscrito}",
+    "CursoTerminado/{id}",
+    "CursoTerminar/{curso}",
+    "Cursos",
+    "CursosCursando",
+    "CursosDisponibles",
+    "CursosDocente",
+    "CursosTerminados",
+    "EditarCurso/{id}",
+    "MisSolicitudes",
+    "RegistrarCurso/{id}",
+    "SolicitarCursos",
+    "SolicitarCursos/{id}",
+    "SolicitudCurso/{id}",
+    "Solicitudes",
+    "usuario/{id}/Activar"
+]

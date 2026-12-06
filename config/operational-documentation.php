@@ -33,11 +33,7 @@ return [
         'App\\Http\\Controllers\\UsuarioController' => ['usuarios-roles'],
         'App\\Http\\Controllers\\VerificacionPublicaController' => ['documentos-verificacion'],
     ],
-    'closure_coverage' => [
-        '/' => ['acceso-cuenta'],
-        'externa' => ['capacitacion-externa'],
-        'diplomados' => ['diplomados-solicitudes'],
-    ],
+    'closure_coverage' => [],
     'actors' => [
         [
             'name' => 'Participante (docente)',

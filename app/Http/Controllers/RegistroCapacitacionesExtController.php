@@ -13,6 +13,14 @@ use Illuminate\Support\Facades\Auth;
 
 class RegistroCapacitacionesExtController extends Controller
 {
+    /**
+     * Vista principal del módulo de capacitación externa.
+     */
+    public function dashboard()
+    {
+        return view('externa.dashboard');
+    }
+
     public function store(Request $request)
     {
         // Validación de los datos

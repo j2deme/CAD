@@ -55,7 +55,7 @@
 
                 <!-- Inicio -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('inicio')" :active="request()->routeIs('dashboard')">
+                    <x-nav-link :href="route('inicio')" :active="request()->routeIs('inicio')">
                         {{ __('Inicio') }}
                     </x-nav-link>
                 </div>
@@ -337,7 +337,7 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{ 'block': open, 'hidden': !open }" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('inicio')" :active="request()->routeIs('dashboard')">
+            <x-responsive-nav-link :href="route('inicio')" :active="request()->routeIs('inicio')">
                 {{ __('Inicio') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('documentacion.index')" :active="request()->routeIs('documentacion.*')">
@@ -345,27 +345,27 @@
             </x-responsive-nav-link>
         </div>
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('register_user')" :active="request()->routeIs('dashboard')">
+            <x-responsive-nav-link :href="route('register_user')" :active="request()->routeIs('register_user')">
                 {{ __('Registrar usuario') }}
             </x-responsive-nav-link>
         </div>
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('jefe_solicitarcursos.index')" :active="request()->routeIs('dashboard')">
+            <x-responsive-nav-link :href="route('jefe_solicitarcursos.index')" :active="request()->routeIs('jefe_solicitarcursos.*')">
                 {{ __('Solicitudes de curso') }}
             </x-responsive-nav-link>
         </div>
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('docente_cursos.index')" :active="request()->routeIs('dashboard')">
+            <x-responsive-nav-link :href="route('docente_cursos.index')" :active="request()->routeIs('docente_cursos.*')">
                 {{ __('Ver cursos') }}
             </x-responsive-nav-link>
         </div>
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('periodos.create')" :active="request()->routeIs('dashboard')">
+            <x-responsive-nav-link :href="route('periodos.create')" :active="request()->routeIs('periodos.create')">
                 {{ __('Registrar periodo') }}
             </x-responsive-nav-link>
         </div>
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('periodos.index')" :active="request()->routeIs('dashboard')">
+            <x-responsive-nav-link :href="route('periodos.index')" :active="request()->routeIs('periodos.*')">
                 {{ __('Ver periodos') }}
             </x-responsive-nav-link>
         </div>

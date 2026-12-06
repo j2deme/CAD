@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\EncuestaController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\DocumentacionController;
@@ -37,12 +36,7 @@ use App\Models\User;
 |
 */
 
-Route::get('/', function () {
-    if (Auth::check()) {
-        return redirect('/inicio');
-    }
-    return view('auth.login');
-});
+Route::get('/', [InicioController::class, 'home'])->name('home');
 
 Route::get('/inicio', [InicioController::class,'index'])->middleware('auth')->name('inicio');
 
@@ -135,7 +129,6 @@ Route::middleware(['auth', 'role:admin,CAD,Jefe departamento,Subdirector Academi
 
     // Cursos
     Route::get('/Cursos', [CursoController::class, 'index'])->name('cursos.index');
-    Route::get('/Cursos', [CursoController::class, 'index'])->name('cursos.index');
     Route::get('/Curso/{id}', [CursoController::class, 'show'])->name('cursos.show');
 
     // Periodos
@@ -166,9 +159,7 @@ Route::middleware('auth')->group(function () {
     // Rutas principales del módulo externo
     Route::prefix('externa')->name('externa.')->group(function () {
         // Vista principal del módulo externo
-        Route::get('/', function () {
-            return view('externa.dashboard');
-        })->name('index');
+        Route::get('/', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'dashboard'])->name('index');
 
         // Captura y consulta propia (cualquier usuario autenticado)
         Route::get('/formulario', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'create'])->name('formulario');
@@ -209,11 +200,7 @@ Route::middleware('auth')->group(function () {
     // Rutas principales del módulo de diplomados
     Route::prefix('diplomados')->name('diplomados.')->group(function () {
         // Vista principal del módulo de diplomados
-        Route::get('/', function () {
-            return view('diplomados.dashboard', [
-                'user' => auth()->user()
-            ]);
-        })->name('index');
+        Route::get('/', [DiplomadosController::class, 'dashboard'])->name('index');
 
         // Ofertas de diplomados (visible para todos)
         Route::get('/oferta', [DiplomadosController::class, 'mostrarOferta'])->name('oferta');

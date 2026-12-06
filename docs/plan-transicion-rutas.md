@@ -447,6 +447,8 @@ Si alguna condición no se cumple, el alias se conserva y se documenta.
 
 **Objetivo:** dejar una base confiable y corregir defectos que no cambian contratos.
 
+**Especificación BDD:** [`features/plan/transicion-rutas.feature`](../features/plan/transicion-rutas.feature).
+
 Tareas:
 
 - Regenerar la línea base con `php artisan route:list --json` y guardar una fixture de invariantes.
@@ -456,7 +458,7 @@ Tareas:
 - Reemplazar redirecciones literales `/inicio` y `/` por rutas nombradas.
 - Corregir el `href="/"` de `folio-invalido.blade.php`.
 - Eliminar la declaración duplicada de `/Cursos`.
-- Convertir los closures de `/`, `/externa` y `/diplomados` a acciones de controlador para habilitar `route:cache`.
+- Convertir los closures de `/`, `/externa`, `/diplomados` y `/api/user` a acciones de controlador para habilitar `route:cache`.
 - Agregar pruebas de humo por módulo: al menos un GET autenticado por área y una prueba de autorización por rol.
 
 **Salida:** PR de higiene, sin renombres ni cambios de URI.  
@@ -619,7 +621,7 @@ El primer PR debe ser solo la fase 0:
 - corregir las siete comparaciones `routeIs('dashboard')`;
 - reemplazar las redirecciones literales por rutas nombradas;
 - corregir el enlace fijo de `folio-invalido.blade.php`;
-- convertir los closures de `/`, `/externa` y `/diplomados`;
+- convertir los closures de `/`, `/externa`, `/diplomados` y `/api/user`;
 - agregar las pruebas de invariantes y el escaneo de referencias;
 - agregar pruebas de humo mínimas por módulo.
 

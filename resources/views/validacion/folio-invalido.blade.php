@@ -31,7 +31,7 @@
             </div>
 
             <div class="text-center mt-6">
-                <a href="/"
+                <a href="{{ route('home') }}"
                    class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-md">
                     Volver a consultar
                 </a>

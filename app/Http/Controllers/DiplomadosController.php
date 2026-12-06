@@ -17,6 +17,16 @@ use Carbon\Carbon;
 class DiplomadosController extends Controller
 {
     /**
+     * Vista principal del módulo de diplomados.
+     */
+    public function dashboard()
+    {
+        return view('diplomados.dashboard', [
+            'user' => Auth::user(),
+        ]);
+    }
+
+    /**
      * Display a listing of the resource.
      *
      * @return \Illuminate\Http\Response
