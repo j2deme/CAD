@@ -125,6 +125,48 @@ class InvariantesRutasTest extends TestCase
         }
     }
 
+    public function test_las_rutas_de_autenticacion_perfil_y_verificacion_conservan_metodo_uri(): void
+    {
+        $esperadas = [
+            'login' => ['GET', 'login'],
+            'logout' => ['POST', 'logout'],
+            'password.request' => ['GET', 'forgot-password'],
+            'password.email' => ['POST', 'forgot-password'],
+            'password.reset' => ['GET', 'reset-password/{token}'],
+            'password.store' => ['POST', 'reset-password'],
+            'password.confirm' => ['GET', 'confirm-password'],
+            'password.update' => ['PUT', 'password'],
+            'verification.notice' => ['GET', 'verify-email'],
+            'verification.verify' => ['GET', 'verify-email/{id}/{hash}'],
+            'verification.send' => ['POST', 'email/verification-notification'],
+            'profile.edit' => ['GET', 'profile'],
+            'profile.update' => ['PATCH', 'profile'],
+            'profile.destroy' => ['DELETE', 'profile'],
+            'verificacion.constancia' => ['GET', 'verificar-constancia/{numero}'],
+            'verificacion.reconocimiento' => ['GET', 'verificar-reconocimiento/{numero}'],
+            'verificacion.diploma' => ['GET', 'verificar-diploma/{numero}'],
+            'verificacion.general' => ['GET', 'verificar/{numero}'],
+        ];
+
+        foreach ($esperadas as $nombre => [$metodo, $uri]) {
+            $this->assertTrue(Route::has($nombre), "Falta la ruta protegida o pública '{$nombre}'.");
+
+            $ruta = Route::getRoutes()->getByName($nombre);
+
+            $this->assertContains(
+                $metodo,
+                $ruta->methods(),
+                "La ruta '{$nombre}' no conserva el método {$metodo}."
+            );
+
+            $this->assertSame(
+                $uri,
+                $ruta->uri(),
+                "La ruta '{$nombre}' cambió de URI; el lote 6 la congela."
+            );
+        }
+    }
+
     public function test_el_menu_no_usa_la_ruta_inexistente_dashboard(): void
     {
         $contenido = file_get_contents(resource_path('views/layouts/navigation.blade.php'));
