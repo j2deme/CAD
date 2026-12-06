@@ -43,7 +43,7 @@ La transición propuesta separa dos contratos:
 |---|---|---|
 | 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y `8e00a7a` |
 | 1. Nombres canónicos | Cerrada. Lotes 1 (usuarios), 2 (cursos, instructor y encuestas), 3 (solicitudes), 4 (diplomados), 5 (capacitación externa) y 6 (autenticación y verificación pública) aplicados o congelados. | `9258271`, `cc4ea0b`, `ffff030`, `ecffd14`, `8d49c14`, lote 5 externo y lote 6 de contratos |
-| 2. Normalización de URIs | Pendiente | — |
+| 2. Normalización de URIs | En curso. Lotes definidos por módulo; inicia usuarios y solicitudes. | Pendiente de aplicar |
 | 3. Retiro de aliases | Pendiente | — |
 | 4. Guardarraíles | Pendiente | — |
 
@@ -61,7 +61,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-06 | Fase 1, lote 3: nombres canónicos de DNC y solicitudes sin cambiar URIs | `ecffd14` |
 | 2026-12-06 | Fase 1, lote 4: nombres canónicos y limpieza de registro redundante en diplomados | `8d49c14` |
 | 2026-12-06 | Fase 1, lote 5: nombres canónicos de capacitación externa sin cambiar URIs | `985eb74` |
-| 2026-12-06 | Fase 1, lote 6: autenticación y verificación pública congeladas con pruebas de contrato | Pendiente de commit |
+| 2026-12-06 | Fase 1, lote 6: autenticación y verificación pública congeladas con pruebas de contrato | `e01479d` |
 
 ## 2. Principios de la transición
 
