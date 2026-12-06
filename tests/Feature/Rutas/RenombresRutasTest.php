@@ -18,11 +18,11 @@ class RenombresRutasTest extends TestCase
         $esperadas = [
             'usuarios.create' => ['GET', 'register'],
             'usuarios.store' => ['POST', 'register'],
-            'usuarios.edit' => ['GET', 'usuario/editar/{id}'],
-            'usuarios.update' => ['PUT', 'usuario/{usuario}'],
-            'usuarios.activar' => ['PUT', 'usuario/{id}/Activar'],
-            'usuarios.desactivar' => ['PUT', 'usuario/{id}/desactivar'],
-            'usuarios.show' => ['GET', 'usuarios/datos/{id}'],
+            'usuarios.edit' => ['GET', 'usuarios/{usuario}/edit'],
+            'usuarios.update' => ['PUT', 'usuarios/{usuario}'],
+            'usuarios.activar' => ['PUT', 'usuarios/{usuario}/activar'],
+            'usuarios.desactivar' => ['PUT', 'usuarios/{usuario}/desactivar'],
+            'usuarios.show' => ['GET', 'usuarios/{usuario}'],
         ];
 
         foreach ($esperadas as $nombre => [$metodo, $uri]) {
@@ -119,13 +119,13 @@ class RenombresRutasTest extends TestCase
     public function test_los_nombres_canonicos_de_solicitudes_conservan_su_uri_y_metodo(): void
     {
         $esperadas = [
-            'solicitudes.index' => ['GET', 'Solicitudes'],
-            'solicitudes.negar' => ['PUT', 'solicitud/negar/{id}'],
-            'solicitudes.show' => ['GET', 'SolicitudCurso/{id}'],
-            'solicitudes.create' => ['GET', 'SolicitarCursos'],
-            'solicitudes.store' => ['POST', 'SolicitarCursos'],
-            'solicitudes.propias.index' => ['GET', 'MisSolicitudes'],
-            'solicitudes.destroy' => ['DELETE', 'SolicitarCursos/{id}'],
+            'solicitudes.index' => ['GET', 'solicitudes'],
+            'solicitudes.negar' => ['PUT', 'solicitudes/{solicitud}/negar'],
+            'solicitudes.show' => ['GET', 'solicitudes/{solicitud}'],
+            'solicitudes.create' => ['GET', 'solicitudes/create'],
+            'solicitudes.store' => ['POST', 'solicitudes'],
+            'solicitudes.propias.index' => ['GET', 'solicitudes/propias'],
+            'solicitudes.destroy' => ['DELETE', 'solicitudes/{solicitud}'],
         ];
 
         foreach ($esperadas as $nombre => [$metodo, $uri]) {
@@ -250,6 +250,36 @@ class RenombresRutasTest extends TestCase
                 $ruta->uri(),
                 "La ruta '{$nombre}' cambió de URI; la fase 1 no debe tocar URLs."
             );
+        }
+    }
+
+    public function test_los_aliases_uri_de_usuarios_y_solicitudes_siguen_resolviendo(): void
+    {
+        $expectativas = [
+            'legacy.usuarios.activar' => ['PUT', 'usuario/{id}/Activar'],
+            'legacy.usuarios.desactivar' => ['PUT', 'usuario/{id}/desactivar'],
+            'legacy.solicitudes.negar' => ['PUT', 'solicitud/negar/{id}'],
+            'legacy.solicitudes.destroy' => ['DELETE', 'SolicitarCursos/{id}'],
+        ];
+
+        foreach ($expectativas as $nombre => [$metodo, $uri]) {
+            $this->assertTrue(Route::has($nombre), "Falta el alias URI '{$nombre}'.");
+
+            $ruta = Route::getRoutes()->getByName($nombre);
+
+            $this->assertContains($metodo, $ruta->methods());
+            $this->assertSame($uri, $ruta->uri());
+        }
+
+        foreach ([
+            'legacy.usuarios.edit',
+            'legacy.usuarios.show',
+            'legacy.solicitudes.index',
+            'legacy.solicitudes.show',
+            'legacy.solicitudes.create',
+            'legacy.solicitudes.propias',
+        ] as $nombre) {
+            $this->assertTrue(Route::has($nombre), "Falta la redirección legacy '{$nombre}'.");
         }
     }
 
