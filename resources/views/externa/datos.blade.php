@@ -234,9 +234,9 @@
             <!-- Buscador y filtros -->
             <div class="mb-6">
                            @if(isset($is_mis_capacitaciones) && $is_mis_capacitaciones)
-    <form id="searchForm" action="{{ route('externa.mis_capacitaciones') }}" method="GET" class="flex flex-wrap items-center gap-3">
+    <form id="searchForm" action="{{ route('externa.registros.propios.index') }}" method="GET" class="flex flex-wrap items-center gap-3">
 @else
-    <form id="searchForm" action="{{ route('capacitacionesext.filtrar') }}" method="GET" class="flex flex-wrap items-center gap-3">
+    <form id="searchForm" action="{{ route('externa.registros.filtrar') }}" method="GET" class="flex flex-wrap items-center gap-3">
 @endif
                                 <!-- Campo de búsqueda -->
                                 <input
@@ -386,7 +386,7 @@
                                     @endif
                                 </td>
                                 <td class="text-center">
-                                    <form action="{{ route('capacitacionesext.destroy', $capacitacion->id) }}" method="POST" class="delete-form d-inline">
+                                    <form action="{{ route('externa.registros.destroy', $capacitacion->id) }}" method="POST" class="delete-form d-inline">
                                         @csrf
                                         @method('DELETE')
                                         @if ($capacitacion->folio || $capacitacion->estado !== 'pendiente')
@@ -418,7 +418,7 @@
                                                     <i class="fas fa-file-alt"></i>
                                                 </button>
                                             @else
-                                                <a href="{{ route('capacitacionesext.constancia', $capacitacion->id) }}"
+                                                <a href="{{ route('externa.constancias.show', $capacitacion->id) }}"
                                                    target="_blank"
                                                    class="action-btn btn-certificate"
                                                    title="Generar constancia">
@@ -443,7 +443,7 @@
                                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                         </div>
                                                         <div class="modal-body">
-                                                            <form action="{{ route('capacitacionesext.actualizarDatos', $capacitacion->id) }}" method="POST">
+                                                            <form action="{{ route('externa.registros.actualizar_datos', $capacitacion->id) }}" method="POST">
                                                                 @csrf
                                                                 <!-- Comentario de la revisión -->
                                                                 <div class="mb-3">

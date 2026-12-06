@@ -163,23 +163,23 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'dashboard'])->name('index');
 
         // Captura y consulta propia (cualquier usuario autenticado)
-        Route::get('/formulario', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'create'])->name('formulario');
-        Route::post('/store', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'store'])->name('store');
-        Route::get('/mis-capacitaciones', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'mis_capacitaciones'])->name('mis_capacitaciones');
-        Route::delete('/eliminar/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'destroy'])->name('destroy');
+        Route::get('/formulario', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'create'])->name('registros.create');
+        Route::post('/store', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'store'])->name('registros.store');
+        Route::get('/mis-capacitaciones', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'mis_capacitaciones'])->name('registros.propios.index');
+        Route::delete('/eliminar/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'destroy'])->name('registros.destroy');
 
         // Revisión global (coordinación y dirección)
         Route::middleware(['role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {
-            Route::get('/datos', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'index'])->name('datos');
-            Route::get('/filtrar', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'filtrar'])->name('filtrar');
+            Route::get('/datos', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'index'])->name('registros.index');
+            Route::get('/filtrar', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'filtrar'])->name('registros.filtrar');
         });
 
         // Validación y constancias (coordinación de capacitación)
         Route::middleware(['role:admin,CAD'])->group(function () {
-            Route::put('/actualizar-status/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarStatus'])->name('actualizar.status');
-            Route::put('/actualizar-folio/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarFolio'])->name('actualizar.folio');
-            Route::post('/actualizar-datos/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarDatos'])->name('actualizarDatos');
-            Route::get('/constancia/{id}', [App\Http\Controllers\ConstanciaController::class, 'generarPDF'])->name('constancia');
+            Route::put('/actualizar-status/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarStatus'])->name('registros.actualizar_status');
+            Route::put('/actualizar-folio/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarFolio'])->name('registros.actualizar_folio');
+            Route::post('/actualizar-datos/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarDatos'])->name('registros.actualizar_datos');
+            Route::get('/constancia/{id}', [App\Http\Controllers\ConstanciaController::class, 'generarPDF'])->name('constancias.show');
         });
     });
 });

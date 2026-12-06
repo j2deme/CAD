@@ -125,7 +125,7 @@
 <body>
     <div class="container">
     <p class="text-center text-muted">Complete el formulario para registrar su capacitación y generar constancias.</p>
-    <form action="{{ route('capacitacionesext.store') }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('externa.registros.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
         <!-- Correo -->

@@ -102,7 +102,7 @@
                                         </div>
                                         <h5 class="card-title">Registrar Capacitación</h5>
                                         <p class="card-text">Registra una nueva capacitación externa</p>
-                                        <a href="{{ route('externa.formulario') }}" class="btn btn-success">
+                                        <a href="{{ route('externa.registros.create') }}" class="btn btn-success">
                                             Ir al Formulario
                                         </a>
                                     </div>
@@ -120,7 +120,7 @@
                                         </div>
                                         <h5 class="card-title">Ver Capacitaciones</h5>
                                         <p class="card-text">Consulta todas las capacitaciones registradas</p>
-                                        <a href="{{ route('externa.datos') }}" class="btn btn-primary">
+                                        <a href="{{ route('externa.registros.index') }}" class="btn btn-primary">
                                             Ver Lista
                                         </a>
                                     </div>
@@ -145,7 +145,7 @@
                                         </div>
                                         <h5 class="card-title">Mis Capacitaciones</h5>
                                         <p class="card-text">Consulta tus capacitaciones registradas</p>
-                                        <a href="{{ route('externa.mis_capacitaciones') }}" class="btn btn-info">
+                                        <a href="{{ route('externa.registros.propios.index') }}" class="btn btn-info">
                                             Ver Capacitaciones
                                         </a>
                                     </div>

@@ -53,7 +53,7 @@ class RegistroCapacitacionesExtController extends Controller
         RegistroCapacitacionesExt::create($validatedData);
 
         // Redirigir al dashboard con mensaje de éxito
-        return redirect()->route('externa.datos')->with('success', 'La capacitación se registró correctamente.');
+        return redirect()->route('externa.registros.index')->with('success', 'La capacitación se registró correctamente.');
     }
 
     public function index()

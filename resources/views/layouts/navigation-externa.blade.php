@@ -84,7 +84,7 @@
                 <!-- Visualizar Capacitaciones - Para Admin, CAD, Jefe departamento y Subdirector -->
                 @if ($is_admin or $is_cad or $is_jefe_departamento or $is_subdirector)
                     <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
-                        <x-nav-link :href="route('externa.datos')" :active="request()->routeIs('externa.datos')">
+                        <x-nav-link :href="route('externa.registros.index')" :active="request()->routeIs('externa.registros.index')">
                             {{ __('Visualizar') }}
                         </x-nav-link>
                     </div>
@@ -92,14 +92,14 @@
 
                 <!-- Registrar Capacitación - Visible para todos los usuarios autenticados -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
-                    <x-nav-link :href="route('externa.formulario')" :active="request()->routeIs('externa.formulario')">
+                    <x-nav-link :href="route('externa.registros.create')" :active="request()->routeIs('externa.registros.create')">
                         {{ __('Registrar') }}
                     </x-nav-link>
                 </div>
 
                 <!-- Mis Capacitaciones - Visible para todos los usuarios autenticados -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
-                    <x-nav-link :href="route('externa.mis_capacitaciones')" :active="request()->routeIs('externa.mis_capacitaciones')">
+                    <x-nav-link :href="route('externa.registros.propios.index')" :active="request()->routeIs('externa.registros.propios.index')">
                         {{ __('Mis Capacitaciones') }}
                     </x-nav-link>
                 </div>
@@ -171,16 +171,16 @@
             </x-responsive-nav-link>
 
             @if ($is_admin or $is_cad or $is_jefe_departamento or $is_subdirector)
-                <x-responsive-nav-link :href="route('externa.datos')" :active="request()->routeIs('externa.datos')">
+                <x-responsive-nav-link :href="route('externa.registros.index')" :active="request()->routeIs('externa.registros.index')">
                     {{ __('Visualizar') }}
                 </x-responsive-nav-link>
             @endif
 
-            <x-responsive-nav-link :href="route('externa.formulario')" :active="request()->routeIs('externa.formulario')">
+            <x-responsive-nav-link :href="route('externa.registros.create')" :active="request()->routeIs('externa.registros.create')">
                 {{ __('Registrar') }}
             </x-responsive-nav-link>
 
-            <x-responsive-nav-link :href="route('externa.mis_capacitaciones')" :active="request()->routeIs('externa.mis_capacitaciones')">
+            <x-responsive-nav-link :href="route('externa.registros.propios.index')" :active="request()->routeIs('externa.registros.propios.index')">
                 {{ __('Mis Capacitaciones') }}
             </x-responsive-nav-link>
         </div>
