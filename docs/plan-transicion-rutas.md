@@ -42,7 +42,7 @@ La transición propuesta separa dos contratos:
 | Fase | Estado | Evidencia |
 |---|---|---|
 | 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y `8e00a7a` |
-| 1. Nombres canónicos | En curso. Lotes 1 (usuarios), 2 (cursos, instructor y encuestas) y 3 (solicitudes) aplicados; lotes 4 a 6 pendientes. | `9258271`, `cc4ea0b`, `ffff030` y lote 3 |
+| 1. Nombres canónicos | En curso. Lotes 1 (usuarios), 2 (cursos, instructor y encuestas) y 3 (solicitudes) aplicados; lotes 4 a 6 pendientes. | `9258271`, `cc4ea0b`, `ffff030` y `ecffd14` |
 | 2. Normalización de URIs | Pendiente | — |
 | 3. Retiro de aliases | Pendiente | — |
 | 4. Guardarraíles | Pendiente | — |
@@ -58,7 +58,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-05 | Fase 1, lote 1: nombres canónicos de usuarios sin cambiar URIs | `9258271` |
 | 2026-12-05 | Fase 1, lote 2a: nombres canónicos de cursos internos sin cambiar URIs | `cc4ea0b` |
 | 2026-12-06 | Fase 1, lote 2b: nombres canónicos de instructor y encuestas sin cambiar URIs | `ffff030` |
-| 2026-12-06 | Fase 1, lote 3: nombres canónicos de DNC y solicitudes sin cambiar URIs | Pendiente de commit |
+| 2026-12-06 | Fase 1, lote 3: nombres canónicos de DNC y solicitudes sin cambiar URIs | `ecffd14` |
 
 ## 2. Principios de la transición
 
