@@ -27,7 +27,8 @@ class HumoModulosTest extends TestCase
 
     public function test_las_paginas_publicas_responden(): void
     {
-        $this->get('/')->assertRedirect(route('login'));
+        // La raíz muestra el formulario de acceso cuando no hay sesión.
+        $this->get('/')->assertOk()->assertViewIs('auth.login');
         $this->get(route('login'))->assertOk();
     }
 

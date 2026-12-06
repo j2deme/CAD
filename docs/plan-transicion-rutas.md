@@ -1,6 +1,6 @@
 # Plan de transición de rutas
 
-**Estado:** fase 0 aplicada en el commit `fc7a4ae`; fases 1 a 4 pendientes. La fase 0 no cambió nombres ni URLs visibles.  
+**Estado:** fase 0 aplicada y validada (`fc7a4ae` + cierre posterior); fases 1 a 4 pendientes. La fase 0 no cambió nombres ni URLs visibles.  
 **Línea base:** [`auditoria-rutas.md`](auditoria-rutas.md) e [`inventario-rutas.csv`](inventario-rutas.csv), corte del 5 de diciembre de 2026.  
 **Alcance:** rutas web y API propias de la aplicación. Quedan fuera las rutas de infraestructura de Ignition y Sanctum.
 
@@ -41,7 +41,7 @@ La transición propuesta separa dos contratos:
 
 | Fase | Estado | Evidencia |
 |---|---|---|
-| 0. Preparación e higiene | Aplicada. Falta validar PHPUnit y `route:cache` en contenedor o CI. | Commit `fc7a4ae` |
+| 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y cierre |
 | 1. Nombres canónicos | Pendiente | — |
 | 2. Normalización de URIs | Pendiente | — |
 | 3. Retiro de aliases | Pendiente | — |
@@ -54,6 +54,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-05 | Auditoría e inventario de rutas | `4089c4b` |
 | 2026-12-05 | Plan de transición | `98612da` |
 | 2026-12-05 | Fase 0: higiene, closures, navegación y pruebas | `fc7a4ae` |
+| 2026-12-05 | Cierre fase 0: suite aislada en SQLite, humo corregido y validación de `route:cache` | Pendiente de commit |
 
 ## 2. Principios de la transición
 
@@ -463,7 +464,11 @@ Si alguna condición no se cumple, el alias se conserva y se documenta.
 
 ### Fase 0 — Preparación e higiene (1 semana)
 
-**Estado:** aplicada en `fc7a4ae`. Pendiente ejecutar PHPUnit y `route:cache` en contenedor o CI.
+**Estado:** cerrada. `route:cache` funciona en el contenedor y la suite de rutas pasa en SQLite en memoria.
+
+**Nota de aislamiento:** `phpunit.xml` usa ahora `DB_CONNECTION=sqlite` y `DB_DATABASE=:memory:`. Antes, como esas líneas estaban comentadas, `RefreshDatabase` ejecutaba `migrate:fresh` sobre la base MySQL de desarrollo y la vaciaba. Los datos de demo se restauraron con `migrate:fresh --seed` y `DemoSeeder`.
+
+**Deuda externa detectada:** veinte pruebas heredadas de Breeze (`tests/Feature/Auth/*`, `tests/Feature/ProfileTest.php`) siguen fallando porque asumen el esquema original (`name`, `email_verified_at`) y rutas que esta aplicación no conserva. No pertenecen a la transición de rutas; requieren su propia tarea de actualización o retiro. El criterio de cierre de fase 0 se valida con `php artisan test tests/Feature/Rutas`.
 
 **Objetivo:** dejar una base confiable y corregir defectos que no cambian contratos.
 
@@ -572,7 +577,13 @@ php artisan route:cache
 php artisan route:clear
 ```
 
-En este entorno, `route:cache` no se pudo validar por falta de `DOMDocument` y por permisos de `storage/logs`; debe ejecutarse en el contenedor o en CI, no asumirse localmente.
+`route:cache` se valida dentro del contenedor (`docker compose exec -T app php artisan route:cache`), donde sí existe `DOMDocument` y los permisos de `storage/logs`. En el host puede fallar por esas carencias; no debe asumirse que el fallo local es del código.
+
+Las pruebas de rutas se ejecutan contra SQLite en memoria. La suite completa todavía incluye pruebas legacy de Auth/Profile que no corresponden a este esquema; para el criterio de fase 0 se usa:
+
+```bash
+docker compose exec -T app php artisan test tests/Feature/Rutas
+```
 
 ### 9.3 Criterios de aceptación (Gherkin)
 
