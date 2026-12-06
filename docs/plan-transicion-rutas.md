@@ -62,6 +62,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-06 | Fase 1, lote 4: nombres canónicos y limpieza de registro redundante en diplomados | `8d49c14` |
 | 2026-12-06 | Fase 1, lote 5: nombres canónicos de capacitación externa sin cambiar URIs | `985eb74` |
 | 2026-12-06 | Fase 1, lote 6: autenticación y verificación pública congeladas con pruebas de contrato | `e01479d` |
+| 2026-12-06 | Fase 2, lote 1: normalización de URIs de usuarios y DNC con compatibilidad legacy | Pendiente de commit |
 
 ## 2. Principios de la transición
 
