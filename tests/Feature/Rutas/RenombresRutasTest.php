@@ -147,6 +147,78 @@ class RenombresRutasTest extends TestCase
         }
     }
 
+    public function test_los_nombres_canonicos_de_diplomados_navegacion_conservan_su_uri_y_metodo(): void
+    {
+        $esperadas = [
+            'diplomados.ofertas.index' => ['GET', 'diplomados/oferta'],
+            'diplomados.docente.cursos.index' => ['GET', 'diplomados/en-curso/docente'],
+            'diplomados.docente.cursos.terminados' => ['GET', 'diplomados/terminados/docente'],
+            'diplomados.docente.cursos.show' => ['GET', 'diplomados/detalle/participante/{id}'],
+            'diplomados.cursos.show' => ['GET', 'diplomados/detalle/{id}'],
+            'diplomados.instructor.cursos.index' => ['GET', 'diplomados/en-curso/instructor'],
+            'diplomados.instructor.cursos.terminados' => ['GET', 'diplomados/terminados/instructor'],
+            'diplomados.instructor.cursos.show' => ['GET', 'diplomados/detalle/instructor/{id}'],
+            'diplomados.modulos.show' => ['GET', 'diplomados/modulo/detalle/{modulo}'],
+            'diplomados.calificaciones.update' => ['POST', 'diplomados/calificar/participante'],
+            'diplomados.cursos.docentes.index' => ['GET', 'diplomados/docentes-inscritos/{id}'],
+            'diplomados.constancias.show' => ['GET', 'diplomados/constancia/{diplomado_id}/{participante_id}/{tipo}'],
+        ];
+
+        foreach ($esperadas as $nombre => [$metodo, $uri]) {
+            $this->assertTrue(Route::has($nombre), "Falta la ruta '{$nombre}'.");
+
+            $ruta = Route::getRoutes()->getByName($nombre);
+
+            $this->assertContains(
+                $metodo,
+                $ruta->methods(),
+                "La ruta '{$nombre}' no responde al método {$metodo}."
+            );
+
+            $this->assertSame(
+                $uri,
+                $ruta->uri(),
+                "La ruta '{$nombre}' cambió de URI; la fase 1 no debe tocar URLs."
+            );
+        }
+    }
+
+    public function test_los_nombres_canonicos_de_diplomados_gestion_conservan_su_uri_y_metodo(): void
+    {
+        $esperadas = [
+            'diplomados.gestion.index' => ['GET', 'diplomados/diplomados'],
+            'diplomados.gestion.create' => ['GET', 'diplomados/diplomados/crear'],
+            'diplomados.gestion.store' => ['POST', 'diplomados/diplomados'],
+            'diplomados.gestion.edit' => ['GET', 'diplomados/diplomados/{id}/editar'],
+            'diplomados.gestion.update' => ['PUT', 'diplomados/diplomados/{id}'],
+            'diplomados.gestion.destroy' => ['DELETE', 'diplomados/diplomados/{id}'],
+            'diplomados.solicitudes.diplomado.index' => ['GET', 'diplomados/solicitudes/{id}'],
+            'diplomados.solicitudes.docente.aceptar' => ['PUT', 'diplomados/solicitud-docente/aceptar/{id}'],
+            'diplomados.solicitudes.docente.negar' => ['PUT', 'diplomados/solicitud-docente/negar/{id}'],
+            'diplomados.solicitudes.instructor.aceptar' => ['PUT', 'diplomados/solicitud-instructor/aceptar/{id}'],
+            'diplomados.solicitudes.instructor.negar' => ['PUT', 'diplomados/solicitud-instructor/negar/{id}'],
+            'diplomados.registros.store' => ['POST', 'diplomados/guardar-registro'],
+        ];
+
+        foreach ($esperadas as $nombre => [$metodo, $uri]) {
+            $this->assertTrue(Route::has($nombre), "Falta la ruta '{$nombre}'.");
+
+            $ruta = Route::getRoutes()->getByName($nombre);
+
+            $this->assertContains(
+                $metodo,
+                $ruta->methods(),
+                "La ruta '{$nombre}' no responde al método {$metodo}."
+            );
+
+            $this->assertSame(
+                $uri,
+                $ruta->uri(),
+                "La ruta '{$nombre}' cambió de URI; la fase 1 no debe tocar URLs."
+            );
+        }
+    }
+
     public function test_los_nombres_anteriores_ya_no_estan_registrados(): void
     {
         foreach (array_keys(config('rutas-compatibilidad.renamed', [])) as $nombre) {

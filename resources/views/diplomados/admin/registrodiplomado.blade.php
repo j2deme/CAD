@@ -9,7 +9,7 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white p-6 rounded-lg shadow-lg max-w-lg mx-auto">
                 <form
-                    action="{{ isset($diplomado) ? route('diplomados.diplomados.update', $diplomado->id) : route('diplomados.diplomados.store') }}"
+                    action="{{ isset($diplomado) ? route('diplomados.gestion.update', $diplomado->id) : route('diplomados.gestion.store') }}"
                     method="POST" enctype="multipart/form-data" onsubmit="return validateDates()">
                     @csrf
                     @if (isset($diplomado))

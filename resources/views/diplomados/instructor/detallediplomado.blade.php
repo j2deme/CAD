@@ -199,13 +199,13 @@
 
                             <!-- Acciones -->
                             <div class="flex justify-end space-x-3">
-                                <a href="{{ route('diplomados.detalle.modulo.participantes', $modulo) }}"
+                                <a href="{{ route('diplomados.modulos.show', $modulo) }}"
                                    class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-colors duration-200">
                                     <i class="fas fa-users mr-2"></i>Ver Participantes
                                 </a>
 
                                 @if ($estado === 'Completado' && $participantesSinCalificar > 0)
-                                    <a href="{{ route('diplomados.detalle.modulo.participantes', $modulo) }}"
+                                    <a href="{{ route('diplomados.modulos.show', $modulo) }}"
                                        class="inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 transition-colors duration-200">
                                         <i class="fas fa-exclamation-triangle mr-2"></i>Calificar Pendientes
                                     </a>
@@ -225,7 +225,7 @@
 
         <!-- Botón de regreso -->
         <div class="flex justify-start">
-            <a href="{{ route('diplomados.curso_instructor') }}"
+            <a href="{{ route('diplomados.instructor.cursos.index') }}"
                class="inline-flex items-center px-6 py-3 bg-gray-600 text-white font-medium rounded-md hover:bg-gray-700 transition-colors duration-200">
                 <i class="fas fa-arrow-left mr-2"></i>Regresar a Diplomados en Curso
             </a>

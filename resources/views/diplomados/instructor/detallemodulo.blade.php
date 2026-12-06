@@ -154,7 +154,7 @@
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form id="calificarForm" method="POST" action="{{ route('diplomados.actualizar.calificacion.modulo.participante') }}">
+                <form id="calificarForm" method="POST" action="{{ route('diplomados.calificaciones.update') }}">
                     @csrf
                     <div class="modal-body">
                         <input type="hidden" id="participante_id" name="participante_id" value="">
@@ -192,7 +192,7 @@
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form id="updateForm" method="POST" action="{{ route('diplomados.actualizar.calificacion.modulo.participante') }}">
+                <form id="updateForm" method="POST" action="{{ route('diplomados.calificaciones.update') }}">
                     @csrf
                     <div class="modal-body">
                         <input type="hidden" id="update_participante_id" name="participante_id" value="">

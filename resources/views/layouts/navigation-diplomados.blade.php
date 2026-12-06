@@ -84,7 +84,7 @@
                 <!-- Registrar Diplomado - Solo para Admin (id=1) y CAD (id=4) -->
                 @if ($is_admin || $is_cad)
                     <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
-                        <x-nav-link :href="route('diplomados.diplomados.create')" :active="request()->routeIs('diplomados.diplomados.create')">
+                        <x-nav-link :href="route('diplomados.gestion.create')" :active="request()->routeIs('diplomados.gestion.create')">
                             {{ __('Registrar Diplomado') }}
                         </x-nav-link>
                     </div>
@@ -93,7 +93,7 @@
                 <!-- Diplomados Registrados - Para Admin, CAD, Jefe departamento, Subdirector -->
                 @if ($is_admin || $is_cad || $is_jefe_departamento || $is_subdirector)
                     <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
-                        <x-nav-link :href="route('diplomados.diplomados.index')" :active="request()->routeIs('diplomados.diplomados.index') || request()->routeIs('diplomados.diplomados.edit') || request()->routeIs('diplomados.detalle')">
+                        <x-nav-link :href="route('diplomados.gestion.index')" :active="request()->routeIs('diplomados.gestion.index') || request()->routeIs('diplomados.gestion.edit') || request()->routeIs('diplomados.cursos.show')">
                             {{ __('Diplomados Registrados') }}
                         </x-nav-link>
                     </div>
@@ -101,7 +101,7 @@
 
                 <!-- En Oferta - Visible para todos -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
-                    <x-nav-link :href="route('diplomados.oferta')" :active="request()->routeIs('diplomados.oferta')">
+                    <x-nav-link :href="route('diplomados.ofertas.index')" :active="request()->routeIs('diplomados.ofertas.index')">
                         {{ __('En Oferta') }}
                     </x-nav-link>
                 </div>
@@ -129,10 +129,10 @@
                                 </button>
                             </x-slot>
                             <x-slot name="content">
-                                <x-dropdown-link :href="route('diplomados.curso_docente')">
+                                <x-dropdown-link :href="route('diplomados.docente.cursos.index')">
                                     {{ __('En Curso - Participante') }}
                                 </x-dropdown-link>
-                                <x-dropdown-link :href="route('diplomados.terminado_docente')">
+                                <x-dropdown-link :href="route('diplomados.docente.cursos.terminados')">
                                     {{ __('Terminado - Participante') }}
                                 </x-dropdown-link>
                             </x-slot>
@@ -155,10 +155,10 @@
                                 </button>
                             </x-slot>
                             <x-slot name="content">
-                                <x-dropdown-link :href="route('diplomados.curso_instructor')">
+                                <x-dropdown-link :href="route('diplomados.instructor.cursos.index')">
                                     {{ __('En Curso - Instructor') }}
                                 </x-dropdown-link>
-                                <x-dropdown-link :href="route('diplomados.terminado_instructor')">
+                                <x-dropdown-link :href="route('diplomados.instructor.cursos.terminados')">
                                     {{ __('Terminado - Instructor') }}
                                 </x-dropdown-link>
                             </x-slot>
@@ -223,18 +223,18 @@
             </x-responsive-nav-link>
 
             @if ($is_admin || $is_cad || $is_jefe_departamento || $is_subdirector)
-                <x-responsive-nav-link :href="route('diplomados.diplomados.index')" :active="request()->routeIs('diplomados.diplomados.index') || request()->routeIs('diplomados.diplomados.edit') || request()->routeIs('diplomados.detalle')">
+                <x-responsive-nav-link :href="route('diplomados.gestion.index')" :active="request()->routeIs('diplomados.gestion.index') || request()->routeIs('diplomados.gestion.edit') || request()->routeIs('diplomados.cursos.show')">
                     {{ __('Diplomados Registrados') }}
                 </x-responsive-nav-link>
             @endif
 
             @if ($is_admin || $is_cad)
-                <x-responsive-nav-link :href="route('diplomados.diplomados.create')" :active="request()->routeIs('diplomados.diplomados.create')">
+                <x-responsive-nav-link :href="route('diplomados.gestion.create')" :active="request()->routeIs('diplomados.gestion.create')">
                     {{ __('Registrar Diplomado') }}
                 </x-responsive-nav-link>
             @endif
 
-            <x-responsive-nav-link :href="route('diplomados.oferta')" :active="request()->routeIs('diplomados.oferta')">
+            <x-responsive-nav-link :href="route('diplomados.ofertas.index')" :active="request()->routeIs('diplomados.ofertas.index')">
                 {{ __('En Oferta') }}
             </x-responsive-nav-link>
 
@@ -243,19 +243,19 @@
             </x-responsive-nav-link>
 
             @if ($is_admin || $is_cad || $is_jefe_departamento || $is_subdirector || empty($user_role_ids))
-                <x-responsive-nav-link :href="route('diplomados.curso_docente')">
+                <x-responsive-nav-link :href="route('diplomados.docente.cursos.index')">
                     {{ __('En Curso - Participante') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('diplomados.terminado_docente')">
+                <x-responsive-nav-link :href="route('diplomados.docente.cursos.terminados')">
                     {{ __('Terminado - Participante') }}
                 </x-responsive-nav-link>
             @endif
 
             @if ($is_instructor)
-                <x-responsive-nav-link :href="route('diplomados.curso_instructor')">
+                <x-responsive-nav-link :href="route('diplomados.instructor.cursos.index')">
                     {{ __('En Curso - Instructor') }}
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('diplomados.terminado_instructor')">
+                <x-responsive-nav-link :href="route('diplomados.instructor.cursos.terminados')">
                     {{ __('Terminado - Instructor') }}
                 </x-responsive-nav-link>
             @endif

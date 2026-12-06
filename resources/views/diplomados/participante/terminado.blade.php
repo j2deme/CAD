@@ -34,7 +34,7 @@
                         {{ $diplomado->diplomado->objetivo }}
                     </td>
                     <td class="py-2 px-4 border-b border-gray-200 text-center">
-                        <a href="{{ route('diplomados.detalles_participante', $diplomado->diplomado->id) }}"
+                        <a href="{{ route('diplomados.docente.cursos.show', $diplomado->diplomado->id) }}"
                            class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
                            Progreso
                         </a>

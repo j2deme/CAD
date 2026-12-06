@@ -126,7 +126,7 @@
                             <td>
                                 <div class="d-flex align-items-center">
                                     <!-- Botón Aceptar -->
-                                    <form action="{{ route('diplomados.solicitudes_aceptar_docente', $solicitud_participante->id) }}"
+                                    <form action="{{ route('diplomados.solicitudes.docente.aceptar', $solicitud_participante->id) }}"
                                         method="POST" style="display: inline;"
                                         onsubmit="return confirm('¿Estás seguro de aceptar esta solicitud como participante?')">
                                         @csrf
@@ -137,7 +137,7 @@
                                     </form>
 
                                     <!-- Botón Negar -->
-                                    <form action="{{ route('diplomados.solicitudes_negar_docente', $solicitud_participante->id) }}"
+                                    <form action="{{ route('diplomados.solicitudes.docente.negar', $solicitud_participante->id) }}"
                                         method="POST" style="display: inline;"
                                         onsubmit="return confirm('¿Estás seguro de negar esta solicitud como participante?')">
                                         @csrf
@@ -179,7 +179,7 @@
                             <td>
                                 <div class="d-flex align-items-center">
                                     <!-- Botón Aceptar -->
-                                    <form action="{{ route('diplomados.solicitudes_aceptar_instructor', $solicitud_instructor->id) }}"
+                                    <form action="{{ route('diplomados.solicitudes.instructor.aceptar', $solicitud_instructor->id) }}"
                                         method="POST" style="display: inline;"
                                         onsubmit="return confirm('¿Estás seguro de aceptar esta solicitud como instructor?')">
                                         @csrf
@@ -190,7 +190,7 @@
                                     </form>
 
                                     <!-- Botón Negar -->
-                                    <form action="{{ route('diplomados.solicitudes_negar_instructor', $solicitud_instructor->id) }}"
+                                    <form action="{{ route('diplomados.solicitudes.instructor.negar', $solicitud_instructor->id) }}"
                                         method="POST" style="display: inline;"
                                         onsubmit="return confirm('¿Estás seguro de negar esta solicitud como instructor?')">
                                         @csrf

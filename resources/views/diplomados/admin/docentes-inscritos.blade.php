@@ -110,7 +110,7 @@
     <div class="container-fluid px-4 py-4">
         <!-- Botón de regreso -->
         {{-- <div class="back-button">
-            <a href="{{ route('diplomados.diplomados.index') }}" class="btn btn-outline-primary">
+            <a href="{{ route('diplomados.gestion.index') }}" class="btn btn-outline-primary">
                 <i class="fas fa-arrow-left me-2"></i>Regresar a Diplomados
             </a>
         </div> --}}
@@ -277,7 +277,7 @@
         <!-- CONSTANCIA -->
         <td>
             @if($inscrito['estatus'] == 'Aceptado')
-                <a href="{{ route('diplomados.constancia', [
+                <a href="{{ route('diplomados.constancias.show', [
                     'diplomado_id' => $diplomado->id,
                     'participante_id' => $inscrito['id'],
                     'tipo' => strtolower($inscrito['registro'])
@@ -396,7 +396,7 @@ if (tipo === "participante" && !regexParticipante.test(numero)) {
 
                 if (result.isConfirmed) {
 
-                    fetch("{{ route('diplomados.guardarRegistro') }}", {
+                    fetch("{{ route('diplomados.registros.store') }}", {
                         method: "POST",
                         headers: {
                             "Content-Type": "application/json",

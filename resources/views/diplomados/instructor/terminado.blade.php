@@ -37,7 +37,7 @@
                             {{ $solicitud->diplomado->objetivo }}
                         </td>
                         <td class="py-2 px-4 border-b border-gray-200 text-center">
-                            <a href="{{ route('diplomados.detalles_instructor', $solicitud->diplomado->id) }}"
+                            <a href="{{ route('diplomados.instructor.cursos.show', $solicitud->diplomado->id) }}"
                                class="inline-flex items-center px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-md hover:bg-blue-600 transition-colors duration-200">
                                 <i class="fas fa-eye mr-2"></i>Ver detalles
                             </a>

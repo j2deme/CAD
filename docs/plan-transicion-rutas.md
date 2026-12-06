@@ -42,7 +42,7 @@ La transición propuesta separa dos contratos:
 | Fase | Estado | Evidencia |
 |---|---|---|
 | 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y `8e00a7a` |
-| 1. Nombres canónicos | En curso. Lotes 1 (usuarios), 2 (cursos, instructor y encuestas) y 3 (solicitudes) aplicados; lotes 4 a 6 pendientes. | `9258271`, `cc4ea0b`, `ffff030` y `ecffd14` |
+| 1. Nombres canónicos | En curso. Lotes 1 (usuarios), 2 (cursos, instructor y encuestas), 3 (solicitudes) y 4 (diplomados) aplicados; lotes 5 a 6 pendientes. | `9258271`, `cc4ea0b`, `ffff030`, `ecffd14` y lote 4 pendiente de commit |
 | 2. Normalización de URIs | Pendiente | — |
 | 3. Retiro de aliases | Pendiente | — |
 | 4. Guardarraíles | Pendiente | — |
@@ -59,6 +59,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-05 | Fase 1, lote 2a: nombres canónicos de cursos internos sin cambiar URIs | `cc4ea0b` |
 | 2026-12-06 | Fase 1, lote 2b: nombres canónicos de instructor y encuestas sin cambiar URIs | `ffff030` |
 | 2026-12-06 | Fase 1, lote 3: nombres canónicos de DNC y solicitudes sin cambiar URIs | `ecffd14` |
+| 2026-12-06 | Fase 1, lote 4: nombres canónicos y limpieza de registro redundante en diplomados | Pendiente de commit |
 
 ## 2. Principios de la transición
 
@@ -93,7 +94,7 @@ Ejemplos:
 | `admin_solicitarcursos.index` | `solicitudes.index` |
 | `diplomados.diplomados.create` | `diplomados.gestion.create` |
 | `capacitacionesext.actualizarStatus` | `externa.registros.actualizar_status` |
-| `guardar.numero.registro` | alias de `diplomados.registros.store` |
+| `guardar.numero.registro` | Eliminado en lote 4b; no queda ruta ni alias legado |
 
 ### 3.2 URIs
 
@@ -227,7 +228,11 @@ Las rutas no listadas conservan su nombre actual. La columna “compatibilidad�
 | `diplomados.docentes_inscritos` | `diplomados.cursos.docentes.index` | Alias temporal. |
 | `diplomados.constancia` | `diplomados.constancias.show` | Alias temporal. |
 | `diplomados.guardarRegistro` | `diplomados.registros.store` | Alias temporal; el JS actual usa este nombre. |
-| `guardar.numero.registro` | Alias de `diplomados.registros.store` | Se conserva como compatibilidad. |
+| `guardar.numero.registro` | Eliminado | La ruta duplicada `/guardar-numero-registro` fue retirada en el lote 4b. |
+
+**Aplicado en el lote 4a:** se renombraron `diplomados.oferta`, `diplomados.curso_docente`, `diplomados.terminado_docente`, `diplomados.detalles_participante`, `diplomados.detalle`, `diplomados.curso_instructor`, `diplomados.terminado_instructor`, `diplomados.detalles_instructor`, `diplomados.detalle.modulo.participantes`, `diplomados.actualizar.calificacion.modulo.participante`, `diplomados.docentes_inscritos` y `diplomados.constancia`, conservando URIs y métodos. Se actualizaron los consumidores en controladores, vistas y navegación de diplomados.
+
+**Aplicado en el lote 4b:** se renombraron la gestión de diplomados, las solicitudes internas y el registro de números. Se eliminó la ruta duplicada `/guardar-numero-registro` y su nombre `guardar.numero.registro`; ahora existe solo `diplomados.registros.store` sobre `POST /diplomados/guardar-registro`.
 
 ### 4.5 Capacitación externa
 
@@ -510,7 +515,7 @@ Orden de lotes:
 1. Usuarios, periodos y departamentos. **Aplicado:** solo usuarios requería renombres; periodos y departamentos ya eran canónicos. Se actualizaron consumidores y no se dejaron alias de nombre (ver 7.2).
 2. Cursos internos, instructor y encuestas. **Aplicado:** lote 2a (cursos internos) y 2b (instructor y encuestas).
 3. DNC y solicitudes. **Aplicado.**
-4. Diplomados.
+4. Diplomados. **Aplicado:** navegación, gestión, solicitudes internas, registro y constancias.
 5. Capacitación externa.
 6. Verificación y autenticación: solo pruebas y congelamiento.
 

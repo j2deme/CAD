@@ -144,7 +144,7 @@ class ModuloController extends Controller
             );
         }
 
-        return redirect()->route('diplomados.diplomados.index', $request->diplomado_id)
+        return redirect()->route('diplomados.gestion.index', $request->diplomado_id)
             ->with('success', 'Módulo registrado exitosamente.');
     }
 
@@ -223,7 +223,7 @@ class ModuloController extends Controller
         ]);
 
         // Redirigir con un mensaje de éxito
-        return redirect()->route('diplomados.detalle', $modulo->diplomado_id)->with('success', 'Módulo actualizado correctamente.');
+        return redirect()->route('diplomados.cursos.show', $modulo->diplomado_id)->with('success', 'Módulo actualizado correctamente.');
     }
 
     /**

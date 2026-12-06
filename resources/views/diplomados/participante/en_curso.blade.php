@@ -16,7 +16,7 @@
 
     <div class="optimized-container bg-white shadow-lg rounded-lg">
         <!-- Buscador -->
-        <form method="GET" action="{{ route('diplomados.curso_docente') }}" class="mb-6" id="buscarFormDiplomados">
+        <form method="GET" action="{{ route('diplomados.docente.cursos.index') }}" class="mb-6" id="buscarFormDiplomados">
             <div class="flex flex-row flex-wrap gap-4 w-full items-end">
                 <!-- Input de búsqueda por nombre -->
                 <div class="flex-1 min-w-[280px]">
@@ -95,7 +95,7 @@
                         {{ \Carbon\Carbon::parse($diplomado->diplomado->termino_realizacion)->format('d/m/Y') }}
                     </td>
                     <td class="py-2 px-4 border-b border-gray-200 text-center">
-                        <a href="{{ route('diplomados.detalles_participante', $diplomado->diplomado->id) }}"
+                        <a href="{{ route('diplomados.docente.cursos.show', $diplomado->diplomado->id) }}"
                            class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">
                            Progreso
                         </a>

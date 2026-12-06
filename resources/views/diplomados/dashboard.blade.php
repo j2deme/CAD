@@ -97,7 +97,7 @@
                                         </div>
                                         <h5 class="card-title">Registrar Diplomado</h5>
                                         <p class="card-text">Crear un nuevo diplomado</p>
-                                        <a href="{{ route('diplomados.diplomados.create') }}" class="btn btn-success">
+                                        <a href="{{ route('diplomados.gestion.create') }}" class="btn btn-success">
                                             Registrar
                                         </a>
                                     </div>
@@ -113,7 +113,7 @@
                                         </div>
                                         <h5 class="card-title">Diplomados Registrados</h5>
                                         <p class="card-text">Gestionar diplomados existentes</p>
-                                        <a href="{{ route('diplomados.diplomados.index') }}" class="btn btn-primary">
+                                        <a href="{{ route('diplomados.gestion.index') }}" class="btn btn-primary">
                                             Ver Diplomados
                                         </a>
                                     </div>
@@ -129,7 +129,7 @@
                                         </div>
                                         <h5 class="card-title">En Oferta</h5>
                                         <p class="card-text">Ver ofertas disponibles</p>
-                                        <a href="{{ route('diplomados.oferta') }}" class="btn btn-warning">
+                                        <a href="{{ route('diplomados.ofertas.index') }}" class="btn btn-warning">
                                             Ver Ofertas
                                         </a>
                                     </div>
@@ -161,7 +161,7 @@
                                         </div>
                                         <h5 class="card-title">En Curso - Participante</h5>
                                         <p class="card-text">Diplomados donde participo</p>
-                                        <a href="{{ route('diplomados.curso_docente') }}" class="btn btn-success">
+                                        <a href="{{ route('diplomados.docente.cursos.index') }}" class="btn btn-success">
                                             Ver En Curso
                                         </a>
                                     </div>
@@ -177,7 +177,7 @@
                                         </div>
                                         <h5 class="card-title">Terminado - Participante</h5>
                                         <p class="card-text">Diplomados completados</p>
-                                        <a href="{{ route('diplomados.terminado_docente') }}" class="btn btn-secondary">
+                                        <a href="{{ route('diplomados.docente.cursos.terminados') }}" class="btn btn-secondary">
                                             Ver Terminados
                                         </a>
                                     </div>
@@ -196,7 +196,7 @@
                                         </div>
                                         <h5 class="card-title">Diplomados Registrados</h5>
                                         <p class="card-text">Ver diplomados existentes</p>
-                                        <a href="{{ route('diplomados.diplomados.index') }}" class="btn btn-primary">
+                                        <a href="{{ route('diplomados.gestion.index') }}" class="btn btn-primary">
                                             Ver Diplomados
                                         </a>
                                     </div>
@@ -212,7 +212,7 @@
                                         </div>
                                         <h5 class="card-title">En Oferta</h5>
                                         <p class="card-text">Ver ofertas disponibles</p>
-                                        <a href="{{ route('diplomados.oferta') }}" class="btn btn-warning">
+                                        <a href="{{ route('diplomados.ofertas.index') }}" class="btn btn-warning">
                                             Ver Ofertas
                                         </a>
                                     </div>
@@ -244,7 +244,7 @@
                                         </div>
                                         <h5 class="card-title">En Curso - Participante</h5>
                                         <p class="card-text">Diplomados donde participo</p>
-                                        <a href="{{ route('diplomados.curso_docente') }}" class="btn btn-success">
+                                        <a href="{{ route('diplomados.docente.cursos.index') }}" class="btn btn-success">
                                             Ver En Curso
                                         </a>
                                     </div>
@@ -260,7 +260,7 @@
                                         </div>
                                         <h5 class="card-title">Terminado - Participante</h5>
                                         <p class="card-text">Diplomados completados</p>
-                                        <a href="{{ route('diplomados.terminado_docente') }}" class="btn btn-secondary">
+                                        <a href="{{ route('diplomados.docente.cursos.terminados') }}" class="btn btn-secondary">
                                             Ver Terminados
                                         </a>
                                     </div>
@@ -279,7 +279,7 @@
                                         </div>
                                         <h5 class="card-title">En Oferta</h5>
                                         <p class="card-text">Ver ofertas disponibles</p>
-                                        <a href="{{ route('diplomados.oferta') }}" class="btn btn-warning">
+                                        <a href="{{ route('diplomados.ofertas.index') }}" class="btn btn-warning">
                                             Ver Ofertas
                                         </a>
                                     </div>
@@ -311,7 +311,7 @@
                                         </div>
                                         <h5 class="card-title">En Curso - Instructor</h5>
                                         <p class="card-text">Diplomados donde instruyo</p>
-                                        <a href="{{ route('diplomados.curso_instructor') }}" class="btn btn-purple">
+                                        <a href="{{ route('diplomados.instructor.cursos.index') }}" class="btn btn-purple">
                                             Ver Como Instructor
                                         </a>
                                     </div>
@@ -327,7 +327,7 @@
                                         </div>
                                         <h5 class="card-title">Terminado - Instructor</h5>
                                         <p class="card-text">Diplomados completados como instructor</p>
-                                        <a href="{{ route('diplomados.terminado_instructor') }}" class="btn btn-dark">
+                                        <a href="{{ route('diplomados.instructor.cursos.terminados') }}" class="btn btn-dark">
                                             Ver Terminados
                                         </a>
                                     </div>
@@ -346,7 +346,7 @@
                                         </div>
                                         <h5 class="card-title">Ofertas de Diplomados</h5>
                                         <p class="card-text">Ver ofertas disponibles</p>
-                                        <a href="{{ route('diplomados.oferta') }}" class="btn btn-warning">
+                                        <a href="{{ route('diplomados.ofertas.index') }}" class="btn btn-warning">
                                             Ver Ofertas
                                         </a>
                                     </div>
@@ -378,7 +378,7 @@
                                         </div>
                                         <h5 class="card-title">En Curso - Participante</h5>
                                         <p class="card-text">Diplomados donde participo</p>
-                                        <a href="{{ route('diplomados.curso_docente') }}" class="btn btn-success">
+                                        <a href="{{ route('diplomados.docente.cursos.index') }}" class="btn btn-success">
                                             Ver En Curso
                                         </a>
                                     </div>
@@ -394,7 +394,7 @@
                                         </div>
                                         <h5 class="card-title">Terminado - Participante</h5>
                                         <p class="card-text">Diplomados completados</p>
-                                        <a href="{{ route('diplomados.terminado_docente') }}" class="btn btn-secondary">
+                                        <a href="{{ route('diplomados.docente.cursos.terminados') }}" class="btn btn-secondary">
                                             Ver Terminados
                                         </a>
                                     </div>

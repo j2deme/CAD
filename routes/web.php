@@ -191,10 +191,7 @@ Route::middleware('auth')->group(function () {
 // Asignación de números de registro: solo coordinación de diplomados
 Route::middleware(['auth', 'role:admin,CAD'])->group(function () {
     Route::post('/diplomados/guardar-registro', [DiplomadosController::class, 'guardarRegistro'])
-        ->name('diplomados.guardarRegistro');
-
-    Route::post('/guardar-numero-registro', [DiplomadosController::class, 'guardarNumeroRegistro'])
-        ->name('guardar.numero.registro');
+        ->name('diplomados.registros.store');
 });
 
 Route::middleware('auth')->group(function () {
@@ -204,7 +201,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [DiplomadosController::class, 'dashboard'])->name('index');
 
         // Ofertas de diplomados (visible para todos)
-        Route::get('/oferta', [DiplomadosController::class, 'mostrarOferta'])->name('oferta');
+        Route::get('/oferta', [DiplomadosController::class, 'mostrarOferta'])->name('ofertas.index');
 
         // Solicitudes generales
         Route::get('/solicitudes', [SolicitudesController::class, 'solicitudes'])->name('solicitudes');
@@ -216,31 +213,31 @@ Route::middleware('auth')->group(function () {
         Route::post('/solicitar-instructor/{diplomado}', [SolicitudesController::class, 'solicitar_instructor_Oferta'])->name('solicitar_instructor_oferta.store');
 
         // Diplomados en curso y terminados para participantes (docentes)
-        Route::get('/en-curso/docente', [DiplomadosController::class, 'curso_docente'])->name('curso_docente');
-        Route::get('/terminados/docente', [DiplomadosController::class, 'terminado_docente'])->name('terminado_docente');
-        Route::get('/detalle/participante/{id}', [DiplomadosController::class, 'detalles_participante'])->name('detalles_participante');
+        Route::get('/en-curso/docente', [DiplomadosController::class, 'curso_docente'])->name('docente.cursos.index');
+        Route::get('/terminados/docente', [DiplomadosController::class, 'terminado_docente'])->name('docente.cursos.terminados');
+        Route::get('/detalle/participante/{id}', [DiplomadosController::class, 'detalles_participante'])->name('docente.cursos.show');
 
         // Detalle general de diplomados (disponible para todos)
-        Route::get('/detalle/{id}', [DiplomadosController::class, 'detalles'])->name('detalle');
+        Route::get('/detalle/{id}', [DiplomadosController::class, 'detalles'])->name('cursos.show');
 
         // Rutas para instructores
         Route::middleware(['role:Instructor'])->group(function () {
-            Route::get('/en-curso/instructor', [DiplomadosController::class, 'curso_instructor'])->name('curso_instructor');
-            Route::get('/terminados/instructor', [DiplomadosController::class, 'terminado_instructor'])->name('terminado_instructor');
-            Route::get('/detalle/instructor/{id}', [DiplomadosController::class, 'detalles_instructor'])->name('detalles_instructor');
-            Route::get('/modulo/detalle/{modulo}', [ModuloController::class, 'detalles_modulo'])->name('detalle.modulo.participantes');
-            Route::post('/calificar/participante', [ModuloController::class, 'actualizar_calificacion_participante'])->name('actualizar.calificacion.modulo.participante');
+            Route::get('/en-curso/instructor', [DiplomadosController::class, 'curso_instructor'])->name('instructor.cursos.index');
+            Route::get('/terminados/instructor', [DiplomadosController::class, 'terminado_instructor'])->name('instructor.cursos.terminados');
+            Route::get('/detalle/instructor/{id}', [DiplomadosController::class, 'detalles_instructor'])->name('instructor.cursos.show');
+            Route::get('/modulo/detalle/{modulo}', [ModuloController::class, 'detalles_modulo'])->name('modulos.show');
+            Route::post('/calificar/participante', [ModuloController::class, 'actualizar_calificacion_participante'])->name('calificaciones.update');
         });
 
         // Rutas administrativas (admin, CAD, Jefe departamento, Subdirector)
         Route::middleware(['role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {
             // Gestión de diplomados
-            Route::get('/diplomados', [DiplomadosController::class, 'index'])->name('diplomados.index');
-            Route::get('/diplomados/crear', [DiplomadosController::class, 'create'])->name('diplomados.create');
-            Route::post('/diplomados', [DiplomadosController::class, 'store'])->name('diplomados.store');
-            Route::get('/diplomados/{id}/editar', [DiplomadosController::class, 'edit'])->name('diplomados.edit');
-            Route::put('/diplomados/{id}', [DiplomadosController::class, 'update'])->name('diplomados.update');
-            Route::delete('/diplomados/{id}', [DiplomadosController::class, 'destroy'])->name('diplomados.destroy');
+            Route::get('/diplomados', [DiplomadosController::class, 'index'])->name('gestion.index');
+            Route::get('/diplomados/crear', [DiplomadosController::class, 'create'])->name('gestion.create');
+            Route::post('/diplomados', [DiplomadosController::class, 'store'])->name('gestion.store');
+            Route::get('/diplomados/{id}/editar', [DiplomadosController::class, 'edit'])->name('gestion.edit');
+            Route::put('/diplomados/{id}', [DiplomadosController::class, 'update'])->name('gestion.update');
+            Route::delete('/diplomados/{id}', [DiplomadosController::class, 'destroy'])->name('gestion.destroy');
 
             // Gestión de módulos
             Route::get('/modulos/crear/{id}', [ModuloController::class, 'create'])->name('modulos.create');
@@ -249,20 +246,20 @@ Route::middleware('auth')->group(function () {
             Route::put('/modulos/{id}', [ModuloController::class, 'update'])->name('modulos.update');
 
             // Gestión de solicitudes
-            Route::get('/solicitudes/{id}', [SolicitudesController::class, 'index'])->name('solicitudes_diplomado.index');
-            Route::put('/solicitud-docente/aceptar/{id}', [SolicitudesController::class, 'aceptar_docente'])->name('solicitudes_aceptar_docente');
-            Route::put('/solicitud-docente/negar/{id}', [SolicitudesController::class, 'negar_docente'])->name('solicitudes_negar_docente');
-            Route::put('/solicitud-instructor/aceptar/{id}', [SolicitudesController::class, 'aceptar_instructor'])->name('solicitudes_aceptar_instructor');
-            Route::put('/solicitud-instructor/negar/{id}', [SolicitudesController::class, 'negar_instructor'])->name('solicitudes_negar_instructor');
+            Route::get('/solicitudes/{id}', [SolicitudesController::class, 'index'])->name('solicitudes.diplomado.index');
+            Route::put('/solicitud-docente/aceptar/{id}', [SolicitudesController::class, 'aceptar_docente'])->name('solicitudes.docente.aceptar');
+            Route::put('/solicitud-docente/negar/{id}', [SolicitudesController::class, 'negar_docente'])->name('solicitudes.docente.negar');
+            Route::put('/solicitud-instructor/aceptar/{id}', [SolicitudesController::class, 'aceptar_instructor'])->name('solicitudes.instructor.aceptar');
+            Route::put('/solicitud-instructor/negar/{id}', [SolicitudesController::class, 'negar_instructor'])->name('solicitudes.instructor.negar');
         });
 
         // Rutas exclusivas para admin y CAD
         Route::middleware(['role:admin,CAD'])->group(function () {
             // Docentes inscritos por diplomado
-            Route::get('/docentes-inscritos/{id}', [DiplomadosController::class, 'docentesInscritos'])->name('docentes_inscritos');
+            Route::get('/docentes-inscritos/{id}', [DiplomadosController::class, 'docentesInscritos'])->name('cursos.docentes.index');
 
             // Constancias de diplomados
-            Route::get('/constancia/{diplomado_id}/{participante_id}/{tipo}', [ConstanciaDiplomadoController::class, 'generarPDF'])->name('constancia');
+            Route::get('/constancia/{diplomado_id}/{participante_id}/{tipo}', [ConstanciaDiplomadoController::class, 'generarPDF'])->name('constancias.show');
         });
     });
 });

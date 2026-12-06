@@ -130,7 +130,7 @@ class DiplomadosController extends Controller
 
         Diplomado::create($validatedData);
 
-        return redirect()->route('diplomados.diplomados.index')->with('success', 'Diplomado registrado con éxito');
+        return redirect()->route('diplomados.gestion.index')->with('success', 'Diplomado registrado con éxito');
     }
 
     public function edit($id)
@@ -159,7 +159,7 @@ class DiplomadosController extends Controller
 
         $diplomado->update($validatedData);
 
-        return redirect()->route('diplomados.diplomados.index')->with('success', 'Diplomado actualizado exitosamente');
+        return redirect()->route('diplomados.gestion.index')->with('success', 'Diplomado actualizado exitosamente');
     }
 
     public function mostrarOferta()
@@ -335,7 +335,7 @@ class DiplomadosController extends Controller
         $diplomado = Diplomado::findOrFail($id);
         $diplomado->delete();
 
-        return redirect()->route('diplomados.diplomados.index')->with('success', 'Diplomado eliminado correctamente.');
+        return redirect()->route('diplomados.gestion.index')->with('success', 'Diplomado eliminado correctamente.');
     }
 
     /**
@@ -442,13 +442,5 @@ class DiplomadosController extends Controller
 
     return response()->json(["success" => true]);
 }
-
-    /**
-     * Alias de compatibilidad para la ruta /guardar-numero-registro.
-     */
-    public function guardarNumeroRegistro(Request $request)
-    {
-        return $this->guardarRegistro($request);
-    }
 
 }

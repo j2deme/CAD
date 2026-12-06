@@ -73,7 +73,7 @@
     <div class="container-fluid px-4 py-4">
         <div class="card-container">
             <!-- Buscador de diplomados -->
-            <form id="buscadorDiplomados" method="GET" action="{{ route('diplomados.diplomados.index') }}" class="mb-4">
+            <form id="buscadorDiplomados" method="GET" action="{{ route('diplomados.gestion.index') }}" class="mb-4">
                 <div class="row g-3 align-items-end">
                     <div class="col-md-3">
                         <input type="text" name="nombre" id="nombre" value="{{ request('nombre') }}" class="form-control" placeholder="Buscar por nombre del diplomado">
@@ -146,7 +146,7 @@
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <!-- Botón Ver -->
-                                            <a href="{{ route('diplomados.detalle', $diplomado->id) }}"
+                                            <a href="{{ route('diplomados.cursos.show', $diplomado->id) }}"
                                                class="btn-action btn-view"
                                                title="Ver detalles">
                                                 <i class="fas fa-eye"></i>
@@ -154,14 +154,14 @@
 
                                             @if (in_array('admin', $user_roles) or in_array('CAD', $user_roles))
                                                 <!-- Botón Editar -->
-                                                <a href="{{ route('diplomados.diplomados.edit', $diplomado->id) }}"
+                                                <a href="{{ route('diplomados.gestion.edit', $diplomado->id) }}"
                                                    class="btn-action btn-edit"
                                                    title="Editar">
                                                     <i class="fas fa-pencil-alt"></i>
                                                 </a>
 
                                                 <!-- Botón Eliminar -->
-                                                <form action="{{ route('diplomados.diplomados.destroy', $diplomado->id) }}"
+                                                <form action="{{ route('diplomados.gestion.destroy', $diplomado->id) }}"
                                                       method="POST"
                                                       style="display: inline;"
                                                       onsubmit="return confirm('¿Estás seguro de que deseas eliminar este diplomado?')">
@@ -175,14 +175,14 @@
                                                 </form>
 
                                                 <!-- Botón Solicitudes -->
-                                                <a href="{{ route('diplomados.solicitudes_diplomado.index', $diplomado->id) }}"
+                                                <a href="{{ route('diplomados.solicitudes.diplomado.index', $diplomado->id) }}"
                                                    class="btn-action btn-requests"
                                                    title="Ver solicitudes">
                                                     <i class="fas fa-file-alt"></i>
                                                 </a>
 
                                                 <!-- Botón Docentes Inscritos -->
-                                                <a href="{{ route('diplomados.docentes_inscritos', $diplomado->id) }}"
+                                                <a href="{{ route('diplomados.cursos.docentes.index', $diplomado->id) }}"
                                                    class="btn-action btn-inscribed"
                                                    title="Docentes inscritos">
                                                     <i class="fas fa-user"></i>

@@ -91,7 +91,7 @@ class SolicitudesController extends Controller
 
         if (!$participante) {
             // Si no se encuentra un participante asociado al usuario, redirigir con un error
-            return redirect()->route('diplomados.oferta')->with('error', 'No se encontró un participante para este usuario.');
+            return redirect()->route('diplomados.ofertas.index')->with('error', 'No se encontró un participante para este usuario.');
         }
 
         // Obtener el diplomado con el ID proporcionado
@@ -163,7 +163,7 @@ class SolicitudesController extends Controller
         }
 
         // Redirige con un mensaje de éxito
-        return redirect()->route('diplomados.solicitudes_diplomado.index', $solicitud->diplomado_id)
+        return redirect()->route('diplomados.solicitudes.diplomado.index', $solicitud->diplomado_id)
             ->with('success', 'Solicitud aceptada correctamente y calificaciones inicializadas.');
     }
 
@@ -177,7 +177,7 @@ class SolicitudesController extends Controller
         $solicitud->estatus = 1;
         $solicitud->save();
 
-        return redirect()->route('diplomados.solicitudes_diplomado.index', $solicitud->diplomado_id)->with('success', 'Solicitud negada correctamente.');
+        return redirect()->route('diplomados.solicitudes.diplomado.index', $solicitud->diplomado_id)->with('success', 'Solicitud negada correctamente.');
     }
 
 
@@ -243,7 +243,7 @@ class SolicitudesController extends Controller
         $solicitud->estatus = 2;
         $solicitud->save();
 
-        return redirect()->route('diplomados.solicitudes_diplomado.index', $solicitud->diplomado_id)->with('success', 'Solicitud aceptada correctamente.');
+        return redirect()->route('diplomados.solicitudes.diplomado.index', $solicitud->diplomado_id)->with('success', 'Solicitud aceptada correctamente.');
     }
 
     // Método para negar una solicitud
@@ -256,6 +256,6 @@ class SolicitudesController extends Controller
         $solicitud->estatus = 1;
         $solicitud->save();
 
-        return redirect()->route('diplomados.solicitudes_diplomado.index', $solicitud->diplomado_id)->with('success', 'Solicitud negada correctamente.');
+        return redirect()->route('diplomados.solicitudes.diplomado.index', $solicitud->diplomado_id)->with('success', 'Solicitud negada correctamente.');
     }
 }
