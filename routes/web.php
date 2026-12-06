@@ -55,16 +55,17 @@ Route::middleware('auth')->group(function () {
     Route::post('/encuesta', [EncuestaController::class, 'store'])->name('encuesta.store');
 
     // Cursos
+    // /CursosDocente conserva su nombre hasta la fase 2, cuando redirija a /cursos/disponibles.
     Route::get('/CursosDocente', [CursoController::class, 'docente_index'])->name('docente_cursos.index');
 
     // Cursos participantes
-    Route::get('/CursosDisponibles', [CursoController::class, 'docente_index'])->name('cursos_disponibles.index');
-    Route::get('/CursosCursando', [CursoParticipanteController::class, 'cursando_index'])->name('cursos_cursando.index');
-    Route::get('/CursosTerminados', [CursoParticipanteController::class, 'terminados_index'])->name('cursos_terminados.index');
-    Route::get('/CursoTerminado/{id}', [CursoParticipanteController::class, 'show'])->name('cursos_terminados.show');
-    Route::post('/CursoParticipante', [CursoParticipanteController::class, 'store'])->name('curso_participante.store');
+    Route::get('/CursosDisponibles', [CursoController::class, 'docente_index'])->name('cursos.disponibles.index');
+    Route::get('/CursosCursando', [CursoParticipanteController::class, 'cursando_index'])->name('cursos.cursando.index');
+    Route::get('/CursosTerminados', [CursoParticipanteController::class, 'terminados_index'])->name('cursos.terminados.index');
+    Route::get('/CursoTerminado/{id}', [CursoParticipanteController::class, 'show'])->name('cursos.terminados.show');
+    Route::post('/CursoParticipante', [CursoParticipanteController::class, 'store'])->name('inscripciones.store');
 
-    Route::delete('/CursoParticipante/{participanteInscrito}', [CursoParticipanteController::class, 'destroy'])->name('curso_participante.destroy');
+    Route::delete('/CursoParticipante/{participanteInscrito}', [CursoParticipanteController::class, 'destroy'])->name('inscripciones.destroy');
 
 });
 
@@ -87,20 +88,20 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
     Route::post('/Cursos', [CursoController::class, 'store'])->name('cursos.store');
     Route::get('/EditarCurso/{id}', [CursoController::class, 'edit'])->name('cursos.edit');
     Route::put('/Curso/{curso}', [CursoController::class, 'update'])->name('cursos.update');
-    Route::put('/CursoTerminar/{curso}', [CursoController::class, 'terminar_curso'])->name('terminar_cursos.update');
-    Route::put('/CursoIniciar/{curso}', [CursoController::class, 'iniciar_curso'])->name('iniciar_cursos.update');
+    Route::put('/CursoTerminar/{curso}', [CursoController::class, 'terminar_curso'])->name('cursos.terminar');
+    Route::put('/CursoIniciar/{curso}', [CursoController::class, 'iniciar_curso'])->name('cursos.iniciar');
     Route::delete('/Curso/{curso}', [CursoController::class, 'destroy'])->name('cursos.destroy');
 
-    Route::get('/admin/entregar-calificacion/{id}', [CursoController::class, 'entregar_calificaciones'])->name('admin.entregar_calificacion');
-    Route::get('/admin/devolver-calificacion/{id}', [CursoController::class, 'devolver_calificaciones'])->name('admin.devolver_calificacion');
+    Route::get('/admin/entregar-calificacion/{id}', [CursoController::class, 'entregar_calificaciones'])->name('cursos.calificaciones.entregar');
+    Route::get('/admin/devolver-calificacion/{id}', [CursoController::class, 'devolver_calificaciones'])->name('cursos.calificaciones.devolver');
 
-    Route::get('/curso/{curso_id}/pdf', [CursoController::class, 'generarPDF'])->name('curso.pdf');
-    Route::get('/cursos/estadisticas', [CursoController::class, 'estadisticas_index'])->name('cursos_estadisticas.index');
-    Route::get('/cursos/estadisticas/{anio}', [CursoController::class, 'estadisticas_show'])->name('cursos_estadisticas.show');
+    Route::get('/curso/{curso_id}/pdf', [CursoController::class, 'generarPDF'])->name('cursos.pdf');
+    Route::get('/cursos/estadisticas', [CursoController::class, 'estadisticas_index'])->name('cursos.estadisticas.index');
+    Route::get('/cursos/estadisticas/{anio}', [CursoController::class, 'estadisticas_show'])->name('cursos.estadisticas.show');
 
     // Constancias de Cursos
-    Route::get('/curso/{curso_id}/constancia/{participante_id}', [ConstanciaCursoController::class, 'generarPDF'])->name('curso.constancia');
-    Route::get('/curso/{curso_id}/reconocimiento-instructor/{instructor_id}', [ConstanciaCursoController::class, 'generarReconocimientoInstructor'])->name('curso.reconocimiento.instructor');
+    Route::get('/curso/{curso_id}/constancia/{participante_id}', [ConstanciaCursoController::class, 'generarPDF'])->name('cursos.constancias.show');
+    Route::get('/curso/{curso_id}/reconocimiento-instructor/{instructor_id}', [ConstanciaCursoController::class, 'generarReconocimientoInstructor'])->name('cursos.reconocimientos.instructor');
 
 
     //Encuesta
@@ -148,7 +149,7 @@ Route::middleware(['auth', 'role:Instructor'])->group(function (){
     Route::get('/instructor/calificar/{id}', [InstructorController::class, 'edit'])->name('instructor.edit');
     Route::put('/instructor/calificar/{cursos_participante}', [InstructorController::class, 'update'])->name('instructor.update');
     Route::get('/instructor/subir-calificacion/{id}', [InstructorController::class, 'subir_calificaciones'])->name('instructor.subir_calificacion');
-    Route::post('/curso/{curso_id}/subir-ficha-tecnica', [InstructorController::class, 'subir_fichatecnica'])->name('curso.subir_fichatecnica');
+    Route::post('/curso/{curso_id}/subir-ficha-tecnica', [InstructorController::class, 'subir_fichatecnica'])->name('cursos.ficha_tecnica.store');
 });
 
 // =====================================================

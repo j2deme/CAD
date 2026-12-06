@@ -233,7 +233,7 @@
 
         <!-- Formulario para subir ficha técnica -->
         <div class="form-container">
-            <form action="{{ route('curso.subir_fichatecnica', ['curso_id' => $curso->id]) }}" method="POST"
+            <form action="{{ route('cursos.ficha_tecnica.store', ['curso_id' => $curso->id]) }}" method="POST"
                 enctype="multipart/form-data">
                 @csrf
                 <h3>Subir Ficha Técnica</h3>

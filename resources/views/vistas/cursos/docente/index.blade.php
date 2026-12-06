@@ -220,7 +220,7 @@
                                 Eres instructor de este curso
                             </button>
                         @else
-                            <form action="{{ route('curso_participante.store') }}" method="POST">
+                            <form action="{{ route('inscripciones.store') }}" method="POST">
                                 @csrf
                                 <input type="hidden" name="curso_id" value="{{ $curso->id }}">
                                 <button type="submit" class="btn-register">

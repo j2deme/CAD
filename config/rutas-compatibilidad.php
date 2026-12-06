@@ -28,6 +28,23 @@ return [
         'usuario.activar' => 'usuarios.activar',
         'usuario.desactivar' => 'usuarios.desactivar',
         'usuario_datos.index' => 'usuarios.show',
+
+        'iniciar_cursos.update' => 'cursos.iniciar',
+        'terminar_cursos.update' => 'cursos.terminar',
+        'curso_participante.store' => 'inscripciones.store',
+        'curso_participante.destroy' => 'inscripciones.destroy',
+        'cursos_cursando.index' => 'cursos.cursando.index',
+        'cursos_terminados.index' => 'cursos.terminados.index',
+        'cursos_terminados.show' => 'cursos.terminados.show',
+        'cursos_disponibles.index' => 'cursos.disponibles.index',
+        'cursos_estadisticas.index' => 'cursos.estadisticas.index',
+        'cursos_estadisticas.show' => 'cursos.estadisticas.show',
+        'admin.entregar_calificacion' => 'cursos.calificaciones.entregar',
+        'admin.devolver_calificacion' => 'cursos.calificaciones.devolver',
+        'curso.pdf' => 'cursos.pdf',
+        'curso.constancia' => 'cursos.constancias.show',
+        'curso.reconocimiento.instructor' => 'cursos.reconocimientos.instructor',
+        'curso.subir_fichatecnica' => 'cursos.ficha_tecnica.store',
     ],
 
     /*

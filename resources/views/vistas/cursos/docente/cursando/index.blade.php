@@ -182,7 +182,7 @@
                             </div>
 
                             <!-- Botón para salir del curso -->
-                            <form action="{{ route('curso_participante.destroy', ['participanteInscrito' => $cursoCursando]) }}"
+                            <form action="{{ route('inscripciones.destroy', ['participanteInscrito' => $cursoCursando]) }}"
                                   method="POST">
                                 @csrf
                                 @method('DELETE')

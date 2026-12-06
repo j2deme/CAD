@@ -44,6 +44,46 @@ class RenombresRutasTest extends TestCase
         }
     }
 
+    public function test_los_nombres_canonicos_de_cursos_conservan_su_uri_y_metodo(): void
+    {
+        $esperadas = [
+            'cursos.iniciar' => ['PUT', 'CursoIniciar/{curso}'],
+            'cursos.terminar' => ['PUT', 'CursoTerminar/{curso}'],
+            'inscripciones.store' => ['POST', 'CursoParticipante'],
+            'inscripciones.destroy' => ['DELETE', 'CursoParticipante/{participanteInscrito}'],
+            'cursos.cursando.index' => ['GET', 'CursosCursando'],
+            'cursos.terminados.index' => ['GET', 'CursosTerminados'],
+            'cursos.terminados.show' => ['GET', 'CursoTerminado/{id}'],
+            'cursos.disponibles.index' => ['GET', 'CursosDisponibles'],
+            'cursos.estadisticas.index' => ['GET', 'cursos/estadisticas'],
+            'cursos.estadisticas.show' => ['GET', 'cursos/estadisticas/{anio}'],
+            'cursos.calificaciones.entregar' => ['GET', 'admin/entregar-calificacion/{id}'],
+            'cursos.calificaciones.devolver' => ['GET', 'admin/devolver-calificacion/{id}'],
+            'cursos.pdf' => ['GET', 'curso/{curso_id}/pdf'],
+            'cursos.constancias.show' => ['GET', 'curso/{curso_id}/constancia/{participante_id}'],
+            'cursos.reconocimientos.instructor' => ['GET', 'curso/{curso_id}/reconocimiento-instructor/{instructor_id}'],
+            'cursos.ficha_tecnica.store' => ['POST', 'curso/{curso_id}/subir-ficha-tecnica'],
+        ];
+
+        foreach ($esperadas as $nombre => [$metodo, $uri]) {
+            $this->assertTrue(Route::has($nombre), "Falta la ruta '{$nombre}'.");
+
+            $ruta = Route::getRoutes()->getByName($nombre);
+
+            $this->assertContains(
+                $metodo,
+                $ruta->methods(),
+                "La ruta '{$nombre}' no responde al método {$metodo}."
+            );
+
+            $this->assertSame(
+                $uri,
+                $ruta->uri(),
+                "La ruta '{$nombre}' cambió de URI; la fase 1 no debe tocar URLs."
+            );
+        }
+    }
+
     public function test_los_nombres_anteriores_ya_no_estan_registrados(): void
     {
         foreach (array_keys(config('rutas-compatibilidad.renamed', [])) as $nombre) {

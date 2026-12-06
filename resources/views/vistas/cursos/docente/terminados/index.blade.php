@@ -69,7 +69,7 @@
                                         <td class="text-center text-blue-600">Sin Calificar</td>
                                     @endif
                             <td class="py-2 px-4 border-b border-gray-200 text-center">
-                                <a href="{{ route('cursos_terminados.show', $cursoTerminado->curso->id) }}"
+                                <a href="{{ route('cursos.terminados.show', $cursoTerminado->curso->id) }}"
                                    class="inline-flex items-center px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-md hover:bg-blue-600 transition-colors duration-200"
                                    title="Ver detalles">
                                     <i class="fas fa-eye"></i>

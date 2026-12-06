@@ -42,7 +42,7 @@ La transición propuesta separa dos contratos:
 | Fase | Estado | Evidencia |
 |---|---|---|
 | 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y `8e00a7a` |
-| 1. Nombres canónicos | En curso. Lote 1 (usuarios) aplicado; lotes 2 a 6 pendientes. | `9258271` |
+| 1. Nombres canónicos | En curso. Lotes 1 (usuarios) y 2a (cursos internos) aplicados; lote 2b (instructor y encuestas) y lotes 3 a 6 pendientes. | `9258271` y lote 2a |
 | 2. Normalización de URIs | Pendiente | — |
 | 3. Retiro de aliases | Pendiente | — |
 | 4. Guardarraíles | Pendiente | — |
@@ -56,6 +56,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-05 | Fase 0: higiene, closures, navegación y pruebas | `fc7a4ae` |
 | 2026-12-05 | Cierre fase 0: suite aislada en SQLite, humo corregido y validación de `route:cache` | `8e00a7a` |
 | 2026-12-05 | Fase 1, lote 1: nombres canónicos de usuarios sin cambiar URIs | `9258271` |
+| 2026-12-05 | Fase 1, lote 2a: nombres canónicos de cursos internos sin cambiar URIs | Pendiente de commit |
 
 ## 2. Principios de la transición
 
@@ -172,6 +173,8 @@ Las rutas no listadas conservan su nombre actual. La columna “compatibilidad�
 | `instructor.subir_calificacion` | `instructor.calificaciones.subir` | Alias temporal. |
 
 **Nota funcional:** `admin.entregar_calificacion`, `admin.devolver_calificacion` e `instructor.subir_calificacion` son GET que modifican estado. No se corrigen en esta transición para no mezclar contratos; se registran como deuda funcional para un cambio posterior a POST/PUT.
+
+**Aplicado en el lote 2a:** se renombraron `iniciar_cursos.update`, `terminar_cursos.update`, `curso_participante.store`, `curso_participante.destroy`, `cursos_cursando.index`, `cursos_terminados.index`, `cursos_terminados.show`, `cursos_disponibles.index`, `cursos_estadisticas.index`, `cursos_estadisticas.show`, `admin.entregar_calificacion`, `admin.devolver_calificacion`, `curso.pdf`, `curso.constancia`, `curso.reconocimiento.instructor` y `curso.subir_fichatecnica`, conservando URIs y métodos. `docente_cursos.index` se conserva hasta la fase 2, porque `/CursosDocente` debe redirigir a `/cursos/disponibles` y no puede compartir nombre con esa ruta. Instructor y encuestas quedan para el lote 2b.
 
 ### 4.3 DNC y solicitudes
 
@@ -499,7 +502,7 @@ Tareas:
 Orden de lotes:
 
 1. Usuarios, periodos y departamentos. **Aplicado:** solo usuarios requería renombres; periodos y departamentos ya eran canónicos. Se actualizaron consumidores y no se dejaron alias de nombre (ver 7.2).
-2. Cursos internos, instructor y encuestas.
+2. Cursos internos, instructor y encuestas. **Parcial:** lote 2a (cursos internos) aplicado; instructor y encuestas (2b) pendientes.
 3. DNC y solicitudes.
 4. Diplomados.
 5. Capacitación externa.

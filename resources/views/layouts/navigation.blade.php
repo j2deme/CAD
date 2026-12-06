@@ -191,14 +191,14 @@
                              @if (Auth::check())
 
                                 @if ($estatus_usuario == 1)
-                                    <x-dropdown-link :href="route('cursos_disponibles.index')">
+                                    <x-dropdown-link :href="route('cursos.disponibles.index')">
                                         {{ __('Disponibles') }}
                                     </x-dropdown-link>
-                                    <x-dropdown-link :href="route('cursos_cursando.index')">
+                                    <x-dropdown-link :href="route('cursos.cursando.index')">
                                         {{ __('Cursando') }}
                                     </x-dropdown-link>
                                 @endif
-                                <x-dropdown-link :href="route('cursos_terminados.index')">
+                                <x-dropdown-link :href="route('cursos.terminados.index')">
                                     {{ __('Terminados') }}
                                 </x-dropdown-link>
                             @endif
@@ -220,7 +220,7 @@
                                     in_array('Jefe departamento', $user_roles) or
                                     in_array('Subdirector Academico', $user_roles))
                                 @if (in_array('admin', $user_roles) or in_array('CAD', $user_roles))
-                                    <x-dropdown-link :href="route('cursos_estadisticas.index')">
+                                    <x-dropdown-link :href="route('cursos.estadisticas.index')">
                                         {{ __('Estadisticas') }}
                                     </x-dropdown-link>
                                     <!-- <x-dropdown-link :href="route('cursos.create', ['id' => 0])">

@@ -43,7 +43,7 @@ class EncuestaController extends Controller
                             ->where('curso_id', $curso_id)
                             ->first();
         if ($encuesta) {
-            return redirect()->route('cursos_terminados.show', $curso_id)->with('success', 'Encuesta ya contestada');
+            return redirect()->route('cursos.terminados.show', $curso_id)->with('success', 'Encuesta ya contestada');
         }
 
         return view('vistas.encuesta.formulario', compact('curso', 'participante'));
@@ -93,7 +93,7 @@ class EncuestaController extends Controller
             ->first();
 
         if ($existente) {
-            return redirect()->route('cursos_terminados.show', $request->curso_id)
+            return redirect()->route('cursos.terminados.show', $request->curso_id)
                 ->with('success', 'Encuesta ya contestada');
         }
 
@@ -131,7 +131,7 @@ class EncuestaController extends Controller
         $encuesta->save();
 
         // Retornar una respuesta o redirigir al administrador
-        return redirect()->route('cursos_terminados.index')->with('success', 'Encuesta contestada correctamente');
+        return redirect()->route('cursos.terminados.index')->with('success', 'Encuesta contestada correctamente');
     }
 
     public function resultados($curso_id)

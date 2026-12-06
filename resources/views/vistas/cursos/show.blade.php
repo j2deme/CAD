@@ -251,7 +251,7 @@
                                     <button type="submit" class="btn btn-indigo py-2 px-4 rounded text-nowrap" style="font-size: 1.1rem;">Editar</button>
                                 </form>
                                 @if ($curso->estatus == 0)
-                                    <form action="{{ route('iniciar_cursos.update', ['curso' => $curso]) }}"
+                                    <form action="{{ route('cursos.iniciar', ['curso' => $curso]) }}"
                                         method="POST" class="">
                                         @csrf
                                         @method('PUT')
@@ -260,7 +260,7 @@
                                 @endif
 
                                 @if ($curso->estatus == 1)
-                                    <form action="{{ route('terminar_cursos.update', ['curso' => $curso]) }}"
+                                    <form action="{{ route('cursos.terminar', ['curso' => $curso]) }}"
                                         method="POST" class="">
                                         @csrf
                                         @method('PUT')
@@ -288,7 +288,7 @@
                                     </form>
                                 @endif
 
-                                <form action="{{ route('curso.pdf', $curso->id) }}" method="get" class="">
+                                <form action="{{ route('cursos.pdf', $curso->id) }}" method="get" class="">
                                     @csrf
                                     @method('GET')
                                     <button type="submit" class="btn btn-green py-2 px-4 rounded text-nowrap" style="font-size: 1.1rem;">Generar pdf</button>
@@ -326,7 +326,7 @@
                                         {{ $instructor->user->datos_generales->departamento->nombre }}
                                     </td>
                                     <td class="text-center">
-                                        <a href="{{ route('curso.reconocimiento.instructor', ['curso_id' => $curso->id, 'instructor_id' => $instructor->id]) }}"
+                                        <a href="{{ route('cursos.reconocimientos.instructor', ['curso_id' => $curso->id, 'instructor_id' => $instructor->id]) }}"
                                            class="btn-action btn-view" target="_blank" title="Reconocimiento">
                                             <i class="fas fa-trophy"></i>
                                         </a>
@@ -395,7 +395,7 @@
                                     <!-- Columna Constancia -->
                                     <td class="text-center">
                                         @if ($participanteInscrito->acreditado == 2)
-                                            <a href="{{ route('curso.constancia', ['curso_id' => $curso->id, 'participante_id' => $participanteInscrito->id]) }}"
+                                            <a href="{{ route('cursos.constancias.show', ['curso_id' => $curso->id, 'participante_id' => $participanteInscrito->id]) }}"
                                                class="btn-action btn-edit" target="_blank" title="Constancia">
                                                 <i class="fas fa-file-alt"></i>
                                             </a>
@@ -406,7 +406,7 @@
                                     <!-- Columna Acciones -->
                                     @if ($curso->estatus == 1 || $curso->estado_calificacion == 0)
                                         <td class="text-center">
-                                            <form action="{{ route('curso_participante.destroy', ['participanteInscrito' => $participanteInscrito]) }}" method="POST" style="display: inline;">
+                                            <form action="{{ route('inscripciones.destroy', ['participanteInscrito' => $participanteInscrito]) }}" method="POST" style="display: inline;">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn-action btn-delete" title="Eliminar participante"
@@ -429,7 +429,7 @@
                 <div class="d-flex justify-content-end gap-2">
                     @if ($curso->estado_calificacion == 1 and $curso->estatus == 0)
                         @if (in_array('admin', $user_roles) or in_array('CAD', $user_roles))
-                            <form action="{{ route('admin.entregar_calificacion', $curso->id) }}" method="GET" style="display: inline;">
+                            <form action="{{ route('cursos.calificaciones.entregar', $curso->id) }}" method="GET" style="display: inline;">
                                 @csrf
                                 <button type="submit" class="btn btn-green py-2 px-4 rounded"
                                     onclick="return confirm('¿Estás seguro de que quieres subir las calificaciones? ⚠️UNA VEZ SUBIDAS EL INSTRUCTOR NO PODRÁ HACER CAMBIOS⚠️');">
@@ -437,7 +437,7 @@
                                 </button>
                             </form>
 
-                            <form action="{{ route('admin.devolver_calificacion', $curso->id) }}" method="GET" style="display: inline;">
+                            <form action="{{ route('cursos.calificaciones.devolver', $curso->id) }}" method="GET" style="display: inline;">
                                 @csrf
                                 <button type="submit" class="btn btn-yellow py-2 px-4 rounded"
                                     onclick="return confirm('¿Estás seguro de que quieres devolver las calificaciones al instructor?');">

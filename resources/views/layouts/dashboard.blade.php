@@ -114,7 +114,7 @@
                                         </div>
                                         <h5 class="card-title">Disponibles</h5>
                                         <p class="card-text">Cursos disponibles para inscripción</p>
-                                        <a href="{{ route('cursos_disponibles.index') }}" class="btn btn-primary">
+                                        <a href="{{ route('cursos.disponibles.index') }}" class="btn btn-primary">
                                             Ver Disponibles
                                         </a>
                                     </div>
@@ -130,7 +130,7 @@
                                         </div>
                                         <h5 class="card-title">Cursando</h5>
                                         <p class="card-text">Los cursos que está cursando actualmente</p>
-                                        <a href="{{ route('cursos_cursando.index') }}" class="btn btn-warning">
+                                        <a href="{{ route('cursos.cursando.index') }}" class="btn btn-warning">
                                             Ver Cursando
                                         </a>
                                     </div>
@@ -146,7 +146,7 @@
                                         </div>
                                         <h5 class="card-title">Terminados</h5>
                                         <p class="card-text">Cursos ya finalizados por el usuario</p>
-                                        <a href="{{ route('cursos_terminados.index') }}" class="btn btn-success">
+                                        <a href="{{ route('cursos.terminados.index') }}" class="btn btn-success">
                                             Ver Terminados
                                         </a>
                                     </div>

@@ -82,7 +82,7 @@
                         <tr class="align-middle">
                             <td class="text-center">{{ $anio }}</td>
                             <td class="text-center">
-                                <a href="{{ route('cursos_estadisticas.show', $anio) }}"
+                                <a href="{{ route('cursos.estadisticas.show', $anio) }}"
                                    class="btn-action btn-view"
                                    title="Ver detalles">
                                     <i class="fas fa-eye"></i>
