@@ -43,3 +43,13 @@ Característica: Preservar datos durante la estandarización
     Dado que un módulo tiene un instructor asignado
     Cuando una persona autorizada consulta el módulo
     Entonces ve el instructor correcto
+
+  Escenario: Conservar el comentario de revisión de una capacitación externa
+    Dado que una capacitación externa tiene un comentario de revisión
+    Cuando se actualiza la estructura de sus datos
+    Entonces el comentario sigue disponible sin cambios
+
+  Escenario: Guardar y mostrar un comentario de revisión
+    Dado que una persona autorizada revisa una capacitación externa
+    Cuando guarda un comentario
+    Entonces el comentario se conserva y se muestra en la revisión
