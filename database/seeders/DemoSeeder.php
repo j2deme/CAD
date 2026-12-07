@@ -131,7 +131,7 @@ class DemoSeeder extends Seeder
                     'lugar' => 'Aula DEMO',
                     'horario' => '09:00 a 15:00',
                     'duracion' => 30,
-                    'no_registro' => 'DEMO-CURSO-2026',
+                    'numero_registro' => 'DEMO-CURSO-2026',
                     'periodo_id' => $periodoId,
                     'tipo' => 'Curso',
                     'clase' => 'Curso',

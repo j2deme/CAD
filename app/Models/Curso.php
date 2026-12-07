@@ -21,7 +21,7 @@ class Curso extends Model
         'lugar',
         'horario',
         'duracion',
-        'no_registro',
+        'numero_registro',
         'periodo_id',
         'tipo',
         'es_tics',

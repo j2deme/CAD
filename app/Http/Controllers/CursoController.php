@@ -84,7 +84,7 @@ class CursoController extends Controller
     if ($search) {
         $query->where(function ($q) use ($search) {
             $q->where('nombre', 'like', "%{$search}%")
-                ->orWhere('no_registro', 'like', "%{$search}%")
+                ->orWhere('numero_registro', 'like', "%{$search}%")
                 ->orWhere('modalidad', 'like', "%{$search}%")
                 ->orWhere('lugar', 'like', "%{$search}%")
                 ->orWhereHas('instructores.user.datos_generales', function ($iq) use ($search) {
@@ -173,7 +173,7 @@ class CursoController extends Controller
             'lugar' => 'required',
             'horario' => 'required',
             'duracion' => 'required|integer|min:1',
-            'no_registro' => 'required',
+            'numero_registro' => 'required',
             'periodo' => 'required',
             'tipo' => 'required',
             'clase' => 'required',
@@ -196,7 +196,7 @@ class CursoController extends Controller
         $curso->lugar = $request->lugar;
         $curso->horario = $request->horario;
         $curso->duracion = $request->duracion;
-        $curso->no_registro = $request->no_registro;
+        $curso->numero_registro = $request->numero_registro;
         $curso->periodo_id = $request->periodo;
         $curso->tipo = $request->tipo;
         $curso->clase = $request->clase;
@@ -271,7 +271,7 @@ class CursoController extends Controller
             'lugar' => 'required|string|max:255',
             'horario' => 'required|string|max:255',
             'duracion' => 'required|string|min:1|max:100',
-            'no_registro' => 'required|string|max:100',
+            'numero_registro' => 'required|string|max:100',
             'periodo' => 'required|exists:periodos,id',
             'departamento' => 'required|exists:departamentos,id',
             'tipo' => 'required|string',
@@ -294,7 +294,7 @@ class CursoController extends Controller
             'lugar' => $request->lugar,
             'horario' => $request->horario,
             'duracion' => $request->duracion,
-            'no_registro' => $request->no_registro,
+            'numero_registro' => $request->numero_registro,
             'periodo_id' => $request->periodo,
             'tipo' => $request->tipo,
             'clase' => $request->clase,

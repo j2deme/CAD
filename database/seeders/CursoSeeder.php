@@ -173,7 +173,7 @@ class CursoSeeder extends Seeder
                 'lugar' => $curso['sede'] ?? ($curso['lugar'] ?? null),
                 'horario' => $curso['horario'] ?? null,
                 'duracion' => intval($curso['duracion'] ?? 0),
-                'no_registro' => $curso['folio'] ?? ($curso['no_registro'] ?? null),
+                'numero_registro' => $curso['folio'] ?? ($curso['numero_registro'] ?? null),
                 'periodo_id' => $periodo ? $periodo->id : null,
                 'tipo' => $curso['tipo'] ?? 'Curso',
                 'es_tics' => $curso['es_tics'] ?? false,
