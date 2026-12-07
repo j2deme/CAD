@@ -223,9 +223,6 @@
                                     <x-dropdown-link :href="route('cursos.estadisticas.index')">
                                         {{ __('Estadisticas') }}
                                     </x-dropdown-link>
-                                    <!-- <x-dropdown-link :href="route('cursos.create', ['id' => 0])">
-                                        {{ __('Registrar curso') }}
-                                    </x-dropdown-link> -->
                                 @endif
                                 <x-dropdown-link :href="route('cursos.index')">
                                     {{ __('Ver cursos') }}
@@ -355,7 +352,7 @@
             </x-responsive-nav-link>
         </div>
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('docente_cursos.index')" :active="request()->routeIs('docente_cursos.*')">
+            <x-responsive-nav-link :href="route('cursos.disponibles.index')" :active="request()->routeIs('cursos.disponibles.*')">
                 {{ __('Ver cursos') }}
             </x-responsive-nav-link>
         </div>

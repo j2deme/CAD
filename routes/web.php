@@ -54,18 +54,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/encuesta/{curso_id}', [EncuestaController::class, 'formulario'])->name('encuestas.formulario');
     Route::post('/encuesta', [EncuestaController::class, 'store'])->name('encuestas.store');
 
-    // Cursos
-    // /CursosDocente conserva su nombre hasta la fase 2, cuando redirija a /cursos/disponibles.
-    Route::get('/CursosDocente', [CursoController::class, 'docente_index'])->name('docente_cursos.index');
-
     // Cursos participantes
-    Route::get('/CursosDisponibles', [CursoController::class, 'docente_index'])->name('cursos.disponibles.index');
-    Route::get('/CursosCursando', [CursoParticipanteController::class, 'cursando_index'])->name('cursos.cursando.index');
-    Route::get('/CursosTerminados', [CursoParticipanteController::class, 'terminados_index'])->name('cursos.terminados.index');
-    Route::get('/CursoTerminado/{id}', [CursoParticipanteController::class, 'show'])->name('cursos.terminados.show');
-    Route::post('/CursoParticipante', [CursoParticipanteController::class, 'store'])->name('inscripciones.store');
+    Route::get('/cursos/disponibles', [CursoController::class, 'docente_index'])->name('cursos.disponibles.index');
+    Route::get('/cursos/cursando', [CursoParticipanteController::class, 'cursando_index'])->name('cursos.cursando.index');
+    Route::get('/cursos/terminados', [CursoParticipanteController::class, 'terminados_index'])->name('cursos.terminados.index');
+    Route::get('/cursos/terminados/{curso}', [CursoParticipanteController::class, 'show'])->name('cursos.terminados.show');
+    Route::post('/inscripciones', [CursoParticipanteController::class, 'store'])->name('inscripciones.store');
 
-    Route::delete('/CursoParticipante/{participanteInscrito}', [CursoParticipanteController::class, 'destroy'])->name('inscripciones.destroy');
+    Route::delete('/inscripciones/{participante}', [CursoParticipanteController::class, 'destroy'])->name('inscripciones.destroy');
 
 });
 
@@ -84,13 +80,13 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
     Route::put('/solicitudes/{solicitud}/negar', [SolicitarCursoController::class, 'negar'])->name('solicitudes.negar');
 
     // Cursos
-    Route::get('/RegistrarCurso/{id}', [CursoController::class, 'create'])->name('cursos.create');
-    Route::post('/Cursos', [CursoController::class, 'store'])->name('cursos.store');
-    Route::get('/EditarCurso/{id}', [CursoController::class, 'edit'])->name('cursos.edit');
-    Route::put('/Curso/{curso}', [CursoController::class, 'update'])->name('cursos.update');
-    Route::put('/CursoTerminar/{curso}', [CursoController::class, 'terminar_curso'])->name('cursos.terminar');
-    Route::put('/CursoIniciar/{curso}', [CursoController::class, 'iniciar_curso'])->name('cursos.iniciar');
-    Route::delete('/Curso/{curso}', [CursoController::class, 'destroy'])->name('cursos.destroy');
+    Route::get('/cursos/registrar/{solicitud}', [CursoController::class, 'create'])->name('cursos.create');
+    Route::post('/cursos', [CursoController::class, 'store'])->name('cursos.store');
+    Route::get('/cursos/{curso}/edit', [CursoController::class, 'edit'])->name('cursos.edit');
+    Route::put('/cursos/{curso}', [CursoController::class, 'update'])->name('cursos.update');
+    Route::put('/cursos/{curso}/terminar', [CursoController::class, 'terminar_curso'])->name('cursos.terminar');
+    Route::put('/cursos/{curso}/iniciar', [CursoController::class, 'iniciar_curso'])->name('cursos.iniciar');
+    Route::delete('/cursos/{curso}', [CursoController::class, 'destroy'])->name('cursos.destroy');
 
     Route::get('/admin/entregar-calificacion/{id}', [CursoController::class, 'entregar_calificaciones'])->name('cursos.calificaciones.entregar');
     Route::get('/admin/devolver-calificacion/{id}', [CursoController::class, 'devolver_calificaciones'])->name('cursos.calificaciones.devolver');
@@ -129,8 +125,8 @@ Route::middleware(['auth', 'role:admin,CAD,Jefe departamento,Subdirector Academi
     Route::get('/usuarios/{usuario}', [UsuarioController::class, 'show'])->name('usuarios.show');
 
     // Cursos
-    Route::get('/Cursos', [CursoController::class, 'index'])->name('cursos.index');
-    Route::get('/Curso/{id}', [CursoController::class, 'show'])->name('cursos.show');
+    Route::get('/cursos', [CursoController::class, 'index'])->name('cursos.index');
+    Route::get('/cursos/{curso}', [CursoController::class, 'show'])->name('cursos.show');
 
     // Periodos
     Route::resource('periodos', PeriodoController::class);
@@ -264,7 +260,7 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-// Compatibilidad de URIs normalizadas: usuarios y solicitudes DNC
+// Compatibilidad de URIs normalizadas: usuarios, solicitudes DNC y cursos
 Route::middleware('auth')->group(function () {
     Route::get('/usuario/editar/{id}', [UsuarioController::class, 'redirectEditLegacy'])->name('legacy.usuarios.edit');
     Route::get('/usuarios/datos/{id}', [UsuarioController::class, 'redirectShowLegacy'])->name('legacy.usuarios.show');
@@ -277,6 +273,26 @@ Route::middleware('auth')->group(function () {
     Route::put('/usuario/{id}/desactivar', [UsuarioController::class, 'desactivar'])->name('legacy.usuarios.desactivar');
     Route::put('/solicitud/negar/{id}', [SolicitarCursoController::class, 'negar'])->name('legacy.solicitudes.negar');
     Route::delete('/SolicitarCursos/{id}', [SolicitarCursoController::class, 'destroy'])->name('legacy.solicitudes.destroy');
+
+    // Compatibilidad GET de cursos
+    Route::get('/Cursos', [CursoController::class, 'redirectIndexLegacy'])->name('legacy.cursos.index');
+    Route::get('/Curso/{id}', [CursoController::class, 'redirectShowLegacy'])->name('legacy.cursos.show');
+    Route::get('/CursosCursando', [CursoParticipanteController::class, 'redirectCursandoLegacy'])->name('legacy.cursos.cursando');
+    Route::get('/CursosDisponibles', [CursoController::class, 'redirectDisponiblesLegacy'])->name('legacy.cursos.disponibles');
+    Route::get('/CursosDocente', [CursoController::class, 'redirectDisponiblesLegacy'])->name('legacy.cursos.docente');
+    Route::get('/CursosTerminados', [CursoParticipanteController::class, 'redirectTerminadosLegacy'])->name('legacy.cursos.terminados');
+    Route::get('/CursoTerminado/{id}', [CursoParticipanteController::class, 'redirectTerminadoShowLegacy'])->name('legacy.cursos.terminados.show');
+    Route::get('/EditarCurso/{id}', [CursoController::class, 'redirectEditLegacy'])->name('legacy.cursos.edit');
+    Route::get('/RegistrarCurso/{id}', [CursoController::class, 'redirectCreateLegacy'])->name('legacy.cursos.create');
+
+    // Compatibilidad no-GET de cursos
+    Route::post('/Cursos', [CursoController::class, 'store'])->name('legacy.cursos.store');
+    Route::put('/Curso/{id}', [CursoController::class, 'updateLegacy'])->name('legacy.cursos.update');
+    Route::put('/CursoTerminar/{id}', [CursoController::class, 'terminarCursoLegacy'])->name('legacy.cursos.terminar');
+    Route::put('/CursoIniciar/{id}', [CursoController::class, 'iniciarCursoLegacy'])->name('legacy.cursos.iniciar');
+    Route::delete('/Curso/{id}', [CursoController::class, 'destroyLegacy'])->name('legacy.cursos.destroy');
+    Route::post('/CursoParticipante', [CursoParticipanteController::class, 'store'])->name('legacy.inscripciones.store');
+    Route::delete('/CursoParticipante/{id}', [CursoParticipanteController::class, 'destroyLegacy'])->name('legacy.inscripciones.destroy');
 });
 
 // Rutas para usar los nombres originales manteniendo compatibilidad

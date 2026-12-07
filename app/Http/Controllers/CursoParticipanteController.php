@@ -10,6 +10,36 @@ use Illuminate\Support\Facades\Auth;
 
 class CursoParticipanteController extends Controller
 {
+    public function redirectCursandoLegacy(Request $request)
+    {
+        $url = route('cursos.cursando.index');
+        if ($request->getQueryString()) {
+            $url .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($url, 301);
+    }
+
+    public function redirectTerminadosLegacy(Request $request)
+    {
+        $url = route('cursos.terminados.index');
+        if ($request->getQueryString()) {
+            $url .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($url, 301);
+    }
+
+    public function redirectTerminadoShowLegacy(Request $request, $id)
+    {
+        $url = route('cursos.terminados.show', ['curso' => $id]);
+        if ($request->getQueryString()) {
+            $url .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($url, 301);
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -128,7 +158,7 @@ class CursoParticipanteController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show(Curso $curso)
     {
         $user = Auth::user()->participante;
 
@@ -138,7 +168,7 @@ class CursoParticipanteController extends Controller
         }
 
         $curso_participante = cursos_participante::where('participante_id', $user->id)
-            ->where('curso_id', $id)
+            ->where('curso_id', $curso->id)
             ->with('curso')
             ->first();
 
@@ -176,6 +206,13 @@ class CursoParticipanteController extends Controller
     /**
      * Remove the specified resource from storage.
      */
+    public function destroyLegacy($id)
+    {
+        $participanteInscrito = cursos_participante::findOrFail($id);
+
+        return $this->destroy($participanteInscrito);
+    }
+
     public function destroy(cursos_participante $participanteInscrito)
     {
         if (!$participanteInscrito) {

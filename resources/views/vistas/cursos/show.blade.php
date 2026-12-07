@@ -406,7 +406,7 @@
                                     <!-- Columna Acciones -->
                                     @if ($curso->estatus == 1 || $curso->estado_calificacion == 0)
                                         <td class="text-center">
-                                            <form action="{{ route('inscripciones.destroy', ['participanteInscrito' => $participanteInscrito]) }}" method="POST" style="display: inline;">
+                                            <form action="{{ route('inscripciones.destroy', ['participante' => $participanteInscrito->id]) }}" method="POST" style="display: inline;">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn-action btn-delete" title="Eliminar participante"

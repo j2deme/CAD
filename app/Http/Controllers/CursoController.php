@@ -20,6 +20,41 @@ use Illuminate\Support\Facades\DB;
 
 class CursoController extends Controller
 {
+    private function redirectLegacy(Request $request, string $destino, array $parameters = []): \Illuminate\Http\RedirectResponse
+    {
+        $url = route($destino, $parameters);
+        if ($request->getQueryString()) {
+            $url .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($url, 301);
+    }
+
+    public function redirectIndexLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'cursos.index');
+    }
+
+    public function redirectShowLegacy(Request $request, $id)
+    {
+        return $this->redirectLegacy($request, 'cursos.show', ['curso' => $id]);
+    }
+
+    public function redirectDisponiblesLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'cursos.disponibles.index');
+    }
+
+    public function redirectEditLegacy(Request $request, $id)
+    {
+        return $this->redirectLegacy($request, 'cursos.edit', ['curso' => $id]);
+    }
+
+    public function redirectCreateLegacy(Request $request, $id)
+    {
+        return $this->redirectLegacy($request, 'cursos.create', ['solicitud' => $id]);
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -110,9 +145,9 @@ class CursoController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create($id)
+    public function create(dnc $solicitud)
     {
-        $solicitarcurso = dnc::findOrFail($id);
+        $solicitarcurso = $solicitud;
         $departamentos = Departamento::all();
         $instructores = User::whereHas('roles', function ($query) {
             $query->where('nombre', Role::INSTRUCTOR);
@@ -189,10 +224,9 @@ class CursoController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show(Curso $curso)
     {
-        $curso = Curso::find($id);
-        $ParticipantesInscritos = cursos_participante::where('curso_id', $id)->with(['participante'])->get();
+        $ParticipantesInscritos = cursos_participante::where('curso_id', $curso->id)->with(['participante'])->get();
         $ParticipantesOrdenados = $ParticipantesInscritos->sortBy(function ($cursoParticipante) {
             return $cursoParticipante->participante->user->datos_generales->apellido_paterno;
         });
@@ -202,9 +236,9 @@ class CursoController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit($id)
+    public function edit(Curso $curso)
     {
-        $curso = Curso::with(['instructores', 'periodo'])->find($id);
+        $curso->load(['instructores', 'periodo']);
         $departamentos = Departamento::all();
         $instructores = User::whereHas('roles', function ($query) {
             $query->where('nombre', 'instructor');
@@ -218,6 +252,13 @@ class CursoController extends Controller
     /**
      * Update the specified resource in storage.
      */
+    public function updateLegacy(Request $request, $id)
+    {
+        $curso = Curso::findOrFail($id);
+
+        return $this->update($request, $curso);
+    }
+
     public function update(Request $request, Curso $curso)
     {
         // Validación de la solicitud
@@ -269,6 +310,13 @@ class CursoController extends Controller
         return redirect(route('cursos.show', $curso->id))->with('success', 'Curso actualizado correctamente.');
     }
 
+    public function terminarCursoLegacy($id)
+    {
+        $curso = Curso::findOrFail($id);
+
+        return $this->terminar_curso($curso);
+    }
+
     public function terminar_curso(Curso $curso)
     {
         try {
@@ -278,6 +326,13 @@ class CursoController extends Controller
         } catch (\Exception $e) {
             return redirect()->route('inicio')->with('error', 'Ocurrió un error al terminar el curso.');
         }
+    }
+
+    public function iniciarCursoLegacy($id)
+    {
+        $curso = Curso::findOrFail($id);
+
+        return $this->iniciar_curso($curso);
     }
 
     public function iniciar_curso(Curso $curso)
@@ -423,6 +478,13 @@ class CursoController extends Controller
     /**
      * Remove the specified resource from storage.
      */
+    public function destroyLegacy($id)
+    {
+        $curso = Curso::findOrFail($id);
+
+        return $this->destroy($curso);
+    }
+
     public function destroy(Curso $curso)
     {
         try {
