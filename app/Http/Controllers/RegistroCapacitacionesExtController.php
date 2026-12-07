@@ -241,10 +241,10 @@ class RegistroCapacitacionesExtController extends Controller
             $capacitacion->folio = null;
 
             if ($request->filled('comentario')) {
-                $capacitacion->status = $request->comentario;
+                $capacitacion->comentario_revision = $request->comentario;
             }
         } elseif ($request->has('comentario')) {
-            $capacitacion->status = $request->comentario;
+            $capacitacion->comentario_revision = $request->comentario;
         }
 
         $capacitacion->save();
@@ -313,7 +313,7 @@ class RegistroCapacitacionesExtController extends Controller
             $capacitacion->folio = null;
 
             if ($request->filled('comentario')) {
-                $capacitacion->status = $request->comentario;
+                $capacitacion->comentario_revision = $request->comentario;
             }
 
             $capacitacion->save();
@@ -342,7 +342,7 @@ class RegistroCapacitacionesExtController extends Controller
             $capacitacion->estado = RegistroCapacitacionesExt::ESTADO_VALIDADO;
 
             if ($request->filled('comentario')) {
-                $capacitacion->status = $request->comentario;
+                $capacitacion->comentario_revision = $request->comentario;
             }
 
             $capacitacion->save();
@@ -351,7 +351,7 @@ class RegistroCapacitacionesExtController extends Controller
         }
 
         if ($request->filled('comentario')) {
-            $capacitacion->status = $request->comentario;
+            $capacitacion->comentario_revision = $request->comentario;
         }
 
         $capacitacion->save();

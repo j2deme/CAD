@@ -352,8 +352,8 @@
 
                                 <td class="text-center">
                                     <!-- Comentario de la revisión -->
-                                    @if($capacitacion->status)
-                                        <span class="small">{{ $capacitacion->status }}</span>
+                                    @if($capacitacion->comentario_revision)
+                                        <span class="small">{{ $capacitacion->comentario_revision }}</span>
                                     @else
                                         <span class="text-muted small">-</span>
                                     @endif
@@ -448,7 +448,7 @@
                                                                 <!-- Comentario de la revisión -->
                                                                 <div class="mb-3">
                                                                     <label for="comentario_{{ $capacitacion->id }}" class="form-label label-left">Comentario</label>
-                                                                    <input type="text" name="comentario" id="comentario_{{ $capacitacion->id }}" class="form-control" placeholder="Motivo o comentario de la revisión..." value="{{ $capacitacion->status }}">
+                                                                    <input type="text" name="comentario" id="comentario_{{ $capacitacion->id }}" class="form-control" placeholder="Motivo o comentario de la revisión..." value="{{ $capacitacion->comentario_revision }}">
                                                                 </div>
                                                                 <!-- Input para folio -->
                                                                 <div class="mb-3">

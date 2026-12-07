@@ -25,7 +25,7 @@ class RegistroCapacitacionesExt extends Model
         'evidencia',
         'fecha_inicio',
         'fecha_termino',
-        'status',
+        'comentario_revision',
         'folio',
         'estado',
     ];

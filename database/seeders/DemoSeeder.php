@@ -306,7 +306,7 @@ class DemoSeeder extends Seeder
                 ['correo' => $comunExterna['correo'], 'nombre_capacitacion' => 'Capacitación externa DEMO validada'],
                 array_merge($comunExterna, [
                     'nombre_capacitacion' => 'Capacitación externa DEMO validada',
-                    'status' => 'Validación de demostración.',
+                    'comentario_revision' => 'Validación de demostración.',
                     'folio' => 'TNM-169-01-2026/901',
                     'estado' => 'validado',
                 ])
@@ -315,7 +315,7 @@ class DemoSeeder extends Seeder
                 ['correo' => $comunExterna['correo'], 'nombre_capacitacion' => 'Capacitación externa DEMO rechazada'],
                 array_merge($comunExterna, [
                     'nombre_capacitacion' => 'Capacitación externa DEMO rechazada',
-                    'status' => 'Registro de rechazo para demostración.',
+                    'comentario_revision' => 'Registro de rechazo para demostración.',
                     'folio' => null,
                     'estado' => 'rechazado',
                 ])
@@ -324,7 +324,7 @@ class DemoSeeder extends Seeder
                 ['correo' => $comunExterna['correo'], 'nombre_capacitacion' => 'Capacitación externa DEMO pendiente'],
                 array_merge($comunExterna, [
                     'nombre_capacitacion' => 'Capacitación externa DEMO pendiente',
-                    'status' => null,
+                    'comentario_revision' => null,
                     'folio' => null,
                     'estado' => 'pendiente',
                 ])
