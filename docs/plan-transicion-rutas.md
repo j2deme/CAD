@@ -62,7 +62,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-06 | Fase 1, lote 4: nombres canónicos y limpieza de registro redundante en diplomados | `8d49c14` |
 | 2026-12-06 | Fase 1, lote 5: nombres canónicos de capacitación externa sin cambiar URIs | `985eb74` |
 | 2026-12-06 | Fase 1, lote 6: autenticación y verificación pública congeladas con pruebas de contrato | `e01479d` |
-| 2026-12-06 | Fase 2, lote 1: normalización de URIs de usuarios y DNC con compatibilidad legacy | Pendiente de commit |
+| 2026-12-06 | Fase 2, lote 1: normalización de URIs de usuarios y DNC con compatibilidad legacy | `e4fef72`, `8c6145a`, `88afe77` |
 
 ## 2. Principios de la transición
 
@@ -547,6 +547,8 @@ Por cada lote:
 
 **Salida:** URIs normalizadas con compatibilidad.  
 **Criterio de cierre:** las URLs antiguas siguen resolviendo; las nuevas son canónicas; no hay 404 en los recorridos documentados.
+
+**Cierre funcional del lote 1 (usuarios y DNC):** validado con `tests/Feature/Rutas/CompatibilidadFaseDosTest.php`: 301 con parámetros y query string, activar/desactivar legacy y canónico, negar DNC legacy/canónico y eliminación legacy. Suite completa de rutas: 25 pruebas y 823 aserciones aprobadas; `route:cache` y `route:clear` exitosos.
 
 ### Fase 3 — Retiro de aliases y limpieza (1 semana + ventana de 60 días)
 
