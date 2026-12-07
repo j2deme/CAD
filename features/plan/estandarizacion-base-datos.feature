@@ -33,3 +33,13 @@ Característica: Preservar datos durante la estandarización
     Dado que un modelo declara atributos asignables
     Cuando se revisa la estructura de la base
     Entonces todos los atributos declarados existen
+
+  Escenario: Conservar la asignación de instructores
+    Dado que un curso tiene instructores asignados
+    Cuando se actualiza la estructura de sus datos
+    Entonces las asignaciones siguen disponibles sin cambios
+
+  Escenario: Consultar un módulo con su instructor
+    Dado que un módulo tiene un instructor asignado
+    Cuando una persona autorizada consulta el módulo
+    Entonces ve el instructor correcto
