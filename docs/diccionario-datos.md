@@ -2,7 +2,7 @@
 
 **Fuente:** esquema real de la base `cad` en MariaDB 11.8.9-MariaDB, capturado el 2026-12-07. **Autoritativo** para tipos, nulabilidad, valores predeterminados, índices y claves foráneas; complementa [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md).
 
-**Alcance:** 24 tablas, 237 columnas, 31 claves foráneas y 33 migraciones aplicadas, incluida la primera estandarización (`datos_generales.telefono_institucional`). Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
+**Alcance:** 24 tablas, 237 columnas, 31 claves foráneas y 34 migraciones aplicadas, incluidas las estandarizaciones `datos_generales.telefono_institucional` y `cursos.fecha_inicio`/`fecha_termino`. Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
 
 **Lectura:** `columna:tipo` indica `NOT NULL`; `columna:tipo?` indica que admite `NULL`; `=valor` es el valor predeterminado. Los tipos son los reportados por `information_schema`, no una propuesta de diseño.
 
@@ -64,7 +64,7 @@
 
 ### `cursos`
 
-- **Columnas:** `id:bigint(20) unsigned`, `departamento_id:bigint(20) unsigned`, `nombre:varchar(255)`, `fdi:date`, `fdf:date`, `objetivo:varchar(255)`, `modalidad:varchar(255)`, `lugar:varchar(255)`, `horario:varchar(255)`, `duracion:int(11)`, `no_registro:varchar(255)`, `periodo_id:bigint(20) unsigned`, `tipo:varchar(255)`, `es_tics:tinyint(1)?`, `es_tutorias:tinyint(1)?`, `clase:varchar(255)`, `limite_participantes:int(11)`, `estado_calificacion:varchar(255)`=`'0'`, `ficha_tecnica:varchar(255)?`, `estatus:tinyint(1)`=`1`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Columnas:** `id:bigint(20) unsigned`, `departamento_id:bigint(20) unsigned`, `nombre:varchar(255)`, `fecha_inicio:date`, `fecha_termino:date`, `objetivo:varchar(255)`, `modalidad:varchar(255)`, `lugar:varchar(255)`, `horario:varchar(255)`, `duracion:int(11)`, `no_registro:varchar(255)`, `periodo_id:bigint(20) unsigned`, `tipo:varchar(255)`, `es_tics:tinyint(1)?`, `es_tutorias:tinyint(1)?`, `clase:varchar(255)`, `limite_participantes:int(11)`, `estado_calificacion:varchar(255)`=`'0'`, `ficha_tecnica:varchar(255)?`, `estatus:tinyint(1)`=`1`, `created_at:timestamp?`, `updated_at:timestamp?`
 - **Claves foráneas:** `departamento_id` → `departamentos.id` (DELETE CASCADE, UPDATE RESTRICT); `periodo_id` → `periodos.id` (DELETE CASCADE, UPDATE RESTRICT)
 - **Índices:** `cursos_departamento_id_foreign` (departamento_id); `cursos_periodo_id_foreign` (periodo_id)
 
@@ -157,5 +157,5 @@
 - `cursos.estado_calificacion` es `varchar(255)` con predeterminado `'0'`: modela un estado como texto. Revisar si corresponde a un catálogo o a un booleano antes de cambiar tipo.
 - `datos_generales.horas`, `participantes.horas` y `cursos.duracion` usan tipos distintos (`varchar` frente a `int`) para una noción parecida. No son equivalentes automáticamente.
 - `cursos_instructores`, `modulos`, `solicitud_docentes` y `solicitud_instructores` usan `instructore_id`; el renombre a `instructor_id` requiere ajustar restricciones, modelos y consultas en conjunto.
-- `cursos.fdi`/`fdf` son `date`; su renombre a `fecha_inicio`/`fecha_termino` no cambia el tipo ni el formato de fecha.
+- `cursos.fecha_inicio` y `fecha_termino` son `date NOT NULL`; sustituyeron a `fdi`/`fdf` el 2026-12-07 conservando valores y tipo.
 - `cursos.no_registro` y `numero_registro` en tablas de relación participan en folios y constancias; se consideran contratos externos hasta verificar su uso en PDF y QR.

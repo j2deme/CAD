@@ -1,7 +1,9 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; primer cambio aplicado y validado en SQLite aislada y en MariaDB. Revisión de los siguientes lotes pendiente.  
-**Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).  
+**Estado:** estrategia general aprobada; dos cambios aplicados y validados en SQLite y MariaDB. Revisión de los siguientes lotes pendiente.
+
+**Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
+
 **Contexto:** la aplicación aún no está en producción. La ausencia de datos históricos relevantes no autoriza borrar automáticamente la base local ni presupone que cualquier campo pueda eliminarse.
 
 **Decisiones acordadas:** migraciones versionadas que preservan los datos locales; nomenclatura propia en español; conservación de las convenciones y contratos del framework y sus paquetes. No se renombrarán tablas ni columnas base de Laravel por estética; cualquier excepción requiere análisis explícito de efectos, pruebas y aprobación. Los campos de negocio añadidos a tablas del framework se evalúan individualmente, sin presuponer que deban cambiarse.
@@ -33,7 +35,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 |---|---|---|---|
 | `registrocapacitacionesext` | `capacitaciones_externas` | Alto | Modelo, consultas, seeders, constancias, verificación y relación por correo. |
 | `registrocapacitacionesext.status` | `comentario_revision` | Alto | Hoy almacena comentarios; `estado` es otra columna. |
-| `cursos.fdi` / `cursos.fdf` | `fecha_inicio` / `fecha_termino` | Alto | Formularios, SQL, vistas, PDFs, QR y seeders. |
+| `cursos.fdi` / `cursos.fdf` | `fecha_inicio` / `fecha_termino` | **Aplicado** | Renombre validado en SQLite y MariaDB; controladores, vistas, PDF, verificación, seeders y pruebas actualizados. |
 | `cursos.no_registro` | Por definir | Alto | Aclarar si es folio del curso o de documento antes de elegir nombre. |
 | `instructore_id` en tres tablas | `instructor_id` | Alto | Ajustar modelo `Instructore`, relaciones, consultas y claves foráneas de cada tabla. |
 | `Instructore` | `Instructor` | Alto | Clase/archivo, imports, relaciones Eloquent y carga PSR-4 sensible a mayúsculas. |
@@ -96,7 +98,18 @@ Validación realizada:
 2. **MariaDB aislada:** se creó una base temporal, se ejecutaron las 33 migraciones desde cero, se insertaron datos de prueba, se aplicó el renombre y se revirtió. Se conservaron `varchar(255)`, nulabilidad, default y valores (`555-0101` y `NULL`). La base temporal se eliminó al finalizar.
 3. **Base local:** respaldo de esquema en `/tmp/opencode/cad-schema-before-telefono.sql`, migración aplicada a `cad` (33 migraciones) y verificación de la columna final. La suite de base de datos y rutas pasó con 29 pruebas y 965 aserciones.
 
-**Hallazgo de validación:** `users.tipo` es `NOT NULL` sin valor predeterminado; toda alta de usuario debe proporcionarlo. Los modelos `Participante` (`titulo`, `nivelestudios`) y `cursos_instructore` (`ficha_tecnica`) declaran columnas que no existen; no se usan fuera del modelo y quedan como corrección pendiente separada.
+**Hallazgo de validación:** `users.tipo` es `NOT NULL` sin valor predeterminado; toda alta de usuario debe proporcionarlo. Los modelos `Participante` (`titulo`, `nivelestudios`) y `cursos_instructore` (`ficha_tecnica`) declaraban columnas inexistentes; se retiraron de `$fillable` y una prueba recorre todos los modelos para impedir nuevas divergencias.
+
+## Segundo cambio de negocio
+
+Aprobado por el usuario: `cursos.fdi` → `fecha_inicio` y `cursos.fdf` → `fecha_termino`, conservando `date NOT NULL`, valores y reglas. Se agregó la migración `2026_12_07_000100_rename_fdi_fdf_in_cursos_table.php` (dos operaciones separadas para mantener compatibilidad con SQLite) y se actualizaron modelo, controlador de cursos, verificación pública, vistas, PDF, seeders y pruebas.
+
+Validación realizada:
+
+1. **SQLite aislada:** `FechasCursoTest` comprueba avance, reversión y conservación de fechas; `FechasCursoHttpTest` abre el listado, la ficha del curso y genera el PDF con las columnas nuevas.
+2. **MariaDB aislada:** instalación desde cero (34 migraciones), renombre con datos y reversión; se conservaron `date`, `NOT NULL` y los valores `2026-01-12`/`2026-01-16`.
+3. **Base local:** respaldo de esquema en `/tmp/opencode/cad-schema-before-fechas.sql`, migración aplicada a `cad` y verificación de columnas. `route:cache` y `route:clear` funcionan.
+4. **Suite:** 34 pruebas y 997 aserciones aprobadas en base de datos y rutas.
 
 ## Criterio de aceptación global
 

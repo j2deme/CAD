@@ -27,7 +27,7 @@ Este índice contiene **todas las columnas del esquema real**, agrupadas por tab
 | `participantes` | Perfil de participante vinculado a cuenta | `id`, `user_id`, `plantel`, `horas`, `puesto`, `created_at`, `updated_at` |
 | `instructores` | Perfil de instructor vinculado a cuenta | `id`, `user_id`, `cvu`, `created_at`, `updated_at` |
 | `periodos` | Periodos de capacitación | `id`, `periodo`, `anio`, `trimestre`, `created_at`, `updated_at`, `archivo_fondo` |
-| `cursos` | Cursos internos | `id`, `departamento_id`, `nombre`, `fdi`, `fdf`, `objetivo`, `modalidad`, `lugar`, `horario`, `duracion`, `no_registro`, `periodo_id`, `tipo`, `es_tics`, `es_tutorias`, `clase`, `limite_participantes`, `estado_calificacion`, `ficha_tecnica`, `estatus`, `created_at`, `updated_at` |
+| `cursos` | Cursos internos | `id`, `departamento_id`, `nombre`, `fecha_inicio`, `fecha_termino`, `objetivo`, `modalidad`, `lugar`, `horario`, `duracion`, `no_registro`, `periodo_id`, `tipo`, `es_tics`, `es_tutorias`, `clase`, `limite_participantes`, `estado_calificacion`, `ficha_tecnica`, `estatus`, `created_at`, `updated_at` |
 | `cursos_participantes` | Inscripciones y resultados de participantes en cursos | `id`, `participante_id`, `curso_id`, `acreditado`, `calificacion`, `comentarios`, `created_at`, `updated_at`, `numero_registro` |
 | `cursos_instructores` | Relación entre cursos e instructores | `id`, `curso_id`, `instructore_id`, `created_at`, `updated_at`, `numero_registro` |
 | `dncs` | Solicitudes DNC de cursos | `id`, `user_id`, `departamento_id`, `nombre`, `prioridad`, `objetivo`, `instructor_propuesto`, `contacto_propuesto`, `num_participantes`, `origen`, `requerimientos`, `estatus`, `created_at`, `updated_at` |
@@ -51,7 +51,7 @@ Este índice contiene **todas las columnas del esquema real**, agrupadas por tab
 ## Semántica y discrepancias prioritarias
 
 1. En `registrocapacitacionesext`, `estado` contiene el estado de revisión (`pendiente`, `rechazado`, `validado`), mientras `status` se usa para el comentario. No son equivalentes; proponer `comentario_revision` para `status`, sin fusionarlos.
-2. `cursos.fdi` y `cursos.fdf` se asignan desde `fecha_inicio` y `fecha_final` en `CursoController`; proponer `fecha_inicio` y `fecha_termino`, verificando reglas y consumidores. `cursos.no_registro` y los `numero_registro` de constancias deben distinguirse por su significado antes de homogeneizar.
+2. **Aplicado:** `cursos.fdi` y `cursos.fdf` se renombraron a `fecha_inicio` y `fecha_termino`, conservando `date NOT NULL`, valores y comportamiento; se actualizaron controladores, vistas, PDF, verificación pública, seeders y pruebas. `cursos.no_registro` y los `numero_registro` de constancias siguen pendientes de distinguir por significado antes de homogeneizar.
 3. `instructore_id` aparece en `cursos_instructores`, `modulos` y `solicitud_instructores`; proponer `instructor_id` coordinando relaciones Eloquent y restricciones.
 4. El modelo `Participante` declara `titulo` y `nivelestudios` como asignables, pero estas columnas no existen en `participantes`, ni en SQLite ni en MariaDB. `datos_generales` sí tiene `titulo` y `nivel_estudios`. No se encontraron usos actuales fuera del modelo; es un riesgo latente de asignación masiva.
 5. El modelo `cursos_instructore` declara `ficha_tecnica` como asignable, pero esa columna no existe en `cursos_instructores`, ni en SQLite ni en MariaDB; `cursos` sí tiene `ficha_tecnica`. El flujo de carga actual escribe en `Curso`, no en el pivote; es un riesgo latente.
@@ -82,7 +82,7 @@ Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas,
 | Autorización de aliases de rutas de cursos | **Crítico, independiente del esquema** | En `routes/web.php` las rutas legacy de cursos están agrupadas con `auth`, mientras varias canónicas exigen `role:admin,CAD`. Probar accesos permitidos y denegados y corregir antes de despliegue. |
 | Folios, constancias, PDFs y QR | Alta | `numero_registro`, `no_registro`, `fdi`, `fdf` e `instructore_id` participan en generación y verificación. Congelar contratos y probar flujos completos. |
 | Claves foráneas y diferencias entre motores | Media | **Resuelto en el corte:** MariaDB confirma 31 claves foráneas, incluidas las cuatro que SQLite no exponía. Mantener la comparación tras cada lote. |
-| Modelos y columnas divergentes | Media | `Participante` y `cursos_instructore` declaran atributos inexistentes también en MariaDB; no se usan fuera del modelo. Corregir en un lote de limpieza o al tocar esos modelos. |
+| Modelos y columnas divergentes | **Resuelto** | Se retiraron `titulo`/`nivelestudios` de `Participante` y `ficha_tecnica` de `cursos_instructore`; una prueba recorre todos los modelos y exige que sus atributos asignables existan en la base. |
 | Estado frente a comentario | Alta | `estado`, `estatus` y `status` no son equivalentes. Documentar valores por tabla y proteger reglas existentes. |
 | Seeders y demostración | Media/alta | `DemoSeeder` y `CursoSeeder` usan nombres físicos actuales. Actualizar con los lotes y comprobar generación aislada. |
 | Convenciones Eloquent y PSR-4 | Media/alta | Clases como `Instructore`, `dnc` y `cursos_participante` y referencias con diferentes mayúsculas deben revisarse en Linux sensible a mayúsculas. |
