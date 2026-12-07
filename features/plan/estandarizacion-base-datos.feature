@@ -18,3 +18,18 @@ Característica: Preservar datos durante la estandarización
     Dado que se actualizó la estructura de los datos de una persona
     Cuando se revierte el cambio de nomenclatura
     Entonces su teléfono institucional permanece sin cambios
+
+  Escenario: Conservar las fechas de un curso
+    Dado que un curso tiene fecha de inicio y de término
+    Cuando se actualiza la estructura de sus datos
+    Entonces ambas fechas siguen disponibles sin cambios
+
+  Escenario: Consultar y exportar un curso con sus fechas
+    Dado que un curso tiene fecha de inicio y de término
+    Cuando una persona autorizada consulta o exporta el curso
+    Entonces ve las mismas fechas registradas
+
+  Escenario: Evitar atributos que no existen en los datos
+    Dado que un modelo declara atributos asignables
+    Cuando se revisa la estructura de la base
+    Entonces todos los atributos declarados existen
