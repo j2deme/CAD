@@ -53,3 +53,8 @@ Característica: Preservar datos durante la estandarización
     Dado que una persona autorizada revisa una capacitación externa
     Cuando guarda un comentario
     Entonces el comentario se conserva y se muestra en la revisión
+
+  Escenario: Consultar capacitaciones externas después del renombre
+    Dado que existen capacitaciones externas registradas
+    Cuando se actualiza el nombre de la tabla que las almacena
+    Entonces las capacitaciones siguen disponibles para revisión

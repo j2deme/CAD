@@ -32,7 +32,7 @@ Este índice contiene **todas las columnas del esquema real**, agrupadas por tab
 | `cursos_instructores` | Relación entre cursos e instructores | `id`, `curso_id`, `instructor_id`, `created_at`, `updated_at`, `numero_registro` |
 | `dncs` | Solicitudes DNC de cursos | `id`, `user_id`, `departamento_id`, `nombre`, `prioridad`, `objetivo`, `instructor_propuesto`, `contacto_propuesto`, `num_participantes`, `origen`, `requerimientos`, `estatus`, `created_at`, `updated_at` |
 | `encuestas` | Respuestas de participantes sobre cursos | `id`, `curso_id`, `participante_id`, `evento_expectativas`, `evento_objetivo`, `instructor_dudas`, `contenidos_material`, `contenidos_curso`, `condiciones_adecuadas`, `personal_organizador`, `instructor_habilidad`, `instructor_exposicion`, `instructor_aclara`, `competencias_desarrolladas`, `competencias_adquiridas`, `competencias_comprension`, `participacion`, `comentario`, `created_at`, `updated_at` |
-| `registrocapacitacionesext` | Registro y revisión de capacitación externa | `id`, `correo`, `nombre`, `apellido_paterno`, `apellido_materno`, `tipo_capacitacion`, `nombre_capacitacion`, `anio`, `organismo`, `horas`, `evidencia`, `comentario_revision`, `fecha_inicio`, `fecha_termino`, `created_at`, `updated_at`, `folio`, `estado` |
+| `capacitaciones_externas` | Registro y revisión de capacitación externa | `id`, `correo`, `nombre`, `apellido_paterno`, `apellido_materno`, `tipo_capacitacion`, `nombre_capacitacion`, `anio`, `organismo`, `horas`, `evidencia`, `comentario_revision`, `fecha_inicio`, `fecha_termino`, `created_at`, `updated_at`, `folio`, `estado` |
 | `diplomados` | Oferta y realización de diplomados | `id`, `nombre`, `objetivo`, `tipo`, `clase`, `sede`, `responsable`, `correo_contacto`, `inicio_oferta`, `termino_oferta`, `inicio_realizacion`, `termino_realizacion`, `created_at`, `updated_at` |
 | `modulos` | Módulos de diplomado | `id`, `diplomado_id`, `instructor_id`, `numero`, `nombre`, `fecha_inicio`, `fecha_termino`, `duracion`, `created_at`, `updated_at` |
 | `calificacion_modulos` | Calificación de participante por módulo | `id`, `participante_id`, `modulo_id`, `diplomado_id`, `calificacion`, `created_at`, `updated_at` |
@@ -50,7 +50,7 @@ Este índice contiene **todas las columnas del esquema real**, agrupadas por tab
 
 ## Semántica y discrepancias prioritarias
 
-1. **Aplicado:** en `registrocapacitacionesext`, `estado` conserva el estado de revisión (`pendiente`, `rechazado`, `validado`) y `status` se renombró a `comentario_revision`. Son conceptos distintos y no se fusionaron.
+1. **Aplicado:** en `capacitaciones_externas` (antes `registrocapacitacionesext`), `estado` conserva el estado de revisión (`pendiente`, `rechazado`, `validado`) y `status` se renombró a `comentario_revision`. Son conceptos distintos y no se fusionaron.
 2. **Aplicado:** `cursos.fdi` y `cursos.fdf` se renombraron a `fecha_inicio` y `fecha_termino`, conservando `date NOT NULL`, valores y comportamiento; se actualizaron controladores, vistas, PDF, verificación pública, seeders y pruebas. `cursos.no_registro` y los `numero_registro` de constancias siguen pendientes de distinguir por significado antes de homogeneizar.
 3. **Aplicado:** `instructore_id` se renombró a `instructor_id` en `cursos_instructores`, `modulos` y `solicitud_instructores`, con claves foráneas nuevas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). Las relaciones Eloquent y consultas usan el nombre nuevo. La clase `Instructore` se renombró a `Instructor` en el lote 2b, con `$table = 'instructores'` explícito para conservar la tabla física.
 4. El modelo `Participante` declara `titulo` y `nivelestudios` como asignables, pero estas columnas no existen en `participantes`, ni en SQLite ni en MariaDB. `datos_generales` sí tiene `titulo` y `nivel_estudios`. No se encontraron usos actuales fuera del modelo; es un riesgo latente de asignación masiva.
@@ -69,7 +69,7 @@ El conteo es de **archivos con coincidencia literal**, no de usos semánticament
 | `fdi` / `fdf` | 3 / 3 | 10 / 10 | 2 / 2 | Vistas, certificados y consultas de verificación. |
 | `no_registro` | 2 | 2 | 2 | Formularios y filtros de cursos. |
 | `numero_registro` | 8 | 1 | 1 | Folios de constancias, diplomas y verificación pública; significado por tabla. |
-| `registrocapacitacionesext` | 4 | 0 | 1 | Modelo, migraciones y consultas de registros externos. |
+| `registrocapacitacionesext` | **Aplicado** | — | — | Renombrada a `capacitaciones_externas`, incluido su índice; queda solo en migraciones históricas. |
 | `datos_generales` | 14 | 35 | 2 | Relaciones y presentaciones de identidad; al menos un test. |
 | `cursos_participante` | 10 | 1 | 0 | Modelo, rutas y pruebas; no confundir con tabla plural `cursos_participantes`. |
 

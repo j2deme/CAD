@@ -2,7 +2,7 @@
 
 **Fuente:** esquema real de la base `cad` en MariaDB 11.8.9-MariaDB, capturado el 2026-12-07. **Autoritativo** para tipos, nulabilidad, valores predeterminados, índices y claves foráneas; complementa [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md).
 
-**Alcance:** 24 tablas, 237 columnas, 31 claves foráneas y 36 migraciones aplicadas. Estandarizaciones aplicadas: `telefono_institucional`, `cursos.fecha_inicio`/`fecha_termino`, `instructor_id` y `comentario_revision`. Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
+**Alcance:** 24 tablas, 237 columnas, 31 claves foráneas y 37 migraciones aplicadas. Estandarizaciones aplicadas: `telefono_institucional`, `cursos.fecha_inicio`/`fecha_termino`, `instructor_id`, `comentario_revision` y tabla `capacitaciones_externas`. Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
 
 **Lectura:** `columna:tipo` indica `NOT NULL`; `columna:tipo?` indica que admite `NULL`; `=valor` es el valor predeterminado. Los tipos son los reportados por `information_schema`, no una propuesta de diseño.
 
@@ -92,10 +92,10 @@
 - **Claves foráneas:** `curso_id` → `cursos.id` (DELETE CASCADE, UPDATE RESTRICT); `participante_id` → `participantes.id` (DELETE CASCADE, UPDATE RESTRICT)
 - **Índices:** `encuestas_curso_id_foreign` (curso_id); `encuestas_participante_id_foreign` (participante_id)
 
-### `registrocapacitacionesext`
+### `capacitaciones_externas`
 
 - **Columnas:** `id:bigint(20) unsigned`, `correo:varchar(255)`, `nombre:varchar(255)`, `apellido_paterno:varchar(255)`, `apellido_materno:varchar(255)?`, `tipo_capacitacion:varchar(255)`, `nombre_capacitacion:varchar(255)`, `anio:year(4)`, `organismo:varchar(255)`, `horas:int(11)`, `evidencia:varchar(255)`, `comentario_revision:varchar(255)?`, `fecha_inicio:date`, `fecha_termino:date`, `created_at:timestamp?`, `updated_at:timestamp?`, `folio:varchar(255)?`, `estado:varchar(20)`=`'pendiente'`
-- **Índices:** `registrocapacitacionesext_estado_index` (estado)
+- **Índices:** `capacitaciones_externas_estado_index` (estado)
 
 
 ## Diplomados y módulos
@@ -153,10 +153,10 @@
 ## Observaciones del esquema
 
 - `users.tipo` es `NOT NULL` y no tiene valor predeterminado: todo alta de usuario debe proporcionarlo. Verificar que registro y seeders lo cumplan.
-- `registrocapacitacionesext` distingue `estado` (revisión, `varchar(20)`, predeterminado `pendiente`) de `comentario_revision` (texto libre, nullable). No deben fusionarse.
+- `capacitaciones_externas` distingue `estado` (revisión, `varchar(20)`, predeterminado `pendiente`) de `comentario_revision` (texto libre, nullable). No deben fusionarse.
 - `cursos.estado_calificacion` es `varchar(255)` con predeterminado `'0'`: modela un estado como texto. Revisar si corresponde a un catálogo o a un booleano antes de cambiar tipo.
 - `datos_generales.horas`, `participantes.horas` y `cursos.duracion` usan tipos distintos (`varchar` frente a `int`) para una noción parecida. No son equivalentes automáticamente.
 - `cursos_instructores`, `modulos` y `solicitud_instructores` usan `instructor_id` con claves foráneas renombradas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). La clase PHP `Instructor` declara `$table = 'instructores'`; el nombre físico de la tabla no cambia.
 - `cursos.fecha_inicio` y `fecha_termino` son `date NOT NULL`; sustituyeron a `fdi`/`fdf` el 2026-12-07 conservando valores y tipo.
 - `cursos.no_registro` y `numero_registro` en tablas de relación participan en folios y constancias; se consideran contratos externos hasta verificar su uso en PDF y QR.
-- `solicitud_docentes` y `solicitud_instructores` conservan `status` y `estatus` como conceptos pendientes de análisis; no se tocaron en el lote de capacitación externa.
+- `solicitud_docentes` y `solicitud_instructores` conservan `status` y `estatus` como conceptos pendientes de análisis; no se tocaron en los lotes de capacitación externa.

@@ -1,6 +1,6 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; cuatro cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
+**Estado:** estrategia general aprobada; cinco cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -33,7 +33,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 
 | Origen | Candidato | Riesgo | Observaciones |
 |---|---|---|---|
-| `registrocapacitacionesext` | `capacitaciones_externas` | Alto | Modelo, consultas, seeders, constancias, verificación y relación por correo. |
+| `registrocapacitacionesext` | `capacitaciones_externas` | **Aplicado** | Tabla e índice `capacitaciones_externas_estado_index`; modelo, seeders, pruebas y migración actualizados. |
 | `registrocapacitacionesext.status` | `comentario_revision` | **Aplicado** | Renombre validado; `estado` conserva el estado de revisión. |
 | `cursos.fdi` / `cursos.fdf` | `fecha_inicio` / `fecha_termino` | **Aplicado** | Renombre validado en SQLite y MariaDB; controladores, vistas, PDF, verificación, seeders y pruebas actualizados. |
 | `cursos.no_registro` | Por definir | Alto | Aclarar si es folio del curso o de documento antes de elegir nombre. |
@@ -132,6 +132,17 @@ Validación realizada:
 2. **MariaDB aislada:** instalación desde cero (36 migraciones), renombre y reversión con valores y nulos. Se conservaron `varchar(255)`, nulabilidad y valor predeterminado.
 3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-comentario.sql`, migración aplicada a `cad` y verificación de la columna nueva.
 4. **Suite:** 43 pruebas y 1049 aserciones aprobadas en base de datos y rutas.
+
+## Quinto cambio de negocio (lote 4)
+
+Aprobado por el usuario: renombrar la tabla `registrocapacitacionesext` → `capacitaciones_externas` y su índice `registrocapacitacionesext_estado_index` → `capacitaciones_externas_estado_index`. Se agregó la migración `2026_12_07_000400_rename_registrocapacitacionesext_to_capacitaciones_externas.php`; el renombre de índice se resuelve por motor (`RENAME INDEX` en MariaDB, recreación en SQLite). Se actualizaron modelo, seeder y pruebas.
+
+Validación realizada:
+
+1. **SQLite aislada:** `CapacitacionesExternasTest` comprueba tabla, datos, índice y reversión; las pruebas HTTP del lote anterior siguen operando sobre el nombre nuevo.
+2. **MariaDB aislada:** instalación desde cero (37 migraciones), renombre y reversión de tabla, datos e índice, sin claves foráneas afectadas.
+3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-capacitaciones.sql`, migración aplicada a `cad` y verificación de tabla e índice.
+4. **Suite:** 45 pruebas y 1066 aserciones aprobadas en base de datos y rutas.
 
 **Lote 2b aplicado:** la clase `Instructore` se renombró a `Instructor` en archivo, imports, relaciones Eloquent y pruebas; el modelo declara `$table = 'instructores'` para no alterar la tabla física ni la base de datos. Los textos de interfaz que dicen «Instructores» no se tocaron y la suite de base de datos y rutas sigue en verde.
 
