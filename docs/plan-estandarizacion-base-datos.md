@@ -1,6 +1,6 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; cinco cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
+**Estado:** estrategia general aprobada; seis cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -36,7 +36,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 | `registrocapacitacionesext` | `capacitaciones_externas` | **Aplicado** | Tabla e índice `capacitaciones_externas_estado_index`; modelo, seeders, pruebas y migración actualizados. |
 | `registrocapacitacionesext.status` | `comentario_revision` | **Aplicado** | Renombre validado; `estado` conserva el estado de revisión. |
 | `cursos.fdi` / `cursos.fdf` | `fecha_inicio` / `fecha_termino` | **Aplicado** | Renombre validado en SQLite y MariaDB; controladores, vistas, PDF, verificación, seeders y pruebas actualizados. |
-| `cursos.no_registro` | Por definir | Alto | Aclarar si es folio del curso o de documento antes de elegir nombre. |
+| `cursos.no_registro` | `numero_registro` | **Aplicado** | Conserva `varchar(255) NOT NULL`; es el número propio del curso. Se agregó validación HTTP de alta y edición. |
 | `instructore_id` en tres tablas | `instructor_id` | **Aplicado (2a)** | Columnas, claves foráneas, relaciones y consultas actualizadas. La clase se renombró en 2b. |
 | `Instructore` | `Instructor` | **Aplicado (2b)** | Clase/archivo, imports, relaciones Eloquent y pruebas; `$table = 'instructores'` mantiene la tabla física. |
 | `cursos_participante` / `cursos_instructore` | `InscripcionCurso` / `CursoInstructor` | Alto | Propuestas de modelo, no suponen cambiar aún las tablas físicas. |
@@ -143,6 +143,19 @@ Validación realizada:
 2. **MariaDB aislada:** instalación desde cero (37 migraciones), renombre y reversión de tabla, datos e índice, sin claves foráneas afectadas.
 3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-capacitaciones.sql`, migración aplicada a `cad` y verificación de tabla e índice.
 4. **Suite:** 45 pruebas y 1066 aserciones aprobadas en base de datos y rutas.
+
+## Sexto cambio de negocio (lote 5)
+
+Aprobado por el usuario: `cursos.no_registro` → `cursos.numero_registro`, conservando `varchar(255) NOT NULL`, valores y su significado como número propio del curso. Se agregó la migración `2026_12_07_000500_rename_no_registro_to_numero_registro_in_cursos_table.php` y se actualizaron modelo, controlador de cursos, formularios, seeders y pruebas.
+
+Validación realizada:
+
+1. **SQLite aislada:** `NumeroRegistroCursoTest` comprueba renombre, valor y reversión; `NumeroRegistroCursoHttpTest` crea y actualiza un curso por HTTP, y confirma el listado.
+2. **MariaDB aislada:** instalación desde cero (38 migraciones), renombre y reversión; se conservaron `varchar(255)` y `NOT NULL`.
+3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-numero-registro.sql`, migración aplicada a `cad` y verificación de la columna nueva.
+4. **Suite:** 49 pruebas y 1085 aserciones aprobadas en base de datos y rutas.
+
+**Hallazgo adicional:** `CursoController::store` valida `duracion` como entero, mientras `update` la exige como cadena. No se corrigió en este lote porque es una inconsistencia funcional separada; debe revisarse antes de desplegar.
 
 **Lote 2b aplicado:** la clase `Instructore` se renombró a `Instructor` en archivo, imports, relaciones Eloquent y pruebas; el modelo declara `$table = 'instructores'` para no alterar la tabla física ni la base de datos. Los textos de interfaz que dicen «Instructores» no se tocaron y la suite de base de datos y rutas sigue en verde.
 

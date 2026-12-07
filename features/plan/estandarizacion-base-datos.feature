@@ -58,3 +58,8 @@ Característica: Preservar datos durante la estandarización
     Dado que existen capacitaciones externas registradas
     Cuando se actualiza el nombre de la tabla que las almacena
     Entonces las capacitaciones siguen disponibles para revisión
+
+  Escenario: Registrar un curso con su número de registro
+    Dado que una persona autorizada captura un curso
+    Cuando indica su número de registro
+    Entonces el curso conserva ese número al guardarse y actualizarse

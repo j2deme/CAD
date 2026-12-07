@@ -2,7 +2,7 @@
 
 **Fuente:** esquema real de la base `cad` en MariaDB 11.8.9-MariaDB, capturado el 2026-12-07. **Autoritativo** para tipos, nulabilidad, valores predeterminados, índices y claves foráneas; complementa [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md).
 
-**Alcance:** 24 tablas, 237 columnas, 31 claves foráneas y 37 migraciones aplicadas. Estandarizaciones aplicadas: `telefono_institucional`, `cursos.fecha_inicio`/`fecha_termino`, `instructor_id`, `comentario_revision` y tabla `capacitaciones_externas`. Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
+**Alcance:** 24 tablas, 237 columnas, 31 claves foráneas y 38 migraciones aplicadas. Estandarizaciones aplicadas: `telefono_institucional`, `cursos.fecha_inicio`/`fecha_termino`, `instructor_id`, `comentario_revision`, tabla `capacitaciones_externas` y `cursos.numero_registro`. Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
 
 **Lectura:** `columna:tipo` indica `NOT NULL`; `columna:tipo?` indica que admite `NULL`; `=valor` es el valor predeterminado. Los tipos son los reportados por `information_schema`, no una propuesta de diseño.
 
@@ -64,7 +64,7 @@
 
 ### `cursos`
 
-- **Columnas:** `id:bigint(20) unsigned`, `departamento_id:bigint(20) unsigned`, `nombre:varchar(255)`, `fecha_inicio:date`, `fecha_termino:date`, `objetivo:varchar(255)`, `modalidad:varchar(255)`, `lugar:varchar(255)`, `horario:varchar(255)`, `duracion:int(11)`, `no_registro:varchar(255)`, `periodo_id:bigint(20) unsigned`, `tipo:varchar(255)`, `es_tics:tinyint(1)?`, `es_tutorias:tinyint(1)?`, `clase:varchar(255)`, `limite_participantes:int(11)`, `estado_calificacion:varchar(255)`=`'0'`, `ficha_tecnica:varchar(255)?`, `estatus:tinyint(1)`=`1`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Columnas:** `id:bigint(20) unsigned`, `departamento_id:bigint(20) unsigned`, `nombre:varchar(255)`, `fecha_inicio:date`, `fecha_termino:date`, `objetivo:varchar(255)`, `modalidad:varchar(255)`, `lugar:varchar(255)`, `horario:varchar(255)`, `duracion:int(11)`, `numero_registro:varchar(255)`, `periodo_id:bigint(20) unsigned`, `tipo:varchar(255)`, `es_tics:tinyint(1)?`, `es_tutorias:tinyint(1)?`, `clase:varchar(255)`, `limite_participantes:int(11)`, `estado_calificacion:varchar(255)`=`'0'`, `ficha_tecnica:varchar(255)?`, `estatus:tinyint(1)`=`1`, `created_at:timestamp?`, `updated_at:timestamp?`
 - **Claves foráneas:** `departamento_id` → `departamentos.id` (DELETE CASCADE, UPDATE RESTRICT); `periodo_id` → `periodos.id` (DELETE CASCADE, UPDATE RESTRICT)
 - **Índices:** `cursos_departamento_id_foreign` (departamento_id); `cursos_periodo_id_foreign` (periodo_id)
 
@@ -154,9 +154,9 @@
 
 - `users.tipo` es `NOT NULL` y no tiene valor predeterminado: todo alta de usuario debe proporcionarlo. Verificar que registro y seeders lo cumplan.
 - `capacitaciones_externas` distingue `estado` (revisión, `varchar(20)`, predeterminado `pendiente`) de `comentario_revision` (texto libre, nullable). No deben fusionarse.
+- `cursos.numero_registro` es el número propio del curso (`varchar(255) NOT NULL`); es distinto del `numero_registro` de participantes e instructores en las tablas de relación.
 - `cursos.estado_calificacion` es `varchar(255)` con predeterminado `'0'`: modela un estado como texto. Revisar si corresponde a un catálogo o a un booleano antes de cambiar tipo.
 - `datos_generales.horas`, `participantes.horas` y `cursos.duracion` usan tipos distintos (`varchar` frente a `int`) para una noción parecida. No son equivalentes automáticamente.
 - `cursos_instructores`, `modulos` y `solicitud_instructores` usan `instructor_id` con claves foráneas renombradas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). La clase PHP `Instructor` declara `$table = 'instructores'`; el nombre físico de la tabla no cambia.
 - `cursos.fecha_inicio` y `fecha_termino` son `date NOT NULL`; sustituyeron a `fdi`/`fdf` el 2026-12-07 conservando valores y tipo.
-- `cursos.no_registro` y `numero_registro` en tablas de relación participan en folios y constancias; se consideran contratos externos hasta verificar su uso en PDF y QR.
 - `solicitud_docentes` y `solicitud_instructores` conservan `status` y `estatus` como conceptos pendientes de análisis; no se tocaron en los lotes de capacitación externa.
