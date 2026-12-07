@@ -17,7 +17,7 @@ class Datos_generale extends Model
         'apellido_materno',
         'correo_alternativo',
         'fecha_nacimiento',
-        'tel_institucional',
+        'telefono_institucional',
         'telefono',
         'extension',
         'nivel_estudios',
