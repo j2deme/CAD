@@ -47,14 +47,14 @@ class RenombresRutasTest extends TestCase
     public function test_los_nombres_canonicos_de_cursos_conservan_su_uri_y_metodo(): void
     {
         $esperadas = [
-            'cursos.iniciar' => ['PUT', 'CursoIniciar/{curso}'],
-            'cursos.terminar' => ['PUT', 'CursoTerminar/{curso}'],
-            'inscripciones.store' => ['POST', 'CursoParticipante'],
-            'inscripciones.destroy' => ['DELETE', 'CursoParticipante/{participanteInscrito}'],
-            'cursos.cursando.index' => ['GET', 'CursosCursando'],
-            'cursos.terminados.index' => ['GET', 'CursosTerminados'],
-            'cursos.terminados.show' => ['GET', 'CursoTerminado/{id}'],
-            'cursos.disponibles.index' => ['GET', 'CursosDisponibles'],
+            'cursos.iniciar' => ['PUT', 'cursos/{curso}/iniciar'],
+            'cursos.terminar' => ['PUT', 'cursos/{curso}/terminar'],
+            'inscripciones.store' => ['POST', 'inscripciones'],
+            'inscripciones.destroy' => ['DELETE', 'inscripciones/{participante}'],
+            'cursos.cursando.index' => ['GET', 'cursos/cursando'],
+            'cursos.terminados.index' => ['GET', 'cursos/terminados'],
+            'cursos.terminados.show' => ['GET', 'cursos/terminados/{curso}'],
+            'cursos.disponibles.index' => ['GET', 'cursos/disponibles'],
             'cursos.estadisticas.index' => ['GET', 'cursos/estadisticas'],
             'cursos.estadisticas.show' => ['GET', 'cursos/estadisticas/{anio}'],
             'cursos.calificaciones.entregar' => ['GET', 'admin/entregar-calificacion/{id}'],
@@ -63,6 +63,13 @@ class RenombresRutasTest extends TestCase
             'cursos.constancias.show' => ['GET', 'curso/{curso_id}/constancia/{participante_id}'],
             'cursos.reconocimientos.instructor' => ['GET', 'curso/{curso_id}/reconocimiento-instructor/{instructor_id}'],
             'cursos.ficha_tecnica.store' => ['POST', 'curso/{curso_id}/subir-ficha-tecnica'],
+            'cursos.index' => ['GET', 'cursos'],
+            'cursos.store' => ['POST', 'cursos'],
+            'cursos.show' => ['GET', 'cursos/{curso}'],
+            'cursos.create' => ['GET', 'cursos/registrar/{solicitud}'],
+            'cursos.edit' => ['GET', 'cursos/{curso}/edit'],
+            'cursos.update' => ['PUT', 'cursos/{curso}'],
+            'cursos.destroy' => ['DELETE', 'cursos/{curso}'],
         ];
 
         foreach ($esperadas as $nombre => [$metodo, $uri]) {
@@ -280,6 +287,37 @@ class RenombresRutasTest extends TestCase
             'legacy.solicitudes.propias',
         ] as $nombre) {
             $this->assertTrue(Route::has($nombre), "Falta la redirección legacy '{$nombre}'.");
+        }
+    }
+
+    public function test_los_aliases_uri_de_cursos_siguen_resolviendo(): void
+    {
+        $esperadas = [
+            'legacy.cursos.index' => ['GET', 'Cursos'],
+            'legacy.cursos.show' => ['GET', 'Curso/{id}'],
+            'legacy.cursos.cursando' => ['GET', 'CursosCursando'],
+            'legacy.cursos.disponibles' => ['GET', 'CursosDisponibles'],
+            'legacy.cursos.docente' => ['GET', 'CursosDocente'],
+            'legacy.cursos.terminados' => ['GET', 'CursosTerminados'],
+            'legacy.cursos.terminados.show' => ['GET', 'CursoTerminado/{id}'],
+            'legacy.cursos.edit' => ['GET', 'EditarCurso/{id}'],
+            'legacy.cursos.create' => ['GET', 'RegistrarCurso/{id}'],
+            'legacy.cursos.store' => ['POST', 'Cursos'],
+            'legacy.cursos.update' => ['PUT', 'Curso/{id}'],
+            'legacy.cursos.terminar' => ['PUT', 'CursoTerminar/{id}'],
+            'legacy.cursos.iniciar' => ['PUT', 'CursoIniciar/{id}'],
+            'legacy.cursos.destroy' => ['DELETE', 'Curso/{id}'],
+            'legacy.inscripciones.store' => ['POST', 'CursoParticipante'],
+            'legacy.inscripciones.destroy' => ['DELETE', 'CursoParticipante/{id}'],
+        ];
+
+        foreach ($esperadas as $nombre => [$metodo, $uri]) {
+            $this->assertTrue(Route::has($nombre), "Falta el alias URI '{$nombre}'.");
+
+            $ruta = Route::getRoutes()->getByName($nombre);
+
+            $this->assertContains($metodo, $ruta->methods());
+            $this->assertSame($uri, $ruta->uri());
         }
     }
 

@@ -58,9 +58,11 @@ class HumoModulosTest extends TestCase
         ];
 
         foreach ($rutas as $nombre) {
-            $this->actingAs($admin)
-                ->get(route($nombre))
-                ->assertOk();
+            $response = $this->actingAs($admin)->get(route($nombre));
+            $this->assertTrue(
+                $response->isOk(),
+                "La ruta '{$nombre}' respondió {$response->status()}."
+            );
         }
     }
 

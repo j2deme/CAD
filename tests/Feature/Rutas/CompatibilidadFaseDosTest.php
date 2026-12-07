@@ -57,6 +57,30 @@ class CompatibilidadFaseDosTest extends TestCase
             ->assertStatus(301);
     }
 
+    public function test_las_redirecciones_legacy_de_cursos_preservan_parametros_y_query_string(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN);
+
+        $casos = [
+            ['/Cursos?periodo=2026', '/cursos?periodo=2026'],
+            ['/Curso/123?tab=detalle', '/cursos/123?tab=detalle'],
+            ['/CursosCursando?estado=activo', '/cursos/cursando?estado=activo'],
+            ['/CursosDisponibles?area=docente', '/cursos/disponibles?area=docente'],
+            ['/CursosDocente?area=docente', '/cursos/disponibles?area=docente'],
+            ['/CursosTerminados?anio=2026', '/cursos/terminados?anio=2026'],
+            ['/CursoTerminado/123?certificado=si', '/cursos/terminados/123?certificado=si'],
+            ['/EditarCurso/123?tab=datos', '/cursos/123/edit?tab=datos'],
+            ['/RegistrarCurso/123?origen=dnc', '/cursos/registrar/123?origen=dnc'],
+        ];
+
+        foreach ($casos as [$origen, $destino]) {
+            $this->actingAs($admin)
+                ->get($origen)
+                ->assertRedirect($destino)
+                ->assertStatus(301);
+        }
+    }
+
     public function test_la_uri_legacy_no_get_activa_un_usuario_real(): void
     {
         $admin = $this->usuarioConRol(Role::ADMIN);
