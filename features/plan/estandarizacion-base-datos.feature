@@ -1,0 +1,20 @@
+# language: es
+Característica: Preservar datos durante la estandarización
+  Como responsable de la plataforma
+  Quiero nombres claros y consistentes para los datos
+  Para mantener la aplicación sin perder información ni alterar sus reglas
+
+  Escenario: Conservar el teléfono institucional registrado
+    Dado que una persona tiene registrado un teléfono institucional
+    Cuando se actualiza la estructura de sus datos
+    Entonces el teléfono institucional sigue disponible sin cambios
+
+  Escenario: Conservar la ausencia de teléfono institucional
+    Dado que una persona no tiene registrado un teléfono institucional
+    Cuando se actualiza la estructura de sus datos
+    Entonces el teléfono institucional continúa siendo opcional
+
+  Escenario: Revertir el cambio de nomenclatura
+    Dado que se actualizó la estructura de los datos de una persona
+    Cuando se revierte el cambio de nomenclatura
+    Entonces su teléfono institucional permanece sin cambios
