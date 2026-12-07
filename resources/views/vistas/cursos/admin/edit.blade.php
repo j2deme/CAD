@@ -27,8 +27,8 @@
                     class="block mt-1 w-full border-black focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" >
                     @foreach ($instructores as $instructor)
                         <option value="{{ $instructor->instructor->id }}"
-                            @foreach ($curso->instructores as $instructore)
-                                {{$instructore->id == $instructor->instructor->id ? 'selected' : ''}}
+                            @foreach ($curso->instructores as $asignado)
+                                {{$asignado->id == $instructor->instructor->id ? 'selected' : ''}}
                             @endforeach>
                             {{ $instructor->datos_generales->nombre}}
                             {{ $instructor->datos_generales->apellido_paterno}}

@@ -7,7 +7,7 @@ use App\Models\Datos_generale;
 use App\Models\User;
 use App\Models\Role;
 use App\Models\Departamento;
-use App\Models\Instructore;
+use App\Models\Instructor;
 use App\Models\Participante;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Auth\Events\Registered;
@@ -78,7 +78,7 @@ class RegisteredUserController extends Controller
         $roleIds = $request->roles ?? [];
 
         if (in_array($instructorRoleId, $roleIds)) {
-            Instructore::create([
+            Instructor::create([
                 'user_id' => $user->id,
             ]);
         }

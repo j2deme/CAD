@@ -45,7 +45,7 @@
                     <div>
                         <span class="text-sm font-medium">{{ $modulo->nombre }}</span>
                         <div class="text-sm">
-                            <p>Instructor: {{ $modulo->instructore?->user?->datos_generales?->nombre ?? 'Sin asignar' }} {{ $modulo->instructore?->user?->datos_generales?->apellido_paterno }} {{ $modulo->instructore?->user?->datos_generales?->apellido_materno }}</p>
+                            <p>Instructor: {{ $modulo->instructor?->user?->datos_generales?->nombre ?? 'Sin asignar' }} {{ $modulo->instructor?->user?->datos_generales?->apellido_paterno }} {{ $modulo->instructor?->user?->datos_generales?->apellido_materno }}</p>
                             <p>Inicio: {{ $modulo->fecha_inicio }}</p>
                             <p>Término: {{ $modulo->fecha_termino }}</p>
                         </div>

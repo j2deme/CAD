@@ -24,9 +24,9 @@ class Modulo extends Model
         return $this->belongsTo(Diplomado::class);
     }
 
-    public function instructore()
+    public function instructor()
     {
-        return $this->belongsTo(Instructore::class, 'instructor_id');
+        return $this->belongsTo(Instructor::class, 'instructor_id');
     }
 
     public function calificacionesModulos()

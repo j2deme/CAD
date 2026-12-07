@@ -143,9 +143,9 @@
                                             <p class="mb-2"><strong>Número de módulo:</strong> {{ $modulo->numero }}</p>
                                             <p class="mb-2">
                                                 <i class="fas fa-chalkboard-teacher mr-2"></i><strong>Instructor:</strong>
-                                                {{ $modulo->instructore?->user?->datos_generales?->nombre ?? 'Sin asignar' }}
-                                                {{ $modulo->instructore?->user?->datos_generales?->apellido_paterno }}
-                                                {{ $modulo->instructore?->user?->datos_generales?->apellido_materno }}
+                                                {{ $modulo->instructor?->user?->datos_generales?->nombre ?? 'Sin asignar' }}
+                                                {{ $modulo->instructor?->user?->datos_generales?->apellido_paterno }}
+                                                {{ $modulo->instructor?->user?->datos_generales?->apellido_materno }}
                                             </p>
                                         </div>
                                         <div>

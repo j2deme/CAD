@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\Calificacion_modulo;
 use App\Models\Diplomado;
-use App\Models\Instructore;
+use App\Models\Instructor;
 use App\Models\Modulo;
 use App\Models\Participante;
 use App\Models\solicitud_docente;
@@ -94,7 +94,7 @@ class ModuloController extends Controller
         $ulitmo_modulo = Modulo::where('diplomado_id', $id)->orderBy('numero', 'desc')->first();
         $modulo_numero = $ulitmo_modulo ? $ulitmo_modulo->numero + 1 : 1;
 
-        $instructores = solicitud_instructore::where('diplomado_id', $id)->where('estatus', 2)->with('instructore')->get();
+        $instructores = solicitud_instructore::where('diplomado_id', $id)->where('estatus', 2)->with('instructor')->get();
 
         return view('diplomados.modulo.admin.registrar_modulos', compact('id', 'instructores', 'modulo_numero'));
     }
@@ -194,7 +194,7 @@ class ModuloController extends Controller
         $modulo = Modulo::findOrFail($id);
 
         // Obtener todos los instructores disponibles
-        $instructores = solicitud_instructore::where('diplomado_id', $modulo->diplomado->id)->where('estatus', 2)->with('instructore')->get();
+        $instructores = solicitud_instructore::where('diplomado_id', $modulo->diplomado->id)->where('estatus', 2)->with('instructor')->get();
 
         // Retornar la vista de edición con los datos del módulo y los instructores
         return view('diplomados.modulo.admin.editar_modulos', compact('modulo', 'instructores'));

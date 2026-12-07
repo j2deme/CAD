@@ -71,7 +71,7 @@ class User extends Authenticatable
     }
     public function instructor()
     {
-        return $this->hasOne(Instructore::class);
+        return $this->hasOne(Instructor::class);
     }
     public function datos_generales()
     {

@@ -24,8 +24,8 @@ class solicitud_instructore extends Model
         return $this->belongsTo(Diplomado::class, 'diplomado_id');
     }
 
-    public function instructore()
+    public function instructor()
     {
-        return $this->belongsTo(Instructore::class, 'instructor_id');
+        return $this->belongsTo(Instructor::class, 'instructor_id');
     }
 }

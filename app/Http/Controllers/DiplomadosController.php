@@ -70,7 +70,7 @@ class DiplomadosController extends Controller
     public function detalles($id)
     {
         $diplomado = Diplomado::findOrFail($id);
-        $modulos = Modulo::where('diplomado_id', $id)->with('instructore', 'calificacionesModulos')->orderBy('numero')->get();
+        $modulos = Modulo::where('diplomado_id', $id)->with('instructor', 'calificacionesModulos')->orderBy('numero')->get();
 
         return view('diplomados.detallediplomado', compact('diplomado', 'modulos'));
     }
@@ -79,7 +79,7 @@ class DiplomadosController extends Controller
     {
         $diplomado = Diplomado::findOrFail($id);
         $user = Auth::user();
-        $modulos = Modulo::where('diplomado_id', $id)->with('instructore')->orderBy('numero')->get();
+        $modulos = Modulo::where('diplomado_id', $id)->with('instructor')->orderBy('numero')->get();
 
         return view('diplomados.participante.detallediplomado', compact('diplomado', 'modulos', 'user'));
     }
@@ -90,7 +90,7 @@ class DiplomadosController extends Controller
 
         // Obtener los módulos junto con el instructor y las calificaciones
         $modulos = Modulo::where('diplomado_id', $id)
-            ->with(['instructore.user.datos_generales', 'calificacionesModulos'])
+            ->with(['instructor.user.datos_generales', 'calificacionesModulos'])
             ->orderBy('numero')
             ->get();
 
@@ -357,8 +357,8 @@ class DiplomadosController extends Controller
         'solicitudesInstructores' => function ($query) {
             $query->where('estatus', 2)
                   ->with([
-                      'instructore.user.datos_generales',
-                      'instructore.user' => function ($q) {
+                      'instructor.user.datos_generales',
+                      'instructor.user' => function ($q) {
                           $q->select('id', 'email');
                       }
                   ]);

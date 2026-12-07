@@ -170,7 +170,7 @@
 
                         // Agregar instructores
                         foreach($diplomado->solicitudesInstructores as $solicitud) {
-                            $user = $solicitud->instructore?->user;
+                            $user = $solicitud->instructor?->user;
                             if (!$user) {
                                 continue;
                             }

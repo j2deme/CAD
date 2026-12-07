@@ -21,7 +21,7 @@ use App\Http\Controllers\ConstanciaCursoController;
 use App\Http\Controllers\ConstanciaDiplomadoController;
 use App\Http\Controllers\VerificacionPublicaController;
 use App\Models\cursos_instructore;
-use App\Models\Instructore;
+use App\Models\Instructor;
 use App\Models\User;
 
 

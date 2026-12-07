@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Calificacion_modulo;
 use App\Models\Diplomado;
-use App\Models\Instructore;
+use App\Models\Instructor;
 use App\Models\Participante;
 use Illuminate\Http\Request;
 use App\Models\solicitud_docente;
@@ -187,7 +187,7 @@ class SolicitudesController extends Controller
         $userId = auth()->user()->id;
 
         // Obtener el instructor correspondiente al usuario autenticado
-        $instructor = Instructore::where('user_id', $userId)->first();
+        $instructor = Instructor::where('user_id', $userId)->first();
 
         if (!$instructor) {
             // Si no se encuentra un instructor asociado al usuario, redirigir con un error

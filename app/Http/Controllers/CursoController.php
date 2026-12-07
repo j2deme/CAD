@@ -6,7 +6,7 @@ use Carbon\Carbon;
 
 use App\Models\Curso;
 use App\Models\Periodo;
-use App\Models\Instructore;
+use App\Models\Instructor;
 use Illuminate\Support\Facades\Auth;
 
 use App\Models\cursos_participante;

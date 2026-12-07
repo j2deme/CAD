@@ -10,7 +10,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\user_role;
 use App\Models\Departamento;
-use App\Models\Instructore;
+use App\Models\Instructor;
 use App\Models\Participante;
 
 class InitialSeeder extends Seeder

@@ -163,9 +163,9 @@
                 @foreach ($solicitudes->solicitudesInstructores as $solicitud_instructor)
                     @if ($solicitud_instructor->estatus == 0)
                         <tr>
-                            <td>{{ $solicitud_instructor->instructore?->user?->datos_generales?->nombre ?? 'Sin datos' }}</td>
-                            <td>{{ $solicitud_instructor->instructore?->user?->email ?? 'Sin correo' }}</td>
-                            <td>{{ $solicitud_instructor->instructore?->user?->datos_generales?->departamento?->nombre ?? 'Sin departamento' }}</td>
+                            <td>{{ $solicitud_instructor->instructor?->user?->datos_generales?->nombre ?? 'Sin datos' }}</td>
+                            <td>{{ $solicitud_instructor->instructor?->user?->email ?? 'Sin correo' }}</td>
+                            <td>{{ $solicitud_instructor->instructor?->user?->datos_generales?->departamento?->nombre ?? 'Sin departamento' }}</td>
                             <td>
                                 @if ($solicitud_instructor->estatus == 0)
                                     En espera

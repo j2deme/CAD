@@ -97,13 +97,13 @@ class ConstanciaDiplomadoController extends Controller
             $usuario = $solicitud->participante->user;
             $tipoRegistro = 'Participante';
         } elseif ($tipo === 'instructor') {
-            $solicitud = solicitud_instructore::with(['instructore.user.datos_generales'])
+            $solicitud = solicitud_instructore::with(['instructor.user.datos_generales'])
                 ->where('diplomado_id', $diplomado_id)
                 ->where('id', $participante_id)
                 ->where('estatus', 2)
                 ->firstOrFail();
 
-            $usuario = $solicitud->instructore->user;
+            $usuario = $solicitud->instructor->user;
             $tipoRegistro = 'Instructor';
         } else {
             abort(400, 'Tipo de constancia no válido');

@@ -23,6 +23,6 @@ class cursos_instructore extends Model
 
     public function instructor()
     {
-        return $this->belongsTo(instructore::class, 'instructor_id');
+        return $this->belongsTo(instructor::class, 'instructor_id');
     }
 }
