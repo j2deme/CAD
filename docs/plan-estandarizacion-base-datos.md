@@ -1,6 +1,6 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; tres cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
+**Estado:** estrategia general aprobada; cuatro cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -34,7 +34,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 | Origen | Candidato | Riesgo | Observaciones |
 |---|---|---|---|
 | `registrocapacitacionesext` | `capacitaciones_externas` | Alto | Modelo, consultas, seeders, constancias, verificación y relación por correo. |
-| `registrocapacitacionesext.status` | `comentario_revision` | Alto | Hoy almacena comentarios; `estado` es otra columna. |
+| `registrocapacitacionesext.status` | `comentario_revision` | **Aplicado** | Renombre validado; `estado` conserva el estado de revisión. |
 | `cursos.fdi` / `cursos.fdf` | `fecha_inicio` / `fecha_termino` | **Aplicado** | Renombre validado en SQLite y MariaDB; controladores, vistas, PDF, verificación, seeders y pruebas actualizados. |
 | `cursos.no_registro` | Por definir | Alto | Aclarar si es folio del curso o de documento antes de elegir nombre. |
 | `instructore_id` en tres tablas | `instructor_id` | **Aplicado (2a)** | Columnas, claves foráneas, relaciones y consultas actualizadas. La clase se renombró en 2b. |
@@ -121,6 +121,17 @@ Validación realizada:
 2. **MariaDB aislada:** instalación desde cero (35 migraciones), renombre y reversión. Se verificaron nombres y reglas de las claves foráneas nuevas, además de `CASCADE` y `SET NULL` al borrar un instructor.
 3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-instructor-id.sql`, migración aplicada a `cad` y verificación de columnas y claves foráneas.
 4. **Suite:** 39 pruebas y 1029 aserciones aprobadas en base de datos y rutas.
+
+## Cuarto cambio de negocio (lote 3)
+
+Aprobado por el usuario: `registrocapacitacionesext.status` → `comentario_revision`, conservando `varchar(255) NULL`, valores y la columna `estado` como estado de revisión. Se agregó la migración `2026_12_07_000300_rename_status_to_comentario_revision.php` y se actualizaron modelo, controlador de capacitación externa, vista de revisión y seeder de demostración. No participa en PDF, QR ni verificación pública.
+
+Validación realizada:
+
+1. **SQLite aislada:** `ComentarioRevisionTest` comprueba renombre, reversión, valores, nulos y `$fillable`; `ComentarioRevisionHttpTest` guarda un comentario y rechaza una capacitación conservando el comentario y limpiando el folio.
+2. **MariaDB aislada:** instalación desde cero (36 migraciones), renombre y reversión con valores y nulos. Se conservaron `varchar(255)`, nulabilidad y valor predeterminado.
+3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-comentario.sql`, migración aplicada a `cad` y verificación de la columna nueva.
+4. **Suite:** 43 pruebas y 1049 aserciones aprobadas en base de datos y rutas.
 
 **Lote 2b aplicado:** la clase `Instructore` se renombró a `Instructor` en archivo, imports, relaciones Eloquent y pruebas; el modelo declara `$table = 'instructores'` para no alterar la tabla física ni la base de datos. Los textos de interfaz que dicen «Instructores» no se tocaron y la suite de base de datos y rutas sigue en verde.
 
