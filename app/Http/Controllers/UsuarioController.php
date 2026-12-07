@@ -16,14 +16,24 @@ use Illuminate\Support\Facades\Redirect;
 
 class UsuarioController extends Controller
 {
-    public function redirectEditLegacy(string $id)
+    public function redirectEditLegacy(string $id, \Illuminate\Http\Request $request)
     {
-        return redirect()->route('usuarios.edit', ['usuario' => $id], 301)->withQueryString();
+        $destino = route('usuarios.edit', ['usuario' => $id]);
+        if ($request->getQueryString()) {
+            $destino .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($destino, 301);
     }
 
-    public function redirectShowLegacy(string $id)
+    public function redirectShowLegacy(string $id, \Illuminate\Http\Request $request)
     {
-        return redirect()->route('usuarios.show', ['usuario' => $id], 301)->withQueryString();
+        $destino = route('usuarios.show', ['usuario' => $id]);
+        if ($request->getQueryString()) {
+            $destino .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($destino, 301);
     }
 
     /**

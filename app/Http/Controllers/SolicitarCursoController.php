@@ -11,24 +11,44 @@ use Illuminate\Support\Facades\Auth;
 
 class SolicitarCursoController extends Controller
 {
-    public function redirectAdminLegacy()
+    public function redirectAdminLegacy(\Illuminate\Http\Request $request)
     {
-        return redirect()->route('solicitudes.index', [], 301)->withQueryString();
+        $destino = route('solicitudes.index');
+        if ($request->getQueryString()) {
+            $destino .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($destino, 301);
     }
 
-    public function redirectShowLegacy(string $solicitud)
+    public function redirectShowLegacy(string $solicitud, \Illuminate\Http\Request $request)
     {
-        return redirect()->route('solicitudes.show', ['solicitud' => $solicitud], 301)->withQueryString();
+        $destino = route('solicitudes.show', ['solicitud' => $solicitud]);
+        if ($request->getQueryString()) {
+            $destino .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($destino, 301);
     }
 
-    public function redirectCreateLegacy()
+    public function redirectCreateLegacy(\Illuminate\Http\Request $request)
     {
-        return redirect()->route('solicitudes.create', [], 301)->withQueryString();
+        $destino = route('solicitudes.create');
+        if ($request->getQueryString()) {
+            $destino .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($destino, 301);
     }
 
-    public function redirectOwnLegacy()
+    public function redirectOwnLegacy(\Illuminate\Http\Request $request)
     {
-        return redirect()->route('solicitudes.propias.index', [], 301)->withQueryString();
+        $destino = route('solicitudes.propias.index');
+        if ($request->getQueryString()) {
+            $destino .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($destino, 301);
     }
 
     /**
