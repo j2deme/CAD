@@ -5,7 +5,7 @@ namespace Tests\Feature\BaseDatos;
 use App\Models\Curso;
 use App\Models\Departamento;
 use App\Models\Diplomado;
-use App\Models\Instructore;
+use App\Models\Instructor;
 use App\Models\Modulo;
 use App\Models\Periodo;
 use App\Models\Role;
@@ -25,7 +25,7 @@ class InstructorIdHttpTest extends TestCase
     public function test_un_instructor_ve_los_cursos_asociados(): void
     {
         $usuario = $this->usuarioConRol(Role::INSTRUCTOR, 'instructor-http');
-        $instructor = Instructore::create(['user_id' => $usuario->id, 'cvu' => 'CVU-HTTP']);
+        $instructor = Instructor::create(['user_id' => $usuario->id, 'cvu' => 'CVU-HTTP']);
 
         $departamento = Departamento::create(['nombre' => 'Sistemas']);
         $periodo = Periodo::create(['periodo' => '2026-1', 'anio' => 2026, 'trimestre' => 1]);
@@ -58,7 +58,7 @@ class InstructorIdHttpTest extends TestCase
     {
         $admin = $this->usuarioConRol(Role::ADMIN, 'admin-modulo');
         $usuarioInstructor = $this->usuarioConRol(Role::INSTRUCTOR, 'instructor-modulo');
-        $instructor = Instructore::create(['user_id' => $usuarioInstructor->id, 'cvu' => 'CVU-MOD']);
+        $instructor = Instructor::create(['user_id' => $usuarioInstructor->id, 'cvu' => 'CVU-MOD']);
 
         $diplomado = Diplomado::create([
             'nombre' => 'Diplomado de auditoría',

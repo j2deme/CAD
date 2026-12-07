@@ -4,7 +4,7 @@ namespace Tests\Feature\BaseDatos;
 
 use App\Models\Curso;
 use App\Models\Diplomado;
-use App\Models\Instructore;
+use App\Models\Instructor;
 use App\Models\Modulo;
 use App\Models\solicitud_instructore;
 use Illuminate\Database\Schema\Blueprint;
@@ -96,11 +96,12 @@ class InstructorIdTest extends TestCase
 
     public function test_las_relaciones_eloquent_apuntan_a_la_columna_nueva(): void
     {
-        $this->assertSame('instructor_id', (new Modulo())->instructore()->getForeignKeyName());
-        $this->assertSame('instructor_id', (new Instructore())->modulos()->getForeignKeyName());
-        $this->assertSame('instructor_id', (new Instructore())->solicitudInstructores()->getForeignKeyName());
+        $this->assertSame('instructores', (new Instructor())->getTable());
+        $this->assertSame('instructor_id', (new Modulo())->instructor()->getForeignKeyName());
+        $this->assertSame('instructor_id', (new Instructor())->modulos()->getForeignKeyName());
+        $this->assertSame('instructor_id', (new Instructor())->solicitudInstructores()->getForeignKeyName());
         $this->assertSame('instructor_id', (new Curso())->instructores()->getRelatedPivotKeyName());
-        $this->assertSame('instructor_id', (new Diplomado())->instructore()->getRelatedPivotKeyName());
-        $this->assertSame('instructor_id', (new solicitud_instructore())->instructore()->getForeignKeyName());
+        $this->assertSame('instructor_id', (new Diplomado())->instructor()->getRelatedPivotKeyName());
+        $this->assertSame('instructor_id', (new solicitud_instructore())->instructor()->getForeignKeyName());
     }
 }
