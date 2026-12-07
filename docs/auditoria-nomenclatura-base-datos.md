@@ -52,7 +52,7 @@ Este índice contiene **todas las columnas del esquema real**, agrupadas por tab
 
 1. En `registrocapacitacionesext`, `estado` contiene el estado de revisión (`pendiente`, `rechazado`, `validado`), mientras `status` se usa para el comentario. No son equivalentes; proponer `comentario_revision` para `status`, sin fusionarlos.
 2. **Aplicado:** `cursos.fdi` y `cursos.fdf` se renombraron a `fecha_inicio` y `fecha_termino`, conservando `date NOT NULL`, valores y comportamiento; se actualizaron controladores, vistas, PDF, verificación pública, seeders y pruebas. `cursos.no_registro` y los `numero_registro` de constancias siguen pendientes de distinguir por significado antes de homogeneizar.
-3. **Aplicado:** `instructore_id` se renombró a `instructor_id` en `cursos_instructores`, `modulos` y `solicitud_instructores`, con claves foráneas nuevas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). Las relaciones Eloquent y consultas ya usan el nombre nuevo. La clase `Instructore` conserva su nombre; su cambio es el lote 2b.
+3. **Aplicado:** `instructore_id` se renombró a `instructor_id` en `cursos_instructores`, `modulos` y `solicitud_instructores`, con claves foráneas nuevas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). Las relaciones Eloquent y consultas usan el nombre nuevo. La clase `Instructore` se renombró a `Instructor` en el lote 2b, con `$table = 'instructores'` explícito para conservar la tabla física.
 4. El modelo `Participante` declara `titulo` y `nivelestudios` como asignables, pero estas columnas no existen en `participantes`, ni en SQLite ni en MariaDB. `datos_generales` sí tiene `titulo` y `nivel_estudios`. No se encontraron usos actuales fuera del modelo; es un riesgo latente de asignación masiva.
 5. El modelo `cursos_instructore` declara `ficha_tecnica` como asignable, pero esa columna no existe en `cursos_instructores`, ni en SQLite ni en MariaDB; `cursos` sí tiene `ficha_tecnica`. El flujo de carga actual escribe en `Curso`, no en el pivote; es un riesgo latente.
 6. `users.nombre` y `datos_generales.nombre`, así como datos repetidos entre perfiles, requieren análisis semántico y de uso: **no se declaran duplicados eliminables** por compartir nombre.
@@ -85,7 +85,7 @@ Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas,
 | Modelos y columnas divergentes | **Resuelto** | Se retiraron `titulo`/`nivelestudios` de `Participante` y `ficha_tecnica` de `cursos_instructore`; una prueba recorre todos los modelos y exige que sus atributos asignables existan en la base. |
 | Estado frente a comentario | Alta | `estado`, `estatus` y `status` no son equivalentes. Documentar valores por tabla y proteger reglas existentes. |
 | Seeders y demostración | Media/alta | `DemoSeeder` y `CursoSeeder` usan nombres físicos actuales. Actualizar con los lotes y comprobar generación aislada. |
-| Convenciones Eloquent y PSR-4 | Media/alta | Clases como `Instructore`, `dnc` y `cursos_participante` y referencias con diferentes mayúsculas deben revisarse en Linux sensible a mayúsculas. |
+| Convenciones Eloquent y PSR-4 | Media/alta | `Instructor` ya respeta la convención; quedan clases como `dnc` y `cursos_participante` y referencias con diferentes mayúsculas que deben revisarse en Linux sensible a mayúsculas. |
 | Tablas pivote e integridad | Media | MariaDB confirma que `user_roles`, `cursos_participantes` y `cursos_instructores` solo tienen clave primaria e índices de clave foránea, sin unicidad de pares. Confirmar reglas de negocio antes de proponer restricciones. |
 | Datos personales | Alta operativa | `datos_generales` y capacitación externa incluyen identificadores y datos personales. No publicar volcados ni incluir registros reales en fixtures o logs. |
 
@@ -96,4 +96,4 @@ Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas,
 - **Resuelto:** SQLite no exponía cuatro claves foráneas añadidas por `2026_12_01_100300_add_diplomado_columns_to_solicitud_tables.php`; MariaDB las materializa correctamente con `SET NULL`. No es un defecto del esquema.
 - Acordar convenciones y estrategia de migración en [plan-estandarizacion-base-datos.md](plan-estandarizacion-base-datos.md).
 - Resolver y probar la autorización de aliases de cursos; no declarar cerrado ese lote por la suite de rutas existente.
-- **Lote 2b pendiente:** renombrar la clase `Instructore` a `Instructor` y revisar textos de interfaz que dicen «Instructores» sin reemplazo ciego.
+- **Lote 2b aplicado:** la clase `Instructore` se renombró a `Instructor` (archivo, imports, relaciones Eloquent y pruebas) y declara `$table = 'instructores'`. No se reemplazaron textos de interfaz que dicen «Instructores».

@@ -156,6 +156,6 @@
 - `registrocapacitacionesext` convive con `estado` (revisión, `varchar(255)`, predeterminado `pendiente`) y `status` (texto/comentario, nullable). Son conceptos distintos; no deben fusionarse sin decisión funcional.
 - `cursos.estado_calificacion` es `varchar(255)` con predeterminado `'0'`: modela un estado como texto. Revisar si corresponde a un catálogo o a un booleano antes de cambiar tipo.
 - `datos_generales.horas`, `participantes.horas` y `cursos.duracion` usan tipos distintos (`varchar` frente a `int`) para una noción parecida. No son equivalentes automáticamente.
-- `cursos_instructores`, `modulos` y `solicitud_instructores` usan `instructor_id` con claves foráneas renombradas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). La clase PHP sigue llamándose `Instructore`; su renombre es el lote 2b.
+- `cursos_instructores`, `modulos` y `solicitud_instructores` usan `instructor_id` con claves foráneas renombradas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). La clase PHP `Instructor` declara `$table = 'instructores'`; el nombre físico de la tabla no cambia.
 - `cursos.fecha_inicio` y `fecha_termino` son `date NOT NULL`; sustituyeron a `fdi`/`fdf` el 2026-12-07 conservando valores y tipo.
 - `cursos.no_registro` y `numero_registro` en tablas de relación participan en folios y constancias; se consideran contratos externos hasta verificar su uso en PDF y QR.
