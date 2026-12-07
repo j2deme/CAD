@@ -2,7 +2,7 @@
 
 **Fuente:** esquema real de la base `cad` en MariaDB 11.8.9-MariaDB, capturado el 2026-12-07. **Autoritativo** para tipos, nulabilidad, valores predeterminados, índices y claves foráneas; complementa [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md).
 
-**Alcance:** 24 tablas, 237 columnas, 31 claves foráneas y 34 migraciones aplicadas, incluidas las estandarizaciones `datos_generales.telefono_institucional` y `cursos.fecha_inicio`/`fecha_termino`. Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
+**Alcance:** 24 tablas, 237 columnas, 31 claves foráneas y 35 migraciones aplicadas. Estandarizaciones aplicadas: `telefono_institucional`, `cursos.fecha_inicio`/`fecha_termino` e `instructor_id`. Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
 
 **Lectura:** `columna:tipo` indica `NOT NULL`; `columna:tipo?` indica que admite `NULL`; `=valor` es el valor predeterminado. Los tipos son los reportados por `information_schema`, no una propuesta de diseño.
 
@@ -76,9 +76,9 @@
 
 ### `cursos_instructores`
 
-- **Columnas:** `id:bigint(20) unsigned`, `curso_id:bigint(20) unsigned`, `instructore_id:bigint(20) unsigned`, `created_at:timestamp?`, `updated_at:timestamp?`, `numero_registro:varchar(255)?`
-- **Claves foráneas:** `curso_id` → `cursos.id` (DELETE CASCADE, UPDATE RESTRICT); `instructore_id` → `instructores.id` (DELETE CASCADE, UPDATE RESTRICT)
-- **Índices:** `cursos_instructores_curso_id_foreign` (curso_id); `cursos_instructores_instructore_id_foreign` (instructore_id)
+- **Columnas:** `id:bigint(20) unsigned`, `curso_id:bigint(20) unsigned`, `instructor_id:bigint(20) unsigned`, `created_at:timestamp?`, `updated_at:timestamp?`, `numero_registro:varchar(255)?`
+- **Claves foráneas:** `curso_id` → `cursos.id` (DELETE CASCADE, UPDATE RESTRICT); `instructor_id` → `instructores.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `cursos_instructores_curso_id_foreign` (curso_id); `cursos_instructores_instructor_id_foreign` (instructor_id)
 
 ### `dncs`
 
@@ -106,9 +106,9 @@
 
 ### `modulos`
 
-- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned`, `instructore_id:bigint(20) unsigned?`, `numero:int(10) unsigned`, `nombre:varchar(255)`, `fecha_inicio:date`, `fecha_termino:date`, `duracion:int(10) unsigned?`, `created_at:timestamp?`, `updated_at:timestamp?`
-- **Claves foráneas:** `diplomado_id` → `diplomados.id` (DELETE CASCADE, UPDATE RESTRICT); `instructore_id` → `instructores.id` (DELETE SET NULL, UPDATE RESTRICT)
-- **Índices:** UNIQUE `modulos_diplomado_id_numero_unique` (diplomado_id, numero); `modulos_instructore_id_foreign` (instructore_id)
+- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned`, `instructor_id:bigint(20) unsigned?`, `numero:int(10) unsigned`, `nombre:varchar(255)`, `fecha_inicio:date`, `fecha_termino:date`, `duracion:int(10) unsigned?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `diplomado_id` → `diplomados.id` (DELETE CASCADE, UPDATE RESTRICT); `instructor_id` → `instructores.id` (DELETE SET NULL, UPDATE RESTRICT)
+- **Índices:** UNIQUE `modulos_diplomado_id_numero_unique` (diplomado_id, numero); `modulos_instructor_id_foreign` (instructor_id)
 
 ### `calificacion_modulos`
 
@@ -124,9 +124,9 @@
 
 ### `solicitud_instructores`
 
-- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned?`, `instructore_id:bigint(20) unsigned?`, `estatus:tinyint(3) unsigned`=`0`, `carta_terminacion:varchar(255)?`, `numero_registro:varchar(255)?`, `user_id:bigint(20) unsigned?`, `curso_id:bigint(20) unsigned?`, `status:varchar(255)?`, `comentarios:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
-- **Claves foráneas:** `curso_id` → `cursos.id` (DELETE SET NULL, UPDATE RESTRICT); `diplomado_id` → `diplomados.id` (DELETE SET NULL, UPDATE RESTRICT); `instructore_id` → `instructores.id` (DELETE SET NULL, UPDATE RESTRICT); `user_id` → `users.id` (DELETE SET NULL, UPDATE RESTRICT)
-- **Índices:** `solicitud_instructores_curso_id_foreign` (curso_id); `solicitud_instructores_diplomado_id_foreign` (diplomado_id); `solicitud_instructores_instructore_id_foreign` (instructore_id); `solicitud_instructores_user_id_foreign` (user_id)
+- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned?`, `instructor_id:bigint(20) unsigned?`, `estatus:tinyint(3) unsigned`=`0`, `carta_terminacion:varchar(255)?`, `numero_registro:varchar(255)?`, `user_id:bigint(20) unsigned?`, `curso_id:bigint(20) unsigned?`, `status:varchar(255)?`, `comentarios:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `curso_id` → `cursos.id` (DELETE SET NULL, UPDATE RESTRICT); `diplomado_id` → `diplomados.id` (DELETE SET NULL, UPDATE RESTRICT); `instructor_id` → `instructores.id` (DELETE SET NULL, UPDATE RESTRICT); `user_id` → `users.id` (DELETE SET NULL, UPDATE RESTRICT)
+- **Índices:** `solicitud_instructores_curso_id_foreign` (curso_id); `solicitud_instructores_diplomado_id_foreign` (diplomado_id); `solicitud_instructores_instructor_id_foreign` (instructor_id); `solicitud_instructores_user_id_foreign` (user_id)
 
 
 ## Infraestructura y framework
@@ -156,6 +156,6 @@
 - `registrocapacitacionesext` convive con `estado` (revisión, `varchar(255)`, predeterminado `pendiente`) y `status` (texto/comentario, nullable). Son conceptos distintos; no deben fusionarse sin decisión funcional.
 - `cursos.estado_calificacion` es `varchar(255)` con predeterminado `'0'`: modela un estado como texto. Revisar si corresponde a un catálogo o a un booleano antes de cambiar tipo.
 - `datos_generales.horas`, `participantes.horas` y `cursos.duracion` usan tipos distintos (`varchar` frente a `int`) para una noción parecida. No son equivalentes automáticamente.
-- `cursos_instructores`, `modulos`, `solicitud_docentes` y `solicitud_instructores` usan `instructore_id`; el renombre a `instructor_id` requiere ajustar restricciones, modelos y consultas en conjunto.
+- `cursos_instructores`, `modulos` y `solicitud_instructores` usan `instructor_id` con claves foráneas renombradas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). La clase PHP sigue llamándose `Instructore`; su renombre es el lote 2b.
 - `cursos.fecha_inicio` y `fecha_termino` son `date NOT NULL`; sustituyeron a `fdi`/`fdf` el 2026-12-07 conservando valores y tipo.
 - `cursos.no_registro` y `numero_registro` en tablas de relación participan en folios y constancias; se consideran contratos externos hasta verificar su uso en PDF y QR.

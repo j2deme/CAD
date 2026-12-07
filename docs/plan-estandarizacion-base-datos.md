@@ -1,6 +1,6 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; dos cambios aplicados y validados en SQLite y MariaDB. Revisión de los siguientes lotes pendiente.
+**Estado:** estrategia general aprobada; tres cambios aplicados y validados en SQLite y MariaDB. El renombre de la clase `Instructore` (lote 2b) y los siguientes lotes siguen pendientes.
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -37,7 +37,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 | `registrocapacitacionesext.status` | `comentario_revision` | Alto | Hoy almacena comentarios; `estado` es otra columna. |
 | `cursos.fdi` / `cursos.fdf` | `fecha_inicio` / `fecha_termino` | **Aplicado** | Renombre validado en SQLite y MariaDB; controladores, vistas, PDF, verificación, seeders y pruebas actualizados. |
 | `cursos.no_registro` | Por definir | Alto | Aclarar si es folio del curso o de documento antes de elegir nombre. |
-| `instructore_id` en tres tablas | `instructor_id` | Alto | Ajustar modelo `Instructore`, relaciones, consultas y claves foráneas de cada tabla. |
+| `instructore_id` en tres tablas | `instructor_id` | **Aplicado (2a)** | Columnas, claves foráneas, relaciones y consultas actualizadas. La clase `Instructore` queda para 2b. |
 | `Instructore` | `Instructor` | Alto | Clase/archivo, imports, relaciones Eloquent y carga PSR-4 sensible a mayúsculas. |
 | `cursos_participante` / `cursos_instructore` | `InscripcionCurso` / `CursoInstructor` | Alto | Propuestas de modelo, no suponen cambiar aún las tablas físicas. |
 | `dnc` y `dncs` | `SolicitudCurso` / `solicitudes_curso` | Alto | Confirmar que DNC sea siempre solicitud individual antes de cambiar semántica. |
@@ -110,6 +110,19 @@ Validación realizada:
 2. **MariaDB aislada:** instalación desde cero (34 migraciones), renombre con datos y reversión; se conservaron `date`, `NOT NULL` y los valores `2026-01-12`/`2026-01-16`.
 3. **Base local:** respaldo de esquema en `/tmp/opencode/cad-schema-before-fechas.sql`, migración aplicada a `cad` y verificación de columnas. `route:cache` y `route:clear` funcionan.
 4. **Suite:** 34 pruebas y 997 aserciones aprobadas en base de datos y rutas.
+
+## Tercer cambio de negocio (lote 2a)
+
+Aprobado por el usuario: `instructore_id` → `instructor_id` en `cursos_instructores`, `modulos` y `solicitud_instructores`, conservando la clase `Instructore` para el lote 2b. Se agregó la migración `2026_12_07_000200_rename_instructore_id_to_instructor_id.php`, que también renombra las claves foráneas para evitar nombres obsoletos (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). Se actualizaron modelos, relaciones Eloquent, controladores, seeder y vista de módulos.
+
+Validación realizada:
+
+1. **SQLite aislada:** `InstructorIdTest` comprueba renombre, reversión, valores y que las relaciones apunten a `instructor_id`; `InstructorIdHttpTest` abre el listado de cursos del instructor y la edición de módulo con el instructor asociado.
+2. **MariaDB aislada:** instalación desde cero (35 migraciones), renombre y reversión. Se verificaron nombres y reglas de las claves foráneas nuevas, además de `CASCADE` y `SET NULL` al borrar un instructor.
+3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-instructor-id.sql`, migración aplicada a `cad` y verificación de columnas y claves foráneas.
+4. **Suite:** 39 pruebas y 1029 aserciones aprobadas en base de datos y rutas.
+
+**Pendiente del lote 2b:** renombrar la clase `Instructore` a `Instructor` y revisar los textos de interfaz que dicen «Instructores», sin reemplazo ciego.
 
 ## Criterio de aceptación global
 
