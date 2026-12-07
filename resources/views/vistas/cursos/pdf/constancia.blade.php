@@ -251,9 +251,9 @@
                 {{ $instructorCurso->user->datos_generales->apellido_paterno ?? '' }}
                 {{ $instructorCurso->user->datos_generales->apellido_materno ?? '' }}@if(!$loop->last), @endif
             @endforeach
-            del {{ \Carbon\Carbon::parse($curso->fdi)->format('d') }} de {{ \Carbon\Carbon::parse($curso->fdi)->translatedFormat('F') }}
-            al {{ \Carbon\Carbon::parse($curso->fdf)->format('d') }} de {{ \Carbon\Carbon::parse($curso->fdf)->translatedFormat('F') }}
-            del {{ \Carbon\Carbon::parse($curso->fdi)->format('Y') }},
+            del {{ \Carbon\Carbon::parse($curso->fecha_inicio)->format('d') }} de {{ \Carbon\Carbon::parse($curso->fecha_inicio)->translatedFormat('F') }}
+            al {{ \Carbon\Carbon::parse($curso->fecha_termino)->format('d') }} de {{ \Carbon\Carbon::parse($curso->fecha_termino)->translatedFormat('F') }}
+            del {{ \Carbon\Carbon::parse($curso->fecha_inicio)->format('Y') }},
             con una duración de {{ $curso->duracion }} horas, con la modalidad {{ strtoupper($curso->modalidad) }},
             realizado en {{ strtoupper($curso->lugar) }}, en el departamento de {{ strtoupper($curso->departamento->nombre) }}@if($tipoUsuario === 'Participante' && isset($calificacion)), con la calificación obtenida de {{ $calificacion }}@endif.
         </p>

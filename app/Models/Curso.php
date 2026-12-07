@@ -14,8 +14,8 @@ class Curso extends Model
     protected $fillable = [
         'departamento_id',
         'nombre',
-        'fdi',
-        'fdf',
+        'fecha_inicio',
+        'fecha_termino',
         'objetivo',
         'modalidad',
         'lugar',

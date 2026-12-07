@@ -112,8 +112,8 @@ class VerificacionPublicaController extends Controller
             }
 
             // Generar descripción completa como en la constancia
-            $fechaInicio = Carbon::parse($curso->fdi);
-            $fechaFin = Carbon::parse($curso->fdf);
+            $fechaInicio = Carbon::parse($curso->fecha_inicio);
+            $fechaFin = Carbon::parse($curso->fecha_termino);
 
             $descripcionCompleta = "POR PARTICIPAR Y ACREDITAR SATISFACTORIAMENTE EL CURSO DE CAPACITACIÓN \"" .
                 strtoupper($curso->nombre) . "\" IMPARTIDO POR " .
@@ -137,8 +137,8 @@ class VerificacionPublicaController extends Controller
                 'lugar' => $curso->lugar ?? 'Sin lugar',
                 'fecha_emision' => Carbon::now(),
                 'departamento' => $curso->departamento->nombre ?? 'Sin departamento',
-                'fecha_inicio' => $curso->fdi ?? null,
-                'fecha_termino' => $curso->fdf ?? null,
+                'fecha_inicio' => $curso->fecha_inicio ?? null,
+                'fecha_termino' => $curso->fecha_termino ?? null,
                 'calificacion' => $participante->calificacion,
                 'instructores' => $nombresInstructores
             ];            return view('verificacion.documento', [
@@ -185,16 +185,16 @@ class VerificacionPublicaController extends Controller
                 'nombre_completo' => $nombreInstructor,
                 'nombre_programa' => $instructor['curso']->nombre,
                 'descripcion' => 'Por impartir el curso de capacitación "' . strtoupper($instructor['curso']->nombre) . '" del ' .
-                               \Carbon\Carbon::parse($instructor['curso']->fdi)->format('d') . ' de ' . \Carbon\Carbon::parse($instructor['curso']->fdi)->translatedFormat('F') .
-                               ' al ' . \Carbon\Carbon::parse($instructor['curso']->fdf)->format('d') . ' de ' . \Carbon\Carbon::parse($instructor['curso']->fdf)->translatedFormat('F') .
-                               ' del ' . \Carbon\Carbon::parse($instructor['curso']->fdi)->format('Y') . ', con una duración de ' . $instructor['curso']->duracion . ' horas.',
+                               \Carbon\Carbon::parse($instructor['curso']->fecha_inicio)->format('d') . ' de ' . \Carbon\Carbon::parse($instructor['curso']->fecha_inicio)->translatedFormat('F') .
+                               ' al ' . \Carbon\Carbon::parse($instructor['curso']->fecha_termino)->format('d') . ' de ' . \Carbon\Carbon::parse($instructor['curso']->fecha_termino)->translatedFormat('F') .
+                               ' del ' . \Carbon\Carbon::parse($instructor['curso']->fecha_inicio)->format('Y') . ', con una duración de ' . $instructor['curso']->duracion . ' horas.',
                 'horas' => $instructor['curso']->duracion,
                 'modalidad' => $instructor['curso']->modalidad,
                 'lugar' => $instructor['curso']->lugar,
                 'fecha_emision' => Carbon::now(),
                 'departamento' => $instructor['curso']->departamento->nombre ?? 'Sin departamento',
-                'fecha_inicio' => $instructor['curso']->fdi,
-                'fecha_termino' => $instructor['curso']->fdf,
+                'fecha_inicio' => $instructor['curso']->fecha_inicio,
+                'fecha_termino' => $instructor['curso']->fecha_termino,
             ];
 
             return view('verificacion.documento', [
@@ -624,8 +624,8 @@ class VerificacionPublicaController extends Controller
                 'cursos.duracion',
                 'cursos.modalidad',
                 'cursos.lugar',
-                'cursos.fdi',
-                'cursos.fdf',
+                'cursos.fecha_inicio',
+                'cursos.fecha_termino',
                 'datos_generales.nombre as instructor_nombre',
                 'datos_generales.apellido_paterno',
                 'datos_generales.apellido_materno',
@@ -641,8 +641,8 @@ class VerificacionPublicaController extends Controller
                 'duracion' => $cursoInstructor->duracion,
                 'modalidad' => $cursoInstructor->modalidad,
                 'lugar' => $cursoInstructor->lugar,
-                'fdi' => $cursoInstructor->fdi,
-                'fdf' => $cursoInstructor->fdf,
+                'fecha_inicio' => $cursoInstructor->fecha_inicio,
+                'fecha_termino' => $cursoInstructor->fecha_termino,
                 'departamento' => (object) [
                     'nombre' => $cursoInstructor->departamento_nombre
                 ]
@@ -687,8 +687,8 @@ class VerificacionPublicaController extends Controller
                     'cursos.duracion',
                     'cursos.modalidad',
                     'cursos.lugar',
-                    'cursos.fdi',
-                    'cursos.fdf',
+                    'cursos.fecha_inicio',
+                    'cursos.fecha_termino',
                     'datos_generales.nombre as instructor_nombre',
                     'datos_generales.apellido_paterno',
                     'datos_generales.apellido_materno',
@@ -703,8 +703,8 @@ class VerificacionPublicaController extends Controller
                     'duracion' => $cursoInstructor->duracion,
                     'modalidad' => $cursoInstructor->modalidad,
                     'lugar' => $cursoInstructor->lugar,
-                    'fdi' => $cursoInstructor->fdi,
-                    'fdf' => $cursoInstructor->fdf,
+                    'fecha_inicio' => $cursoInstructor->fecha_inicio,
+                    'fecha_termino' => $cursoInstructor->fecha_termino,
                     'departamento' => (object) [
                         'nombre' => $cursoInstructor->departamento_nombre
                     ]

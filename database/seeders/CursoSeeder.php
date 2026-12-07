@@ -160,14 +160,14 @@ class CursoSeeder extends Seeder
             }
             $periodo = Periodo::where('periodo', $curso['periodo'])->first();
 
-            $fdi = Carbon::now()->toDateString();
-            $fdf = Carbon::now()->addDays(intval($curso['duracion'] ?? 30))->toDateString();
+            $fecha_inicio = Carbon::now()->toDateString();
+            $fecha_termino = Carbon::now()->addDays(intval($curso['duracion'] ?? 30))->toDateString();
 
             $data = [
                 'departamento_id' => $departamento ? $departamento->id : null,
                 'nombre' => $curso['nombre'] ?? null,
-                'fdi' => $fdi,
-                'fdf' => $fdf,
+                'fecha_inicio' => $fecha_inicio,
+                'fecha_termino' => $fecha_termino,
                 'objetivo' => $curso['objetivo'] ?? '',
                 'modalidad' => $curso['modalidad'] ?? null,
                 'lugar' => $curso['sede'] ?? ($curso['lugar'] ?? null),

@@ -84,15 +84,15 @@
                             <tr class="hover:bg-gray-50">
                                 <td class="py-2 px-4 border-b border-gray-200 text-sm font-semibold text-blue-600">{{ $curso->nombre }}</td>
                                 <td class="py-2 px-4 border-b border-gray-200 text-sm text-center">
-                                    @if($curso->fdi)
-                                        {{ \Carbon\Carbon::parse($curso->fdi)->format('Y-m-d') }}
+                                    @if($curso->fecha_inicio)
+                                        {{ \Carbon\Carbon::parse($curso->fecha_inicio)->format('Y-m-d') }}
                                     @else
                                         -
                                     @endif
                                 </td>
                                 <td class="py-2 px-4 border-b border-gray-200 text-sm text-center">
-                                    @if($curso->fdf)
-                                        {{ \Carbon\Carbon::parse($curso->fdf)->format('Y-m-d') }}
+                                    @if($curso->fecha_termino)
+                                        {{ \Carbon\Carbon::parse($curso->fecha_termino)->format('Y-m-d') }}
                                     @else
                                         -
                                     @endif

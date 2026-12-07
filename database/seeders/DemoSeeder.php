@@ -124,8 +124,8 @@ class DemoSeeder extends Seeder
                 $cursoId = DB::table('cursos')->insertGetId([
                     'departamento_id' => $departamentoId,
                     'nombre' => 'Curso DEMO - Inducción a la Calidad',
-                    'fdi' => '2026-01-12',
-                    'fdf' => '2026-01-16',
+                    'fecha_inicio' => '2026-01-12',
+                    'fecha_termino' => '2026-01-16',
                     'objetivo' => 'Registro de demostración para presentar los flujos principales del sistema.',
                     'modalidad' => 'Presencial',
                     'lugar' => 'Aula DEMO',

@@ -165,12 +165,12 @@
 
                         <div class="info-item">
                             <span class="info-label">Fecha de inicio:</span>
-                            <span class="info-value">{{ $curso->fdi }}</span>
+                            <span class="info-value">{{ $curso->fecha_inicio }}</span>
                         </div>
 
                         <div class="info-item">
                             <span class="info-label">Fecha de terminación:</span>
-                            <span class="info-value">{{ $curso->fdf }}</span>
+                            <span class="info-value">{{ $curso->fecha_termino }}</span>
                         </div>
 
                         <div class="info-item">

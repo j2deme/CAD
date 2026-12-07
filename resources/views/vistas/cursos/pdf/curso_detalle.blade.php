@@ -37,8 +37,8 @@
 <body>
     <div class="header">
         <h2>Detalles del Curso: {{ $curso->nombre }}</h2>
-        <p><strong>Fecha de Inicio:</strong> {{ $curso->fdi }}</p>
-        <p><strong>Fecha Final:</strong> {{ $curso->fdf }}</p>
+        <p><strong>Fecha de Inicio:</strong> {{ $curso->fecha_inicio }}</p>
+        <p><strong>Fecha Final:</strong> {{ $curso->fecha_termino }}</p>
         <p><strong>Duración:</strong> {{ $curso->duracion }} horas</p>
     </div>
     <table class="table">

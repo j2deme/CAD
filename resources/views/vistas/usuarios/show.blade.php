@@ -299,8 +299,8 @@
                     @forelse ($cursos as $curso)
                         <tr class="align-middle">
                             <td class="text-center">{{ $curso->curso->nombre }}</td>
-                            <td class="text-center">{{ $curso->curso->fdi }}</td>
-                            <td class="text-center">{{ $curso->curso->fdf }}</td>
+                            <td class="text-center">{{ $curso->curso->fecha_inicio }}</td>
+                            <td class="text-center">{{ $curso->curso->fecha_termino }}</td>
                             <td class="text-center">{{ $curso->curso->clase }}</td>
                             <td class="text-center">
                                 @if ($curso->curso->es_tics)

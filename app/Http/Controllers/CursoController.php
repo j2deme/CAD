@@ -110,7 +110,7 @@ class CursoController extends Controller
     }
 
     // Ordenar y paginar resultados
-    $cursos = $query->orderByRaw("COALESCE(fdi, id) DESC")
+    $cursos = $query->orderByRaw("COALESCE(fecha_inicio, id) DESC")
                     ->paginate(10)
                     ->appends([
                         'q' => $search,
@@ -189,8 +189,8 @@ class CursoController extends Controller
         // Crear un nuevo curso y asignar los valores
         $curso = new Curso();
         $curso->nombre = $request->nombre;
-        $curso->fdi = $request->fecha_inicio;
-        $curso->fdf = $request->fecha_final;
+        $curso->fecha_inicio = $request->fecha_inicio;
+        $curso->fecha_termino = $request->fecha_final;
         $curso->objetivo = $request->objetivo;
         $curso->modalidad = $request->modalidad;
         $curso->lugar = $request->lugar;
@@ -286,8 +286,8 @@ class CursoController extends Controller
         // Actualizar el curso con los datos proporcionados
         $curso->update([
             'nombre' => $request->nombre,
-            'fdi' => $request->fecha_inicio,
-            'fdf' => $request->fecha_final,
+            'fecha_inicio' => $request->fecha_inicio,
+            'fecha_termino' => $request->fecha_final,
             'departamento_id' => $request->departamento,
             'objetivo' => $request->objetivo,
             'modalidad' => $request->modalidad,

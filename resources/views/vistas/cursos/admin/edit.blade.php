@@ -53,14 +53,14 @@
             <div class="mt-4">
                 <x-input-label for="fecha_inicio" value="Fecha de inicio" />
                 <x-text-input id="fecha_inicio" name="fecha_inicio" type="date" class="mt-1 block w-full"
-                    value="{{ $curso->fdi }}" />
+                    value="{{ $curso->fecha_inicio }}" />
                 <x-input-error :messages="$errors->get('fecha_inicio')" class="mt-2" />
             </div>
             <!-- fecha final -->
             <div class="mt-4">
                 <x-input-label for="fecha_final" value="Fecha final" />
                 <x-text-input id="fecha_final" name="fecha_final" type="date" class="mt-1 block w-full"
-                    value="{{ $curso->fdf }}" />
+                    value="{{ $curso->fecha_termino }}" />
                 <x-input-error :messages="$errors->get('fecha_final')" class="mt-2" />
             </div>
             <!-- objetivo -->
