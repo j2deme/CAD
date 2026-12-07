@@ -302,7 +302,7 @@ class DemoSeeder extends Seeder
                 'created_at' => $ahora,
                 'updated_at' => $ahora,
             ];
-            DB::table('registrocapacitacionesext')->updateOrInsert(
+            DB::table('capacitaciones_externas')->updateOrInsert(
                 ['correo' => $comunExterna['correo'], 'nombre_capacitacion' => 'Capacitación externa DEMO validada'],
                 array_merge($comunExterna, [
                     'nombre_capacitacion' => 'Capacitación externa DEMO validada',
@@ -311,7 +311,7 @@ class DemoSeeder extends Seeder
                     'estado' => 'validado',
                 ])
             );
-            DB::table('registrocapacitacionesext')->updateOrInsert(
+            DB::table('capacitaciones_externas')->updateOrInsert(
                 ['correo' => $comunExterna['correo'], 'nombre_capacitacion' => 'Capacitación externa DEMO rechazada'],
                 array_merge($comunExterna, [
                     'nombre_capacitacion' => 'Capacitación externa DEMO rechazada',
@@ -320,7 +320,7 @@ class DemoSeeder extends Seeder
                     'estado' => 'rechazado',
                 ])
             );
-            DB::table('registrocapacitacionesext')->updateOrInsert(
+            DB::table('capacitaciones_externas')->updateOrInsert(
                 ['correo' => $comunExterna['correo'], 'nombre_capacitacion' => 'Capacitación externa DEMO pendiente'],
                 array_merge($comunExterna, [
                     'nombre_capacitacion' => 'Capacitación externa DEMO pendiente',

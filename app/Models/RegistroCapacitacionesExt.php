@@ -10,7 +10,7 @@ class RegistroCapacitacionesExt extends Model
     public const ESTADO_VALIDADO = 'validado';
     public const ESTADO_RECHAZADO = 'rechazado';
 
-    protected $table = 'registrocapacitacionesext';
+    protected $table = 'capacitaciones_externas';
 
     protected $fillable = [
         'correo',
