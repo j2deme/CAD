@@ -8,6 +8,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
+/**
+ * Prueba aislada de la migración 000300 sobre el nombre anterior de la tabla.
+ * El renombre de tabla e índice se prueba en CapacitacionesExternasTest.
+ */
 class ComentarioRevisionTest extends TestCase
 {
     private string $conexionOriginal;

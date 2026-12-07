@@ -36,7 +36,7 @@ class ComentarioRevisionHttpTest extends TestCase
             ])
             ->assertRedirect();
 
-        $this->assertDatabaseHas('registrocapacitacionesext', [
+        $this->assertDatabaseHas('capacitaciones_externas', [
             'id' => $capacitacion->id,
             'comentario_revision' => 'Falta evidencia legible.',
             'estado' => RegistroCapacitacionesExt::ESTADO_PENDIENTE,
@@ -60,7 +60,7 @@ class ComentarioRevisionHttpTest extends TestCase
             ])
             ->assertRedirect();
 
-        $this->assertDatabaseHas('registrocapacitacionesext', [
+        $this->assertDatabaseHas('capacitaciones_externas', [
             'id' => $capacitacion->id,
             'comentario_revision' => 'Documento ilegible.',
             'estado' => RegistroCapacitacionesExt::ESTADO_RECHAZADO,
