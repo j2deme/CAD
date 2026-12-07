@@ -1,0 +1,161 @@
+# Diccionario de datos (MySQL/MariaDB)
+
+**Fuente:** esquema real de la base `cad` en MariaDB 11.8.9-MariaDB, capturado el 2026-12-07. **Autoritativo** para tipos, nulabilidad, valores predeterminados, índices y claves foráneas; complementa [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md).
+
+**Alcance:** 24 tablas, 237 columnas, 31 claves foráneas y 33 migraciones aplicadas, incluida la primera estandarización (`datos_generales.telefono_institucional`). Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
+
+**Lectura:** `columna:tipo` indica `NOT NULL`; `columna:tipo?` indica que admite `NULL`; `=valor` es el valor predeterminado. Los tipos son los reportados por `information_schema`, no una propuesta de diseño.
+
+**Excepciones del framework:** las tablas y columnas de Laravel y sus paquetes (`users`, `password_reset_tokens`, `failed_jobs`, `personal_access_tokens`) se conservan sin renombrar. Las columnas de negocio añadidas a `users` se evalúan por separado.
+
+## Identidad y organización
+
+### `users`
+
+- **Columnas:** `id:bigint(20) unsigned`, `email:varchar(255)`, `nombre:varchar(255)?`, `password:varchar(255)`, `tipo:int(11)`, `estatus:tinyint(1)`=`1`, `remember_token:varchar(100)?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Índices:** UNIQUE `users_email_unique` (email)
+
+### `roles`
+
+- **Columnas:** `id:bigint(20) unsigned`, `nombre:varchar(255)`, `created_at:timestamp?`, `updated_at:timestamp?`
+
+### `user_roles`
+
+- **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned`, `role_id:bigint(20) unsigned`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `role_id` → `roles.id` (DELETE CASCADE, UPDATE RESTRICT); `user_id` → `users.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `user_roles_role_id_foreign` (role_id); `user_roles_user_id_foreign` (user_id)
+
+### `datos_generales`
+
+- **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned`, `departamento_id:bigint(20) unsigned?`, `nombre:varchar(255)`, `apellido_paterno:varchar(255)?`, `apellido_materno:varchar(255)?`, `correo_alternativo:varchar(255)?`, `fecha_nacimiento:date?`, `telefono_institucional:varchar(255)?`, `telefono:varchar(255)?`, `extension:varchar(255)?`, `nivel_estudios:varchar(255)?`, `puesto:varchar(255)?`, `horas:varchar(255)?`, `sexo:varchar(255)?`, `titulo:varchar(255)?`, `rfc:varchar(255)?`, `curp:varchar(255)?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `departamento_id` → `departamentos.id` (DELETE CASCADE, UPDATE RESTRICT); `user_id` → `users.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `datos_generales_departamento_id_foreign` (departamento_id); `datos_generales_user_id_foreign` (user_id)
+
+### `departamentos`
+
+- **Columnas:** `id:bigint(20) unsigned`, `nombre:varchar(255)`, `user_id:bigint(20) unsigned?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `user_id` → `users.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `departamentos_user_id_foreign` (user_id)
+
+### `historial_usuarios`
+
+- **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned`, `tipo:tinyint(4)`, `estatus:tinyint(4)`, `fecha_inicio:date`, `fecha_fin:date?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `user_id` → `users.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `historial_usuarios_user_id_foreign` (user_id)
+
+### `participantes`
+
+- **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned`, `plantel:varchar(255)`, `horas:varchar(255)`, `puesto:varchar(255)`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `user_id` → `users.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `participantes_user_id_foreign` (user_id)
+
+### `instructores`
+
+- **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned`, `cvu:varchar(255)?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `user_id` → `users.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `instructores_user_id_foreign` (user_id)
+
+
+## Cursos, solicitudes y encuestas
+
+### `periodos`
+
+- **Columnas:** `id:bigint(20) unsigned`, `periodo:varchar(255)`, `anio:int(11)`, `trimestre:int(11)`, `archivo_fondo:varchar(255)?`, `created_at:timestamp?`, `updated_at:timestamp?`
+
+### `cursos`
+
+- **Columnas:** `id:bigint(20) unsigned`, `departamento_id:bigint(20) unsigned`, `nombre:varchar(255)`, `fdi:date`, `fdf:date`, `objetivo:varchar(255)`, `modalidad:varchar(255)`, `lugar:varchar(255)`, `horario:varchar(255)`, `duracion:int(11)`, `no_registro:varchar(255)`, `periodo_id:bigint(20) unsigned`, `tipo:varchar(255)`, `es_tics:tinyint(1)?`, `es_tutorias:tinyint(1)?`, `clase:varchar(255)`, `limite_participantes:int(11)`, `estado_calificacion:varchar(255)`=`'0'`, `ficha_tecnica:varchar(255)?`, `estatus:tinyint(1)`=`1`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `departamento_id` → `departamentos.id` (DELETE CASCADE, UPDATE RESTRICT); `periodo_id` → `periodos.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `cursos_departamento_id_foreign` (departamento_id); `cursos_periodo_id_foreign` (periodo_id)
+
+### `cursos_participantes`
+
+- **Columnas:** `id:bigint(20) unsigned`, `participante_id:bigint(20) unsigned`, `curso_id:bigint(20) unsigned`, `acreditado:int(11)`=`0`, `calificacion:int(11)?`, `comentarios:varchar(255)?`, `numero_registro:varchar(255)?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `curso_id` → `cursos.id` (DELETE CASCADE, UPDATE RESTRICT); `participante_id` → `participantes.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `cursos_participantes_curso_id_foreign` (curso_id); `cursos_participantes_participante_id_foreign` (participante_id)
+
+### `cursos_instructores`
+
+- **Columnas:** `id:bigint(20) unsigned`, `curso_id:bigint(20) unsigned`, `instructore_id:bigint(20) unsigned`, `created_at:timestamp?`, `updated_at:timestamp?`, `numero_registro:varchar(255)?`
+- **Claves foráneas:** `curso_id` → `cursos.id` (DELETE CASCADE, UPDATE RESTRICT); `instructore_id` → `instructores.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `cursos_instructores_curso_id_foreign` (curso_id); `cursos_instructores_instructore_id_foreign` (instructore_id)
+
+### `dncs`
+
+- **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned`, `departamento_id:bigint(20) unsigned`, `nombre:varchar(255)`, `prioridad:varchar(255)`, `objetivo:varchar(255)`, `instructor_propuesto:varchar(255)`, `contacto_propuesto:varchar(255)`, `num_participantes:int(11)`, `origen:text`, `requerimientos:text`, `estatus:int(11)`=`0`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `departamento_id` → `departamentos.id` (DELETE CASCADE, UPDATE RESTRICT); `user_id` → `users.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `dncs_departamento_id_foreign` (departamento_id); `dncs_user_id_foreign` (user_id)
+
+### `encuestas`
+
+- **Columnas:** `id:bigint(20) unsigned`, `curso_id:bigint(20) unsigned`, `participante_id:bigint(20) unsigned`, `evento_expectativas:int(11)`, `evento_objetivo:int(11)`, `instructor_dudas:int(11)`, `contenidos_material:int(11)`, `contenidos_curso:int(11)`, `condiciones_adecuadas:int(11)`, `personal_organizador:int(11)`, `instructor_habilidad:int(11)`, `instructor_exposicion:int(11)`, `instructor_aclara:int(11)`, `competencias_desarrolladas:int(11)`, `competencias_adquiridas:int(11)`, `competencias_comprension:int(11)`, `participacion:tinyint(1)`, `comentario:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `curso_id` → `cursos.id` (DELETE CASCADE, UPDATE RESTRICT); `participante_id` → `participantes.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `encuestas_curso_id_foreign` (curso_id); `encuestas_participante_id_foreign` (participante_id)
+
+### `registrocapacitacionesext`
+
+- **Columnas:** `id:bigint(20) unsigned`, `correo:varchar(255)`, `nombre:varchar(255)`, `apellido_paterno:varchar(255)`, `apellido_materno:varchar(255)?`, `tipo_capacitacion:varchar(255)`, `nombre_capacitacion:varchar(255)`, `anio:year(4)`, `organismo:varchar(255)`, `horas:int(11)`, `evidencia:varchar(255)`, `status:varchar(255)?`, `fecha_inicio:date`, `fecha_termino:date`, `created_at:timestamp?`, `updated_at:timestamp?`, `folio:varchar(255)?`, `estado:varchar(20)`=`'pendiente'`
+- **Índices:** `registrocapacitacionesext_estado_index` (estado)
+
+
+## Diplomados y módulos
+
+### `diplomados`
+
+- **Columnas:** `id:bigint(20) unsigned`, `nombre:varchar(255)`, `objetivo:varchar(255)`, `tipo:varchar(255)`, `clase:varchar(255)`, `sede:varchar(255)`, `responsable:varchar(255)`, `correo_contacto:varchar(255)`, `inicio_oferta:date`, `termino_oferta:date`, `inicio_realizacion:date`, `termino_realizacion:date`, `created_at:timestamp?`, `updated_at:timestamp?`
+
+### `modulos`
+
+- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned`, `instructore_id:bigint(20) unsigned?`, `numero:int(10) unsigned`, `nombre:varchar(255)`, `fecha_inicio:date`, `fecha_termino:date`, `duracion:int(10) unsigned?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `diplomado_id` → `diplomados.id` (DELETE CASCADE, UPDATE RESTRICT); `instructore_id` → `instructores.id` (DELETE SET NULL, UPDATE RESTRICT)
+- **Índices:** UNIQUE `modulos_diplomado_id_numero_unique` (diplomado_id, numero); `modulos_instructore_id_foreign` (instructore_id)
+
+### `calificacion_modulos`
+
+- **Columnas:** `id:bigint(20) unsigned`, `participante_id:bigint(20) unsigned`, `modulo_id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned`, `calificacion:decimal(5,2)?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `diplomado_id` → `diplomados.id` (DELETE CASCADE, UPDATE RESTRICT); `modulo_id` → `modulos.id` (DELETE CASCADE, UPDATE RESTRICT); `participante_id` → `participantes.id` (DELETE CASCADE, UPDATE RESTRICT)
+- **Índices:** `calificacion_modulos_diplomado_id_foreign` (diplomado_id); `calificacion_modulos_modulo_id_foreign` (modulo_id); UNIQUE `calificacion_modulos_participante_id_modulo_id_unique` (participante_id, modulo_id)
+
+### `solicitud_docentes`
+
+- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned?`, `participante_id:bigint(20) unsigned?`, `estatus:tinyint(3) unsigned`=`0`, `carta_compromiso:varchar(255)?`, `numero_registro:varchar(255)?`, `user_id:bigint(20) unsigned?`, `curso_id:bigint(20) unsigned?`, `status:varchar(255)?`, `comentarios:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `curso_id` → `cursos.id` (DELETE SET NULL, UPDATE RESTRICT); `diplomado_id` → `diplomados.id` (DELETE SET NULL, UPDATE RESTRICT); `participante_id` → `participantes.id` (DELETE SET NULL, UPDATE RESTRICT); `user_id` → `users.id` (DELETE SET NULL, UPDATE RESTRICT)
+- **Índices:** `solicitud_docentes_curso_id_foreign` (curso_id); `solicitud_docentes_diplomado_id_foreign` (diplomado_id); `solicitud_docentes_participante_id_foreign` (participante_id); `solicitud_docentes_user_id_foreign` (user_id)
+
+### `solicitud_instructores`
+
+- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned?`, `instructore_id:bigint(20) unsigned?`, `estatus:tinyint(3) unsigned`=`0`, `carta_terminacion:varchar(255)?`, `numero_registro:varchar(255)?`, `user_id:bigint(20) unsigned?`, `curso_id:bigint(20) unsigned?`, `status:varchar(255)?`, `comentarios:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `curso_id` → `cursos.id` (DELETE SET NULL, UPDATE RESTRICT); `diplomado_id` → `diplomados.id` (DELETE SET NULL, UPDATE RESTRICT); `instructore_id` → `instructores.id` (DELETE SET NULL, UPDATE RESTRICT); `user_id` → `users.id` (DELETE SET NULL, UPDATE RESTRICT)
+- **Índices:** `solicitud_instructores_curso_id_foreign` (curso_id); `solicitud_instructores_diplomado_id_foreign` (diplomado_id); `solicitud_instructores_instructore_id_foreign` (instructore_id); `solicitud_instructores_user_id_foreign` (user_id)
+
+
+## Infraestructura y framework
+
+### `migrations`
+
+- **Columnas:** `id:int(10) unsigned`, `migration:varchar(255)`, `batch:int(11)`
+
+### `password_reset_tokens`
+
+- **Columnas:** `email:varchar(255)`, `token:varchar(255)`, `created_at:timestamp?`
+
+### `failed_jobs`
+
+- **Columnas:** `id:bigint(20) unsigned`, `uuid:varchar(255)`, `connection:text`, `queue:text`, `payload:longtext`, `exception:longtext`, `failed_at:timestamp`=`current_timestamp()`
+- **Índices:** UNIQUE `failed_jobs_uuid_unique` (uuid)
+
+### `personal_access_tokens`
+
+- **Columnas:** `id:bigint(20) unsigned`, `tokenable_type:varchar(255)`, `tokenable_id:bigint(20) unsigned`, `name:varchar(255)`, `token:varchar(64)`, `abilities:text?`, `last_used_at:timestamp?`, `expires_at:timestamp?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Índices:** `personal_access_tokens_tokenable_type_tokenable_id_index` (tokenable_type, tokenable_id); UNIQUE `personal_access_tokens_token_unique` (token)
+
+
+## Observaciones del esquema
+
+- `users.tipo` es `NOT NULL` y no tiene valor predeterminado: todo alta de usuario debe proporcionarlo. Verificar que registro y seeders lo cumplan.
+- `registrocapacitacionesext` convive con `estado` (revisión, `varchar(255)`, predeterminado `pendiente`) y `status` (texto/comentario, nullable). Son conceptos distintos; no deben fusionarse sin decisión funcional.
+- `cursos.estado_calificacion` es `varchar(255)` con predeterminado `'0'`: modela un estado como texto. Revisar si corresponde a un catálogo o a un booleano antes de cambiar tipo.
+- `datos_generales.horas`, `participantes.horas` y `cursos.duracion` usan tipos distintos (`varchar` frente a `int`) para una noción parecida. No son equivalentes automáticamente.
+- `cursos_instructores`, `modulos`, `solicitud_docentes` y `solicitud_instructores` usan `instructore_id`; el renombre a `instructor_id` requiere ajustar restricciones, modelos y consultas en conjunto.
+- `cursos.fdi`/`fdf` son `date`; su renombre a `fecha_inicio`/`fecha_termino` no cambia el tipo ni el formato de fecha.
+- `cursos.no_registro` y `numero_registro` en tablas de relación participan en folios y constancias; se consideran contratos externos hasta verificar su uso en PDF y QR.

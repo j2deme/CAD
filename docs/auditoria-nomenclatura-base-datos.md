@@ -1,0 +1,98 @@
+# Auditoría de nomenclatura y diccionario de base de datos
+
+**Corte:** 2026-12-07. **Estado:** diagnóstico validado contra MariaDB; primer renombre aplicado y probado. Los demás renombres siguen pendientes de aprobación.
+
+## Alcance y método
+
+Se aplicaron las 32 migraciones originales del repositorio a una conexión SQLite **vacía en memoria**, configurada explícitamente antes de ejecutarlas, sin `migrate:fresh` ni acceso a datos de la aplicación. Resultado: **24 tablas, 237 columnas y 27 claves foráneas observables en SQLite**.
+
+Posteriormente se conectó a la base local `cad` en **MariaDB 11.8.9** y se consultó `information_schema` en modo de solo lectura. Resultado: **24 tablas, 237 columnas, 31 claves foráneas y 32 migraciones aplicadas** en el corte inicial. Los nombres de tablas y columnas coinciden con la reconstrucción SQLite; las cuatro claves foráneas que SQLite no exponía (`solicitud_docentes.diplomado_id`, `solicitud_docentes.participante_id`, `solicitud_instructores.diplomado_id`, `solicitud_instructores.instructore_id`) **sí existen en MariaDB** y fueron confirmadas con sus reglas `SET NULL`.
+
+El [diccionario de datos MySQL](diccionario-datos.md) detalla tipos, nulabilidad, valores predeterminados, índices y claves foráneas reales. Es la fuente autoritativa del esquema; la reconstrucción SQLite se conserva como evidencia de que las migraciones generan los mismos nombres.
+
+El análisis de dependencias es estático y no demuestra ausencia de usos dinámicos, consultas fuera del repositorio, archivos generados o integraciones. Los significados de negocio no confirmados quedan indicados como tales.
+
+## Diccionario de datos: tablas de aplicación
+
+Este índice contiene **todas las columnas del esquema real**, agrupadas por tabla. `id`, `created_at` y `updated_at` se listan explícitamente. Refleja el estado posterior al primer renombre (`telefono_institucional`); tipos, nulabilidad, valores predeterminados e índices están en el [diccionario de datos MySQL](diccionario-datos.md). Un significado inferido no es una definición funcional aprobada.
+
+| Tabla actual | Propósito observado | Columnas reconstruidas |
+|---|---|---|
+| `users` | Cuenta y autenticación | `id`, `email`, `password`, `tipo`, `estatus`, `remember_token`, `created_at`, `updated_at`, `nombre` |
+| `roles` | Roles | `id`, `nombre`, `created_at`, `updated_at` |
+| `user_roles` | Relación entre cuenta y rol | `id`, `user_id`, `role_id`, `created_at`, `updated_at` |
+| `datos_generales` | Datos personales y adscripción de cuenta | `id`, `user_id`, `departamento_id`, `nombre`, `apellido_paterno`, `apellido_materno`, `correo_alternativo`, `fecha_nacimiento`, `telefono_institucional`, `telefono`, `extension`, `nivel_estudios`, `puesto`, `horas`, `sexo`, `titulo`, `rfc`, `curp`, `created_at`, `updated_at` |
+| `departamentos` | Departamentos y, opcionalmente, usuario asociado | `id`, `nombre`, `user_id`, `created_at`, `updated_at` |
+| `historial_usuarios` | Historial de tipo y estatus de cuenta | `id`, `user_id`, `tipo`, `estatus`, `fecha_inicio`, `fecha_fin`, `created_at`, `updated_at` |
+| `participantes` | Perfil de participante vinculado a cuenta | `id`, `user_id`, `plantel`, `horas`, `puesto`, `created_at`, `updated_at` |
+| `instructores` | Perfil de instructor vinculado a cuenta | `id`, `user_id`, `cvu`, `created_at`, `updated_at` |
+| `periodos` | Periodos de capacitación | `id`, `periodo`, `anio`, `trimestre`, `created_at`, `updated_at`, `archivo_fondo` |
+| `cursos` | Cursos internos | `id`, `departamento_id`, `nombre`, `fdi`, `fdf`, `objetivo`, `modalidad`, `lugar`, `horario`, `duracion`, `no_registro`, `periodo_id`, `tipo`, `es_tics`, `es_tutorias`, `clase`, `limite_participantes`, `estado_calificacion`, `ficha_tecnica`, `estatus`, `created_at`, `updated_at` |
+| `cursos_participantes` | Inscripciones y resultados de participantes en cursos | `id`, `participante_id`, `curso_id`, `acreditado`, `calificacion`, `comentarios`, `created_at`, `updated_at`, `numero_registro` |
+| `cursos_instructores` | Relación entre cursos e instructores | `id`, `curso_id`, `instructore_id`, `created_at`, `updated_at`, `numero_registro` |
+| `dncs` | Solicitudes DNC de cursos | `id`, `user_id`, `departamento_id`, `nombre`, `prioridad`, `objetivo`, `instructor_propuesto`, `contacto_propuesto`, `num_participantes`, `origen`, `requerimientos`, `estatus`, `created_at`, `updated_at` |
+| `encuestas` | Respuestas de participantes sobre cursos | `id`, `curso_id`, `participante_id`, `evento_expectativas`, `evento_objetivo`, `instructor_dudas`, `contenidos_material`, `contenidos_curso`, `condiciones_adecuadas`, `personal_organizador`, `instructor_habilidad`, `instructor_exposicion`, `instructor_aclara`, `competencias_desarrolladas`, `competencias_adquiridas`, `competencias_comprension`, `participacion`, `comentario`, `created_at`, `updated_at` |
+| `registrocapacitacionesext` | Registro y revisión de capacitación externa | `id`, `correo`, `nombre`, `apellido_paterno`, `apellido_materno`, `tipo_capacitacion`, `nombre_capacitacion`, `anio`, `organismo`, `horas`, `evidencia`, `status`, `fecha_inicio`, `fecha_termino`, `created_at`, `updated_at`, `folio`, `estado` |
+| `diplomados` | Oferta y realización de diplomados | `id`, `nombre`, `objetivo`, `tipo`, `clase`, `sede`, `responsable`, `correo_contacto`, `inicio_oferta`, `termino_oferta`, `inicio_realizacion`, `termino_realizacion`, `created_at`, `updated_at` |
+| `modulos` | Módulos de diplomado | `id`, `diplomado_id`, `instructore_id`, `numero`, `nombre`, `fecha_inicio`, `fecha_termino`, `duracion`, `created_at`, `updated_at` |
+| `calificacion_modulos` | Calificación de participante por módulo | `id`, `participante_id`, `modulo_id`, `diplomado_id`, `calificacion`, `created_at`, `updated_at` |
+| `solicitud_docentes` | Solicitudes asociadas a docentes/participantes; confirmar usos históricos | `id`, `user_id`, `curso_id`, `status`, `comentarios`, `created_at`, `updated_at`, `numero_registro`, `diplomado_id`, `participante_id`, `estatus`, `carta_compromiso` |
+| `solicitud_instructores` | Solicitudes asociadas a instructores; confirmar usos históricos | `id`, `user_id`, `curso_id`, `status`, `comentarios`, `created_at`, `updated_at`, `numero_registro`, `diplomado_id`, `instructore_id`, `estatus`, `carta_terminacion` |
+
+### Infraestructura y framework
+
+| Tabla | Columnas reconstruidas | Decisión preliminar |
+|---|---|---|
+| `migrations` | `id`, `migration`, `batch` | Conservar contrato de Laravel. |
+| `password_reset_tokens` | `email`, `token`, `created_at` | Conservar contrato de Laravel. |
+| `failed_jobs` | `id`, `uuid`, `connection`, `queue`, `payload`, `exception`, `failed_at` | Conservar contrato de Laravel. |
+| `personal_access_tokens` | `id`, `tokenable_type`, `tokenable_id`, `name`, `token`, `abilities`, `last_used_at`, `expires_at`, `created_at`, `updated_at` | Conservar contrato de Sanctum. |
+
+## Semántica y discrepancias prioritarias
+
+1. En `registrocapacitacionesext`, `estado` contiene el estado de revisión (`pendiente`, `rechazado`, `validado`), mientras `status` se usa para el comentario. No son equivalentes; proponer `comentario_revision` para `status`, sin fusionarlos.
+2. `cursos.fdi` y `cursos.fdf` se asignan desde `fecha_inicio` y `fecha_final` en `CursoController`; proponer `fecha_inicio` y `fecha_termino`, verificando reglas y consumidores. `cursos.no_registro` y los `numero_registro` de constancias deben distinguirse por su significado antes de homogeneizar.
+3. `instructore_id` aparece en `cursos_instructores`, `modulos` y `solicitud_instructores`; proponer `instructor_id` coordinando relaciones Eloquent y restricciones.
+4. El modelo `Participante` declara `titulo` y `nivelestudios` como asignables, pero estas columnas no existen en `participantes`, ni en SQLite ni en MariaDB. `datos_generales` sí tiene `titulo` y `nivel_estudios`. No se encontraron usos actuales fuera del modelo; es un riesgo latente de asignación masiva.
+5. El modelo `cursos_instructore` declara `ficha_tecnica` como asignable, pero esa columna no existe en `cursos_instructores`, ni en SQLite ni en MariaDB; `cursos` sí tiene `ficha_tecnica`. El flujo de carga actual escribe en `Curso`, no en el pivote; es un riesgo latente.
+6. `users.nombre` y `datos_generales.nombre`, así como datos repetidos entre perfiles, requieren análisis semántico y de uso: **no se declaran duplicados eliminables** por compartir nombre.
+7. `solicitud_docentes` y `solicitud_instructores` contienen tanto `status` como `estatus`, además de referencias a curso y diplomado. Ambas claves foráneas fueron confirmadas en MariaDB; su historia y valores deben estudiarse antes de renombrar o eliminar campos.
+8. La relación de capacitación externa con una cuenta se determina por `correo` en el controlador; no es una clave foránea. Cambiarla a `user_id` sería un rediseño funcional, no un simple renombre.
+
+## Dependencias e impacto
+
+El conteo es de **archivos con coincidencia literal**, no de usos semánticamente resueltos; puede incluir falsos positivos y excluir referencias dinámicas. Se inspeccionaron `app`, `resources`, `database/seeders`, `routes` y `tests`.
+
+| Identificador | `app` | `resources` | seeders | Otros usos conocidos |
+|---|---:|---:|---:|---|
+| `instructore_id` | 13 | 1 | 1 | Relaciones, consultas de cursos, módulos, solicitudes y verificación. |
+| `fdi` / `fdf` | 3 / 3 | 10 / 10 | 2 / 2 | Vistas, certificados y consultas de verificación. |
+| `no_registro` | 2 | 2 | 2 | Formularios y filtros de cursos. |
+| `numero_registro` | 8 | 1 | 1 | Folios de constancias, diplomas y verificación pública; significado por tabla. |
+| `registrocapacitacionesext` | 4 | 0 | 1 | Modelo, migraciones y consultas de registros externos. |
+| `datos_generales` | 14 | 35 | 2 | Relaciones y presentaciones de identidad; al menos un test. |
+| `cursos_participante` | 10 | 1 | 0 | Modelo, rutas y pruebas; no confundir con tabla plural `cursos_participantes`. |
+
+Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas, documentación, formularios y consultas SQL directas requieren revisión adicional por cada renombre. El contenido de un QR o folio es un contrato externo: cambiar columnas no autoriza cambiar la URL ni el formato emitido.
+
+## Clasificación inicial de riesgos
+
+| Riesgo | Prioridad | Evidencia y tratamiento propuesto |
+|---|---|---|
+| Autorización de aliases de rutas de cursos | **Crítico, independiente del esquema** | En `routes/web.php` las rutas legacy de cursos están agrupadas con `auth`, mientras varias canónicas exigen `role:admin,CAD`. Probar accesos permitidos y denegados y corregir antes de despliegue. |
+| Folios, constancias, PDFs y QR | Alta | `numero_registro`, `no_registro`, `fdi`, `fdf` e `instructore_id` participan en generación y verificación. Congelar contratos y probar flujos completos. |
+| Claves foráneas y diferencias entre motores | Media | **Resuelto en el corte:** MariaDB confirma 31 claves foráneas, incluidas las cuatro que SQLite no exponía. Mantener la comparación tras cada lote. |
+| Modelos y columnas divergentes | Media | `Participante` y `cursos_instructore` declaran atributos inexistentes también en MariaDB; no se usan fuera del modelo. Corregir en un lote de limpieza o al tocar esos modelos. |
+| Estado frente a comentario | Alta | `estado`, `estatus` y `status` no son equivalentes. Documentar valores por tabla y proteger reglas existentes. |
+| Seeders y demostración | Media/alta | `DemoSeeder` y `CursoSeeder` usan nombres físicos actuales. Actualizar con los lotes y comprobar generación aislada. |
+| Convenciones Eloquent y PSR-4 | Media/alta | Clases como `Instructore`, `dnc` y `cursos_participante` y referencias con diferentes mayúsculas deben revisarse en Linux sensible a mayúsculas. |
+| Tablas pivote e integridad | Media | MariaDB confirma que `user_roles`, `cursos_participantes` y `cursos_instructores` solo tienen clave primaria e índices de clave foránea, sin unicidad de pares. Confirmar reglas de negocio antes de proponer restricciones. |
+| Datos personales | Alta operativa | `datos_generales` y capacitación externa incluyen identificadores y datos personales. No publicar volcados ni incluir registros reales en fixtures o logs. |
+
+## Pendientes de validación
+
+- **Validado:** la base local `cad` fue contrastada en MariaDB 11.8.9: 24 tablas, 237 columnas, 31 claves foráneas y 32 migraciones en el corte inicial, sin discrepancias de nombres frente a SQLite.
+- Revisar de forma completa los usos reales de cada campo candidato; confirmar etiquetas de negocio y distinguir datos distintos que casualmente tengan nombres similares.
+- **Resuelto:** SQLite no exponía cuatro claves foráneas añadidas por `2026_12_01_100300_add_diplomado_columns_to_solicitud_tables.php`; MariaDB las materializa correctamente con `SET NULL`. No es un defecto del esquema.
+- Acordar convenciones y estrategia de migración en [plan-estandarizacion-base-datos.md](plan-estandarizacion-base-datos.md).
+- Resolver y probar la autorización de aliases de cursos; no declarar cerrado ese lote por la suite de rutas existente.
