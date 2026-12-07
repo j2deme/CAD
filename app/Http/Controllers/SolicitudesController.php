@@ -68,7 +68,7 @@ class SolicitudesController extends Controller
 
         // Verificar si el usuario es instructor y si el filtro de rol lo permite
         if ($user->instructor && (!$rol || $rol === 'instructor')) {
-            $query = solicitud_instructore::where('instructore_id', $user->instructor->id)
+            $query = solicitud_instructore::where('instructor_id', $user->instructor->id)
                 ->with('diplomado');
 
             $applyCommonFilters($query);
@@ -199,7 +199,7 @@ class SolicitudesController extends Controller
 
         // Verificar si la solicitud ya existe para evitar duplicados
         $existingSolicitud = solicitud_instructore::where('diplomado_id', $diplomado->id)
-            ->where('instructore_id', $instructor->id)
+            ->where('instructor_id', $instructor->id)
             ->first();
 
         if ($existingSolicitud) {
@@ -222,7 +222,7 @@ class SolicitudesController extends Controller
             // Crear la solicitud de inscripción con el archivo PDF
             solicitud_instructore::create([
                 'diplomado_id' => $diplomado->id,
-                'instructore_id' => $instructor->id,
+                'instructor_id' => $instructor->id,
                 'carta_terminacion' => $path,  // Almacenar la ruta del archivo en la base de datos
             ]);
 

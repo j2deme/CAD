@@ -156,7 +156,7 @@ class DemoSeeder extends Seeder
                 );
             }
             DB::table('cursos_instructores')->updateOrInsert(
-                ['curso_id' => $cursoId, 'instructore_id' => $instructorId],
+                ['curso_id' => $cursoId, 'instructor_id' => $instructorId],
                 ['numero_registro' => null, 'created_at' => $ahora, 'updated_at' => $ahora]
             );
 
@@ -234,12 +234,12 @@ class DemoSeeder extends Seeder
 
             $solicitudInstructorId = DB::table('solicitud_instructores')
                 ->where('diplomado_id', $diplomadoId)
-                ->where('instructore_id', $instructorId)
+                ->where('instructor_id', $instructorId)
                 ->value('id');
             if (!$solicitudInstructorId) {
                 $solicitudInstructorId = DB::table('solicitud_instructores')->insertGetId([
                     'diplomado_id' => $diplomadoId,
-                    'instructore_id' => $instructorId,
+                    'instructor_id' => $instructorId,
                     'estatus' => 2,
                     'user_id' => $instructorUser->id,
                     'status' => 'Aprobada - DEMO',
@@ -266,7 +266,7 @@ class DemoSeeder extends Seeder
                 if (!$moduloId) {
                     $moduloId = DB::table('modulos')->insertGetId([
                         'diplomado_id' => $diplomadoId,
-                        'instructore_id' => $instructorId,
+                        'instructor_id' => $instructorId,
                         'numero' => $numero,
                         'nombre' => $nombre,
                         'fecha_inicio' => $inicio,

@@ -11,7 +11,7 @@ class Modulo extends Model
 
     protected $fillable = [
         'diplomado_id',
-        'instructore_id',
+        'instructor_id',
         'numero',
         'nombre',
         'fecha_inicio',
@@ -26,7 +26,7 @@ class Modulo extends Model
 
     public function instructore()
     {
-        return $this->belongsTo(Instructore::class);
+        return $this->belongsTo(Instructore::class, 'instructor_id');
     }
 
     public function calificacionesModulos()

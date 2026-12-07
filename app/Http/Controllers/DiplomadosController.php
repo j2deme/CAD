@@ -271,7 +271,7 @@ class DiplomadosController extends Controller
     }
 
     // Diplomados asociados al instructor actual que están en curso
-    $query = solicitud_instructore::where('instructore_id', $user->instructor->id)
+    $query = solicitud_instructore::where('instructor_id', $user->instructor->id)
         ->where('estatus', 2)
         ->whereHas('diplomado', function ($q) use ($hoy) {
             $q->where('inicio_realizacion', '<=', $hoy)
@@ -318,7 +318,7 @@ class DiplomadosController extends Controller
         }
 
         // Obtener los diplomados en curso asociados al instructor autenticado
-        $diplomados = solicitud_instructore::where('instructore_id', $user->instructor->id)
+        $diplomados = solicitud_instructore::where('instructor_id', $user->instructor->id)
             ->where('estatus', 2)
             ->whereHas('diplomado', function ($query) use ($hoy) {
                 $query->where('termino_realizacion', '<', $hoy);

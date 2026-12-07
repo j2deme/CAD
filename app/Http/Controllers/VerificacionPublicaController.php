@@ -96,7 +96,7 @@ class VerificacionPublicaController extends Controller
 
             // Obtener datos de instructores
             $instructores = DB::table('cursos_instructores')
-                ->join('instructores', 'cursos_instructores.instructore_id', '=', 'instructores.id')
+                ->join('instructores', 'cursos_instructores.instructor_id', '=', 'instructores.id')
                 ->join('users', 'instructores.user_id', '=', 'users.id')
                 ->join('datos_generales', 'users.id', '=', 'datos_generales.user_id')
                 ->where('cursos_instructores.curso_id', $curso->id)
@@ -344,7 +344,7 @@ class VerificacionPublicaController extends Controller
         if ($solicitudInstructorBasica) {
             $solicitudInstructor = DB::table('solicitud_instructores')
                 ->join('diplomados', 'solicitud_instructores.diplomado_id', '=', 'diplomados.id')
-                ->leftJoin('instructores', 'solicitud_instructores.instructore_id', '=', 'instructores.id')
+                ->leftJoin('instructores', 'solicitud_instructores.instructor_id', '=', 'instructores.id')
                 ->leftJoin('users', 'instructores.user_id', '=', 'users.id')
                 ->leftJoin('datos_generales', 'users.id', '=', 'datos_generales.user_id')
                 ->where('solicitud_instructores.numero_registro', $numeroRegistro)
@@ -613,7 +613,7 @@ class VerificacionPublicaController extends Controller
         // Buscar en la tabla cursos_instructores por número de registro
         $cursoInstructor = DB::table('cursos_instructores')
             ->join('cursos', 'cursos_instructores.curso_id', '=', 'cursos.id')
-            ->join('instructores', 'cursos_instructores.instructore_id', '=', 'instructores.id')
+            ->join('instructores', 'cursos_instructores.instructor_id', '=', 'instructores.id')
             ->join('users', 'instructores.user_id', '=', 'users.id')
             ->join('datos_generales', 'users.id', '=', 'datos_generales.user_id')
             ->leftJoin('departamentos', 'cursos.departamento_id', '=', 'departamentos.id')
@@ -676,7 +676,7 @@ class VerificacionPublicaController extends Controller
         foreach ($variaciones as $variacion) {
             $cursoInstructor = DB::table('cursos_instructores')
                 ->join('cursos', 'cursos_instructores.curso_id', '=', 'cursos.id')
-                ->join('instructores', 'cursos_instructores.instructore_id', '=', 'instructores.id')
+                ->join('instructores', 'cursos_instructores.instructor_id', '=', 'instructores.id')
                 ->join('users', 'instructores.user_id', '=', 'users.id')
                 ->join('datos_generales', 'users.id', '=', 'datos_generales.user_id')
                 ->leftJoin('departamentos', 'cursos.departamento_id', '=', 'departamentos.id')
@@ -734,7 +734,7 @@ class VerificacionPublicaController extends Controller
         // Buscar directamente en solicitud_instructores
         $solicitudInstructor = DB::table('solicitud_instructores')
             ->join('diplomados', 'solicitud_instructores.diplomado_id', '=', 'diplomados.id')
-            ->leftJoin('instructores', 'solicitud_instructores.instructore_id', '=', 'instructores.id')
+            ->leftJoin('instructores', 'solicitud_instructores.instructor_id', '=', 'instructores.id')
             ->leftJoin('users', 'instructores.user_id', '=', 'users.id')
             ->leftJoin('datos_generales', 'users.id', '=', 'datos_generales.user_id')
             ->where('solicitud_instructores.numero_registro', $numeroRegistro)
@@ -773,7 +773,7 @@ class VerificacionPublicaController extends Controller
         // Intentar búsqueda con LIKE si no encuentra exacto
         $solicitudInstructorLike = DB::table('solicitud_instructores')
             ->join('diplomados', 'solicitud_instructores.diplomado_id', '=', 'diplomados.id')
-            ->leftJoin('instructores', 'solicitud_instructores.instructore_id', '=', 'instructores.id')
+            ->leftJoin('instructores', 'solicitud_instructores.instructor_id', '=', 'instructores.id')
             ->leftJoin('users', 'instructores.user_id', '=', 'users.id')
             ->leftJoin('datos_generales', 'users.id', '=', 'datos_generales.user_id')
             ->where('solicitud_instructores.numero_registro', 'LIKE', "%{$numeroRegistro}%")

@@ -185,7 +185,7 @@ class ConstanciaCursoController extends Controller
 
         // Buscar la relación curso-instructor y actualizar el número de registro
         $cursoInstructor = \App\Models\cursos_instructore::where('curso_id', $curso_id)
-            ->where('instructore_id', $instructor_id)
+            ->where('instructor_id', $instructor_id)
             ->first();
 
         if ($cursoInstructor) {

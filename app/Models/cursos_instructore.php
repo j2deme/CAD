@@ -10,7 +10,7 @@ class cursos_instructore extends Model
     use HasFactory;
 
     protected $fillable = [
-        'instructore_id',
+        'instructor_id',
         'curso_id',
         'numero_registro'
     ];
@@ -23,6 +23,6 @@ class cursos_instructore extends Model
 
     public function instructor()
     {
-        return $this->belongsTo(instructore::class, 'instructore_id');
+        return $this->belongsTo(instructore::class, 'instructor_id');
     }
 }

@@ -13,7 +13,7 @@ class solicitud_instructore extends Model
 
     protected $fillable = [
         'diplomado_id',
-        'instructore_id',
+        'instructor_id',
         'estatus',
         'carta_terminacion',
         'numero_registro',
@@ -26,6 +26,6 @@ class solicitud_instructore extends Model
 
     public function instructore()
     {
-        return $this->belongsTo(Instructore::class, 'instructore_id');
+        return $this->belongsTo(Instructore::class, 'instructor_id');
     }
 }

@@ -122,7 +122,7 @@ class ModuloController extends Controller
         $modulo->nombre = $validatedData['moduleName'];
         $modulo->fecha_inicio = $validatedData['startDate'];
         $modulo->fecha_termino = $validatedData['endDate'];
-        $modulo->instructore_id = $validatedData['instructor'];
+        $modulo->instructor_id = $validatedData['instructor'];
         $modulo->save();
 
         $participantes = solicitud_docente::where('diplomado_id', $validatedData['diplomado_id'])
@@ -219,7 +219,7 @@ class ModuloController extends Controller
             'nombre' => $request->moduleName,
             'fecha_inicio' => $request->startDate,
             'fecha_termino' => $request->endDate,
-            'instructore_id' => $request->instructor,
+            'instructor_id' => $request->instructor,
         ]);
 
         // Redirigir con un mensaje de éxito

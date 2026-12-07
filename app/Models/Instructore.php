@@ -18,22 +18,22 @@ class Instructore extends Model
     }
     public function cursos()
     {
-        return $this->belongsToMany(Curso::class, 'cursos_instructores', 'instructore_id', 'curso_id');
+        return $this->belongsToMany(Curso::class, 'cursos_instructores', 'instructor_id', 'curso_id');
     }
 
     // Relaciones para Diplomados
     public function modulos()
     {
-        return $this->hasMany(Modulo::class);
+        return $this->hasMany(Modulo::class, 'instructor_id');
     }
 
     public function solicitudInstructores()
     {
-        return $this->hasMany(solicitud_instructore::class);
+        return $this->hasMany(solicitud_instructore::class, 'instructor_id');
     }
 
     public function solicitudes()
     {
-        return $this->belongsToMany(Diplomado::class, 'solicitud_instructores', 'instructore_id', 'diplomado_id');
+        return $this->belongsToMany(Diplomado::class, 'solicitud_instructores', 'instructor_id', 'diplomado_id');
     }
 }

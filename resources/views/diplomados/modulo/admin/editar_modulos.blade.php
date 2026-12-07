@@ -82,7 +82,7 @@
 
                         @foreach($instructores as $instructor)
                             @if($instructor->instructore)
-                            <option value="{{ $instructor->instructore->id }}" {{ $modulo->instructore_id == $instructor->instructore->id ? 'selected' : '' }}>
+                            <option value="{{ $instructor->instructore->id }}" {{ $modulo->instructor_id == $instructor->instructore->id ? 'selected' : '' }}>
                                 {{ $instructor->instructore->user?->datos_generales?->nombre ?? 'Sin datos' }} {{ $instructor->instructore->user?->datos_generales?->apellido_paterno }} {{ $instructor->instructore->user?->datos_generales?->apellido_materno }}
                             </option>
                             @endif

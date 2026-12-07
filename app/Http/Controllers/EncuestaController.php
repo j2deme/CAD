@@ -196,7 +196,7 @@ class EncuestaController extends Controller
 
         $esInstructor = $user->instructor
             && cursos_instructore::where('curso_id', $curso->id)
-                ->where('instructore_id', $user->instructor->id)
+                ->where('instructor_id', $user->instructor->id)
                 ->exists();
 
         if ($esInstructor) {

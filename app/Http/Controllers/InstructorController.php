@@ -31,7 +31,7 @@ public function index(Request $request)
 
     // Iniciar la consulta de cursos donde el instructor está asignado
     $query = Curso::whereHas('instructores', function ($q) use ($instructorId) {
-        $q->where('instructore_id', $instructorId);
+        $q->where('instructor_id', $instructorId);
     })->with('periodo');
 
     // Filtro de búsqueda (por nombre, modalidad, lugar, etc.)
