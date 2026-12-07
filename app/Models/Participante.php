@@ -13,10 +13,8 @@ class Participante extends Model
     protected $fillable = [
         'user_id',
         'plantel',
-        'titulo',
         'horas',
         'puesto',
-        'nivelestudios',
     ];
 
     public function user()
