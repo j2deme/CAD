@@ -138,6 +138,15 @@ class CursoParticipanteController extends Controller
             }
         }
 
+        // Evitar una segunda inscripción del mismo participante en el curso
+        $yaInscrito = CursoParticipante::where('curso_id', $curso->id)
+            ->where('participante_id', $participante->id)
+            ->exists();
+
+        if ($yaInscrito) {
+            return back()->with('error', 'Ya estás inscrito en este curso.')->withInput();
+        }
+
         // Verificar el límite de participantes
         $inscritosActuales = $curso->participantes()->count(); // Asumiendo relación 'participantes' en el modelo Curso
         if ($inscritosActuales >= $curso->limite_participantes) {
