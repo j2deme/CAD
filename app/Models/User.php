@@ -51,7 +51,7 @@ class User extends Authenticatable
     ];
     public function cursosinscritos()
     {
-        return $this->hasMany(cursos_participante::class);
+        return $this->hasMany(CursoParticipante::class);
     }
     public function departamento()
     {

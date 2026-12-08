@@ -3,7 +3,7 @@
 namespace Tests\Feature\BaseDatos;
 
 use App\Models\Participante;
-use App\Models\cursos_instructore;
+use App\Models\CursoInstructor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -55,7 +55,7 @@ class ModelosEsquemaTest extends TestCase
         $this->assertNotContains('titulo', $participante->getFillable());
         $this->assertNotContains('nivelestudios', $participante->getFillable());
 
-        $cursoInstructor = new cursos_instructore();
+        $cursoInstructor = new CursoInstructor();
         $this->assertNotContains('ficha_tecnica', $cursoInstructor->getFillable());
     }
 }

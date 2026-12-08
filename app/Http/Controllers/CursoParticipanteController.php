@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\cursos_participante;
+use App\Models\CursoParticipante;
 use App\Models\Curso;
 use App\Models\encuesta;
 use Illuminate\Http\Request;
@@ -57,7 +57,7 @@ class CursoParticipanteController extends Controller
                 ->with('error', 'No tienes perfil de participante para consultar cursos.');
         }
 
-        $cursosCursando = cursos_participante::where('participante_id', $participante->id)
+        $cursosCursando = CursoParticipante::where('participante_id', $participante->id)
             ->whereHas('curso', function ($query) {
                 $query->where('estatus', '1');
             })
@@ -78,7 +78,7 @@ class CursoParticipanteController extends Controller
                 ->with('error', 'No tienes perfil de participante para consultar cursos.');
         }
 
-        $cursosTerminados = cursos_participante::where('participante_id', $participante->id)
+        $cursosTerminados = CursoParticipante::where('participante_id', $participante->id)
             ->whereHas('curso', function ($query) {
                 $query->where('estatus', '0');
             })
@@ -145,7 +145,7 @@ class CursoParticipanteController extends Controller
         }
 
         // Crear el registro en la tabla pivot
-        $cursoParticipante = new cursos_participante();
+        $cursoParticipante = new CursoParticipante();
         $cursoParticipante->participante_id = $participante->id;
         $cursoParticipante->curso_id = $request->curso_id;
 
@@ -167,7 +167,7 @@ class CursoParticipanteController extends Controller
                 ->with('error', 'No tienes perfil de participante para consultar cursos.');
         }
 
-        $curso_participante = cursos_participante::where('participante_id', $user->id)
+        $curso_participante = CursoParticipante::where('participante_id', $user->id)
             ->where('curso_id', $curso->id)
             ->with('curso')
             ->first();
@@ -208,12 +208,12 @@ class CursoParticipanteController extends Controller
      */
     public function destroyLegacy($id)
     {
-        $participanteInscrito = cursos_participante::findOrFail($id);
+        $participanteInscrito = CursoParticipante::findOrFail($id);
 
         return $this->destroy($participanteInscrito);
     }
 
-    public function destroy(cursos_participante $participanteInscrito)
+    public function destroy(CursoParticipante $participanteInscrito)
     {
         if (!$participanteInscrito) {
             return back()->with('error', 'Registro no encontrado.');

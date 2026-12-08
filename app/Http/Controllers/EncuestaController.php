@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Curso;
-use App\Models\cursos_instructore;
-use App\Models\cursos_participante;
+use App\Models\CursoInstructor;
+use App\Models\CursoParticipante;
 use App\Models\Departamento;
 use App\Models\encuesta;
 use App\Models\Participante;
@@ -151,7 +151,7 @@ class EncuestaController extends Controller
         }
 
         // Obtener los IDs de los participantes inscritos en el curso
-        $participantesIds = cursos_participante::where('curso_id', $curso_id)->pluck('participante_id');
+        $participantesIds = CursoParticipante::where('curso_id', $curso_id)->pluck('participante_id');
 
         // Obtener los usuarios con sus departamentos
         $usuarios = Participante::with(['user.datos_generales.departamento'])->whereIn('id', $participantesIds)->get();
@@ -195,7 +195,7 @@ class EncuestaController extends Controller
         }
 
         $esInstructor = $user->instructor
-            && cursos_instructore::where('curso_id', $curso->id)
+            && CursoInstructor::where('curso_id', $curso->id)
                 ->where('instructor_id', $user->instructor->id)
                 ->exists();
 
@@ -220,7 +220,7 @@ class EncuestaController extends Controller
      */
     private function estaInscrito(int $cursoId, int $participanteId): bool
     {
-        return cursos_participante::where('curso_id', $cursoId)
+        return CursoParticipante::where('curso_id', $cursoId)
             ->where('participante_id', $participanteId)
             ->exists();
     }

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Curso;
 use App\Models\Periodo;
-use App\Models\cursos_participante;
+use App\Models\CursoParticipante;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -85,7 +85,7 @@ public function index(Request $request)
     public function show($id)
     {
         $curso = Curso::findOrFail($id);
-        $ParticipantesInscritos = cursos_participante::where('curso_id', $id)->with(['participante'])->get();
+        $ParticipantesInscritos = CursoParticipante::where('curso_id', $id)->with(['participante'])->get();
         $ParticipantesOrdenados = $ParticipantesInscritos->sortBy(function ($cursoParticipante) {
             return $cursoParticipante->participante?->user?->datos_generales?->apellido_paterno ?? '';
         });
@@ -97,8 +97,8 @@ public function index(Request $request)
      */
     public function edit($id)
     {
-        // Obtener el registro de cursos_participante con relación a curso y participante
-        $curso_participante = cursos_participante::with('curso', 'participante')->findOrFail($id);
+        // Obtener el registro de CursoParticipante con relación a curso y participante
+        $curso_participante = CursoParticipante::with('curso', 'participante')->findOrFail($id);
 
         // Retornar vista para calificar al participante
         return view('vistas.cursos.instructor.edit', compact('curso_participante'));
@@ -107,7 +107,7 @@ public function index(Request $request)
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, cursos_participante $cursos_participante)
+    public function update(Request $request, CursoParticipante $cursos_participante)
     {
         // Validación de entrada
         $request->validate([

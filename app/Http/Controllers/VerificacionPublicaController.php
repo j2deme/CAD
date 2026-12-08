@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Curso;
-use App\Models\cursos_participante;
+use App\Models\CursoParticipante;
 use App\Models\RegistroCapacitacionesExt;
 use App\Models\Diplomado;
 use App\Support\Folio;
@@ -551,7 +551,7 @@ class VerificacionPublicaController extends Controller
         }
 
         // Buscar directamente por número de registro exacto
-        $participante = cursos_participante::with([
+        $participante = CursoParticipante::with([
             'curso.departamento',
             'participante.user.datos_generales'
         ])->where('numero_registro', $numeroRegistro)
@@ -560,7 +560,7 @@ class VerificacionPublicaController extends Controller
 
         // Si no se encuentra exacto, buscar por LIKE
         if (!$participante) {
-            $participante = cursos_participante::with([
+            $participante = CursoParticipante::with([
                 'curso.departamento',
                 'participante.user.datos_generales'
             ])->where('numero_registro', 'LIKE', "%{$numeroRegistro}%")
@@ -584,7 +584,7 @@ class VerificacionPublicaController extends Controller
             ];
 
             foreach ($variaciones as $variacion) {
-                $participante = cursos_participante::with([
+                $participante = CursoParticipante::with([
                     'curso.departamento',
                     'participante.user.datos_generales'
                 ])->where('numero_registro', $variacion)

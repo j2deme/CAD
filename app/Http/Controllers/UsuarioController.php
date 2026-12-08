@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\cursos_instructore;
-use App\Models\cursos_participante;
+use App\Models\CursoInstructor;
+use App\Models\CursoParticipante;
 use App\Models\Departamento;
 use App\Models\Participante;
 use App\Models\Role;
@@ -126,7 +126,7 @@ class UsuarioController extends Controller
 
             $cursos = [];
             if ($participante) {
-                $cursos = cursos_participante::with('curso')->where('participante_id', $participante->id)->orderBy('id', 'desc')->get();
+                $cursos = CursoParticipante::with('curso')->where('participante_id', $participante->id)->orderBy('id', 'desc')->get();
             }
 
             return view('vistas.usuarios.show', compact('usuario', 'cursos'));

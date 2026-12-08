@@ -5,9 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class cursos_participante extends Model
+class CursoParticipante extends Model
 {
     use HasFactory;
+
+    /**
+     * Tabla física histórica; se conserva para no alterar el esquema.
+     */
+    protected $table = 'cursos_participantes';
 
     protected $fillable = [
         'participante_id',

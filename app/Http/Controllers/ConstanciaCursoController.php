@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Curso;
-use App\Models\cursos_participante;
+use App\Models\CursoParticipante;
 use App\Support\QrCodeGenerator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -37,7 +37,7 @@ class ConstanciaCursoController extends Controller
         $numeroDelCurso = $this->calcularNumeroDelCurso($curso);
 
         // Obtener participantes acreditados del curso ordenados por ID
-        $participantesAcreditados = cursos_participante::where('curso_id', $curso->id)
+        $participantesAcreditados = CursoParticipante::where('curso_id', $curso->id)
             ->where('acreditado', 2)
             ->orderBy('id')
             ->get();
@@ -97,7 +97,7 @@ class ConstanciaCursoController extends Controller
         ])->findOrFail($curso_id);
 
         // Recuperar los datos del participante inscrito
-        $participanteInscrito = cursos_participante::with([
+        $participanteInscrito = CursoParticipante::with([
             'participante.user.datos_generales'
         ])->where('curso_id', $curso_id)
           ->where('id', $participante_id)
@@ -184,7 +184,7 @@ class ConstanciaCursoController extends Controller
         $numeroRegistro = $this->generarNumeroRegistroInstructor($curso, $instructor_id);
 
         // Buscar la relación curso-instructor y actualizar el número de registro
-        $cursoInstructor = \App\Models\cursos_instructore::where('curso_id', $curso_id)
+        $cursoInstructor = \App\Models\CursoInstructor::where('curso_id', $curso_id)
             ->where('instructor_id', $instructor_id)
             ->first();
 

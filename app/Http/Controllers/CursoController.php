@@ -9,7 +9,7 @@ use App\Models\Periodo;
 use App\Models\Instructor;
 use Illuminate\Support\Facades\Auth;
 
-use App\Models\cursos_participante;
+use App\Models\CursoParticipante;
 use App\Models\Departamento;
 use App\Models\dnc;
 use App\Models\Role;
@@ -226,7 +226,7 @@ class CursoController extends Controller
      */
     public function show(Curso $curso)
     {
-        $ParticipantesInscritos = cursos_participante::where('curso_id', $curso->id)->with(['participante'])->get();
+        $ParticipantesInscritos = CursoParticipante::where('curso_id', $curso->id)->with(['participante'])->get();
         $ParticipantesOrdenados = $ParticipantesInscritos->sortBy(function ($cursoParticipante) {
             return $cursoParticipante->participante->user->datos_generales->apellido_paterno;
         });

@@ -8,7 +8,6 @@ use App\Models\Modulo;
 use App\Models\Participante;
 use App\Models\solicitud_docente;
 use App\Models\solicitud_instructore;
-use App\Models\cursos_instructore;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
