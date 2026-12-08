@@ -3,7 +3,7 @@
 namespace Tests\Feature\Rutas;
 
 use App\Models\Departamento;
-use App\Models\dnc;
+use App\Models\SolicitudCurso;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -138,7 +138,7 @@ class CompatibilidadFaseDosTest extends TestCase
             'user_id' => $jefe->id,
         ]);
 
-        $solicitud = dnc::create([
+        $solicitud = SolicitudCurso::create([
             'user_id' => $jefe->id,
             'departamento_id' => $departamento->id,
             'nombre' => 'Curso de prueba',
@@ -175,7 +175,7 @@ class CompatibilidadFaseDosTest extends TestCase
 
         $this->assertSame(1, (int) $solicitud->fresh()->estatus);
 
-        $solicitudEliminar = dnc::create([
+        $solicitudEliminar = SolicitudCurso::create([
             'user_id' => $jefe->id,
             'departamento_id' => $departamento->id,
             'nombre' => 'Solicitud para eliminar',
@@ -192,7 +192,7 @@ class CompatibilidadFaseDosTest extends TestCase
             ->delete('/SolicitarCursos/'.$solicitudEliminar->id)
             ->assertRedirect(route('solicitudes.propias.index'));
 
-        $this->assertDatabaseMissing('dncs', ['id' => $solicitudEliminar->id]);
+        $this->assertDatabaseMissing('solicitudes_curso', ['id' => $solicitudEliminar->id]);
     }
 
     private function usuarioConRol(string $nombreRol): User
