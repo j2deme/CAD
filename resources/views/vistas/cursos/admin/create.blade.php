@@ -95,7 +95,7 @@
             <!-- Duracion -->
             <div class="mt-4">
                 <x-input-label for="duracion" value="Duracion" />
-                <x-text-input id="duracion" name="duracion" type="text" class="mt-1 block w-full" />
+                <x-text-input id="duracion" name="duracion" type="number" min="1" max="500" step="1" class="mt-1 block w-full" />
                 <x-input-error :messages="$errors->get('duracion')" class="mt-2" />
             </div>
             <!-- No registro -->
