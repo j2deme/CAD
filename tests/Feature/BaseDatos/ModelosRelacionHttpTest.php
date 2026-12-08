@@ -15,6 +15,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
@@ -34,10 +35,18 @@ class ModelosRelacionHttpTest extends TestCase
         $this->withoutMiddleware(VerifyCsrfToken::class);
     }
 
-    public function test_los_modelos_conservan_las_tablas_fisicas_historicas(): void
+    public function test_los_modelos_apuntan_a_las_tablas_convencionales(): void
     {
-        $this->assertSame('cursos_participantes', (new CursoParticipante())->getTable());
-        $this->assertSame('cursos_instructores', (new CursoInstructor())->getTable());
+        $this->assertSame('curso_participante', (new CursoParticipante())->getTable());
+        $this->assertSame('curso_instructor', (new CursoInstructor())->getTable());
+    }
+
+    public function test_el_esquema_final_no_conserva_las_tablas_historicas(): void
+    {
+        $this->assertTrue(Schema::hasTable('curso_participante'));
+        $this->assertTrue(Schema::hasTable('curso_instructor'));
+        $this->assertFalse(Schema::hasTable('cursos_participantes'));
+        $this->assertFalse(Schema::hasTable('cursos_instructores'));
     }
 
     public function test_las_relaciones_del_curso_resuelven_los_modelos_renombrados(): void
@@ -47,8 +56,8 @@ class ModelosRelacionHttpTest extends TestCase
         $this->assertInstanceOf(CursoParticipante::class, $curso->cursos_participantes()->getRelated());
         $this->assertInstanceOf(CursoInstructor::class, $curso->cursos_instructores()->getRelated());
 
-        $this->assertSame('cursos_participantes', $curso->cursos_participantes()->getRelated()->getTable());
-        $this->assertSame('cursos_instructores', $curso->cursos_instructores()->getRelated()->getTable());
+        $this->assertSame('curso_participante', $curso->cursos_participantes()->getRelated()->getTable());
+        $this->assertSame('curso_instructor', $curso->cursos_instructores()->getRelated()->getTable());
     }
 
     public function test_un_instructor_guarda_la_calificacion_en_el_registro_correcto(): void
@@ -74,7 +83,7 @@ class ModelosRelacionHttpTest extends TestCase
             ])
             ->assertRedirect(route('instructor.cursos.show', $curso->id));
 
-        $this->assertDatabaseHas('cursos_participantes', [
+        $this->assertDatabaseHas('curso_participante', [
             'id' => $inscripcion->id,
             'calificacion' => 85,
             'acreditado' => 2,
