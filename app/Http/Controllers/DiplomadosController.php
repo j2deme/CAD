@@ -16,6 +16,16 @@ use Carbon\Carbon;
 class DiplomadosController extends Controller
 {
     /**
+     * Relaciones que impiden el borrado físico: si existen, el diplomado se
+     * archiva para conservar solicitudes, módulos, calificaciones y folios.
+     */
+    private const RELACIONES_DEPENDIENTES = [
+        'solicitudesParticipantes',
+        'solicitudesInstructores',
+        'modulos',
+        'calificacionesModulos',
+    ];
+    /**
      * Vista principal del módulo de diplomados.
      */
     public function dashboard()
@@ -68,7 +78,7 @@ class DiplomadosController extends Controller
 
     public function detalles($id)
     {
-        $diplomado = Diplomado::findOrFail($id);
+        $diplomado = Diplomado::withTrashed()->findOrFail($id);
         $modulos = Modulo::where('diplomado_id', $id)->with('instructor', 'calificacionesModulos')->orderBy('numero')->get();
 
         return view('diplomados.detallediplomado', compact('diplomado', 'modulos'));
@@ -76,7 +86,7 @@ class DiplomadosController extends Controller
 
     public function detalles_participante($id)
     {
-        $diplomado = Diplomado::findOrFail($id);
+        $diplomado = Diplomado::withTrashed()->findOrFail($id);
         $user = Auth::user();
         $modulos = Modulo::where('diplomado_id', $id)->with('instructor')->orderBy('numero')->get();
 
@@ -85,7 +95,7 @@ class DiplomadosController extends Controller
 
     public function detalles_instructor($id)
     {
-        $diplomado = Diplomado::findOrFail($id);
+        $diplomado = Diplomado::withTrashed()->findOrFail($id);
 
         // Obtener los módulos junto con el instructor y las calificaciones
         $modulos = Modulo::where('diplomado_id', $id)
@@ -247,13 +257,15 @@ class DiplomadosController extends Controller
                 ->with('error', 'No tienes perfil de participante para consultar diplomados.');
         }
 
-        // Obtener los diplomados en curso asociados al participante autenticado
+        // Obtener los diplomados terminados asociados al participante autenticado
         $diplomados = DiplomadoParticipante::where('participante_id', $user->participante->id)
             ->where('estatus', 2)
             ->whereHas('diplomado', function ($query) use ($hoy) {
-                $query->where('termino_realizacion', '<', $hoy);
+                $query->withTrashed()->where('termino_realizacion', '<', $hoy);
             })
-            ->with('diplomado')
+            ->with(['diplomado' => function ($query) {
+                $query->withTrashed();
+            }])
             ->get();
 
         return view('diplomados.participante.terminado', compact('diplomados'));
@@ -316,13 +328,15 @@ class DiplomadosController extends Controller
                 ->with('error', 'No tienes perfil de instructor para consultar diplomados.');
         }
 
-        // Obtener los diplomados en curso asociados al instructor autenticado
+        // Obtener los diplomados terminados asociados al instructor autenticado
         $diplomados = DiplomadoInstructor::where('instructor_id', $user->instructor->id)
             ->where('estatus', 2)
             ->whereHas('diplomado', function ($query) use ($hoy) {
-                $query->where('termino_realizacion', '<', $hoy);
+                $query->withTrashed()->where('termino_realizacion', '<', $hoy);
             })
-            ->with('diplomado')
+            ->with(['diplomado' => function ($query) {
+                $query->withTrashed();
+            }])
             ->get();
 
         return view('diplomados.instructor.terminado', compact('diplomados'));
@@ -331,16 +345,68 @@ class DiplomadosController extends Controller
 
     public function destroy($id)
     {
-        $diplomado = Diplomado::findOrFail($id);
+        $diplomado = Diplomado::withCount(self::RELACIONES_DEPENDIENTES)->findOrFail($id);
 
-        if ($diplomado->solicitudesParticipantes()->exists() || $diplomado->solicitudesInstructores()->exists()) {
+        if ($this->tieneDependencias($diplomado)) {
+            $diplomado->delete();
+
             return redirect()->route('diplomados.gestion.index')
-                ->with('error', 'No se puede eliminar un diplomado con solicitudes registradas.');
+                ->with('success', 'Diplomado archivado. Su historial y sus folios se conservan.');
         }
 
-        $diplomado->delete();
+        $diplomado->forceDelete();
 
-        return redirect()->route('diplomados.gestion.index')->with('success', 'Diplomado eliminado correctamente.');
+        return redirect()->route('diplomados.gestion.index')
+            ->with('success', 'Diplomado eliminado correctamente.');
+    }
+
+    /**
+     * Diplomados archivados, disponibles para restaurar o purgar.
+     */
+    public function archivados()
+    {
+        $diplomados = Diplomado::onlyTrashed()
+            ->withCount(self::RELACIONES_DEPENDIENTES)
+            ->orderByDesc('deleted_at')
+            ->get();
+
+        $user_roles = Auth::user()->roles->pluck('nombre')->toArray();
+
+        return view('diplomados.admin.diplomadosarchivados', compact('diplomados', 'user_roles'));
+    }
+
+    public function restaurar($id)
+    {
+        $diplomado = Diplomado::onlyTrashed()->findOrFail($id);
+        $diplomado->restore();
+
+        return redirect()->route('diplomados.gestion.archivados')
+            ->with('success', 'Diplomado restaurado correctamente.');
+    }
+
+    public function purgar($id)
+    {
+        $diplomado = Diplomado::onlyTrashed()
+            ->withCount(self::RELACIONES_DEPENDIENTES)
+            ->findOrFail($id);
+
+        if ($this->tieneDependencias($diplomado)) {
+            return redirect()->route('diplomados.gestion.archivados')
+                ->with('error', 'No se puede eliminar definitivamente un diplomado con historial. Restáuralo o conserva el archivo.');
+        }
+
+        $diplomado->forceDelete();
+
+        return redirect()->route('diplomados.gestion.archivados')
+            ->with('success', 'Diplomado eliminado definitivamente.');
+    }
+
+    private function tieneDependencias(Diplomado $diplomado): bool
+    {
+        return $diplomado->solicitudes_participantes_count > 0
+            || $diplomado->solicitudes_instructores_count > 0
+            || $diplomado->modulos_count > 0
+            || $diplomado->calificaciones_modulos_count > 0;
     }
 
     /**
@@ -349,7 +415,7 @@ class DiplomadosController extends Controller
     public function docentesInscritos($id)
 {
     // Obtener el diplomado específico con sus solicitudes aceptadas
-    $diplomado = Diplomado::with([
+    $diplomado = Diplomado::withTrashed()->with([
         'solicitudesParticipantes' => function ($query) {
             $query->where('estatus', 2)
                   ->with([

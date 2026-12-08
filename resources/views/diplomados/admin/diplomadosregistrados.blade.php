@@ -113,9 +113,15 @@
             @php
                 $totalResultados = $diplomados ? $diplomados->count() : 0;
             @endphp
-            <p class="text-sm text-gray-500 mt-2">
-                Resultados: <strong>{{ $totalResultados }}</strong> diplomados
-            </p>
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <p class="text-sm text-gray-500 mb-0">
+                    Resultados: <strong>{{ $totalResultados }}</strong> diplomados
+                </p>
+                <a href="{{ route('diplomados.gestion.archivados') }}"
+                   class="inline-flex items-center px-3 py-2 bg-gray-700 text-white rounded-md shadow hover:bg-gray-800">
+                    <i class="fas fa-archive me-2"></i> Ver archivados
+                </a>
+            </div>
 
             <!-- Contenido de la tabla -->
             <div class="table-container">
@@ -160,16 +166,16 @@
                                                     <i class="fas fa-pencil-alt"></i>
                                                 </a>
 
-                                                <!-- Botón Eliminar -->
+                                                <!-- Botón Eliminar / Archivar -->
                                                 <form action="{{ route('diplomados.gestion.destroy', $diplomado->id) }}"
                                                       method="POST"
                                                       style="display: inline;"
-                                                      onsubmit="return confirm('¿Estás seguro de que deseas eliminar este diplomado?')">
+                                                      onsubmit="return confirm('¿Eliminar este diplomado? Si tiene solicitudes, módulos o calificaciones, se archivará y conservará su historial.')">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit"
                                                             class="btn-action btn-delete"
-                                                            title="Eliminar">
+                                                            title="Eliminar o archivar">
                                                         <i class="fas fa-trash"></i>
                                                     </button>
                                                 </form>

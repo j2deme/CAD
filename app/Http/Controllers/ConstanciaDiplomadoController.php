@@ -18,7 +18,7 @@ class ConstanciaDiplomadoController extends Controller
             $diplomado->created_at = Carbon::parse($diplomado->created_at);
         }
 
-        $diplomadosDelAnio = Diplomado::whereYear('created_at', $diplomado->created_at->format('Y'))
+        $diplomadosDelAnio = Diplomado::withTrashed()->whereYear('created_at', $diplomado->created_at->format('Y'))
             ->orderBy('created_at')
             ->get();
 
@@ -83,7 +83,7 @@ class ConstanciaDiplomadoController extends Controller
     public function generarPDF($diplomado_id, $participante_id, $tipo)
     {
         // Obtener el diplomado
-        $diplomado = Diplomado::with(['modulos'])->findOrFail($diplomado_id);
+        $diplomado = Diplomado::withTrashed()->with(['modulos'])->findOrFail($diplomado_id);
 
         // Determinar si es participante o instructor y obtener los datos
         if ($tipo === 'participante') {

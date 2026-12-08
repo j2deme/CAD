@@ -233,6 +233,9 @@ Route::middleware('auth')->group(function () {
             Route::get('/diplomados/{id}/editar', [DiplomadosController::class, 'edit'])->name('gestion.edit');
             Route::put('/diplomados/{id}', [DiplomadosController::class, 'update'])->name('gestion.update');
             Route::delete('/diplomados/{id}', [DiplomadosController::class, 'destroy'])->name('gestion.destroy');
+            Route::get('/diplomados/archivados', [DiplomadosController::class, 'archivados'])->name('gestion.archivados');
+            Route::put('/diplomados/{id}/restaurar', [DiplomadosController::class, 'restaurar'])->name('gestion.restaurar');
+            Route::delete('/diplomados/{id}/purgar', [DiplomadosController::class, 'purgar'])->name('gestion.purgar');
 
             // Gestión de módulos
             Route::get('/modulos/crear/{id}', [ModuloController::class, 'create'])->name('modulos.create');

@@ -14,7 +14,7 @@ class SolicitudesController extends Controller
 {
     public function index($id)
     {
-        $solicitudes = Diplomado::with([
+        $solicitudes = Diplomado::withTrashed()->with([
             'solicitudesParticipantes',
             'solicitudesInstructores'
         ])->findOrFail($id);
