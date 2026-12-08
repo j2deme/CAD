@@ -43,7 +43,7 @@ La transición propuesta separa dos contratos:
 |---|---|---|
 | 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y `8e00a7a` |
 | 1. Nombres canónicos | Cerrada. Lotes 1 (usuarios), 2 (cursos, instructor y encuestas), 3 (solicitudes), 4 (diplomados), 5 (capacitación externa) y 6 (autenticación y verificación pública) aplicados o congelados. | `9258271`, `cc4ea0b`, `ffff030`, `ecffd14`, `8d49c14`, lote 5 externo y lote 6 de contratos |
-| 2. Normalización de URIs | En curso. Lotes definidos por módulo; inicia usuarios y solicitudes. | Pendiente de aplicar |
+| 2. Normalización de URIs | En curso. Lotes 1 (usuarios y DNC) y 2 (cursos) aplicados con compatibilidad; autorización de los aliases legacy alineada con su ruta vigente. | `e4fef72`, `8c6145a`, `88afe77`, `8423419`, `3c865e8`, `460e61f` |
 | 3. Retiro de aliases | Pendiente | — |
 | 4. Guardarraíles | Pendiente | — |
 
@@ -64,6 +64,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-06 | Fase 1, lote 6: autenticación y verificación pública congeladas con pruebas de contrato | `e01479d` |
 | 2026-12-06 | Fase 2, lote 1: normalización de URIs de usuarios y DNC con compatibilidad legacy | `e4fef72`, `8c6145a`, `88afe77` |
 | 2026-12-06 | Fase 2, lote 2: normalización de URIs de cursos con compatibilidad legacy | `8423419`, `3c865e8` |
+| 2026-12-08 | Fase 2: alineación de autorización de los 26 alias legacy con su ruta vigente, sin cambiar URIs ni métodos | `460e61f`, `5b06cf8` |
 
 ## 2. Principios de la transición
 
@@ -407,6 +408,27 @@ Hay siete comparaciones `routeIs('dashboard')` en el menú principal y su versi�
 
 En fase 1, estos `routeIs` se actualizan de nuevo si el nombre de la ruta cambia.
 
+### 6.6 Autorización de los alias legacy
+
+Los alias de compatibilidad de usuarios, solicitudes DNC y cursos se declararon originalmente solo bajo `auth`. Eso los volvía más permisivos que sus rutas vigentes: **20 de 26** permitían a cualquier usuario autenticado llegar a acciones que la ruta canónica restringe por rol.
+
+Corregido el 2026-12-08 sin cambiar URIs, métodos ni nombres de ruta. Cada bloque de `routes/web.php` replica el middleware de su destino:
+
+| Alias legacy | Ruta vigente | Control de acceso |
+|---|---|---|
+| `legacy.usuarios.edit`, `legacy.usuarios.activar`, `legacy.usuarios.desactivar` | `usuarios.edit`, `.activar`, `.desactivar` | `admin`, `CAD` |
+| `legacy.usuarios.show` | `usuarios.show` | `admin`, `CAD`, `Jefe departamento`, `Subdirector Academico` |
+| `legacy.solicitudes.index`, `legacy.solicitudes.negar` | `solicitudes.index`, `.negar` | `admin`, `CAD` |
+| `legacy.solicitudes.show` | `solicitudes.show` | `Jefe departamento`, `admin`, `CAD` |
+| `legacy.solicitudes.create`, `legacy.solicitudes.propias`, `legacy.solicitudes.destroy` | `solicitudes.create`, `.propias.index`, `.destroy` | `Jefe departamento` |
+| `legacy.cursos.index`, `legacy.cursos.show` | `cursos.index`, `cursos.show` | `admin`, `CAD`, `Jefe departamento`, `Subdirector Academico` |
+| `legacy.cursos.edit`, `.create`, `.store`, `.update`, `.terminar`, `.iniciar`, `.destroy` | `cursos.edit`, `.create`, `.store`, `.update`, `.terminar`, `.iniciar`, `.destroy` | `admin`, `CAD` |
+| `legacy.cursos.cursando`, `.disponibles`, `.docente`, `.terminados`, `.terminados.show`, `legacy.inscripciones.store`, `.destroy` | Consulta propia e inscripción | Solo sesión autenticada |
+
+**Consecuencia observable:** `GET /SolicitarCursos` y `GET /MisSolicitudes` pasan a exigir `Jefe departamento`. Antes iniciaban la redirección para cualquier sesión, pero el destino ya negaba al resto de los roles; no se pierde una acción real.
+
+**Regla adoptada:** un alias nunca puede ser más permisivo que su ruta vigente. La prueba `Tests\Feature\Rutas\AutorizacionAliasLegacyTest` compara ambos middleware y recorre una denegación por alias restringido.
+
 ## 7. Estrategia de compatibilidad
 
 ### 7.1 Matriz de decisión
@@ -553,6 +575,8 @@ Por cada lote:
 
 **Cierre funcional del lote 2 (cursos):** URIs canónicas aplicadas para índice, detalle, disponibilidad, cursando, terminados, alta, edición y acciones de iniciar/terminar/eliminar. Compatibilidad GET 301 con parámetros y query string, y aliases no-GET separados. Suite completa de rutas: 27 pruebas y 949 aserciones aprobadas; `route:cache` y `route:clear` exitosos.
 
+**Cierre de autorización de aliases (2026-12-08):** los 26 alias de la fase 2 se agruparon con el mismo middleware de su ruta vigente. `AutorizacionAliasLegacyTest` valida la paridad de roles, la denegación con un rol ajeno y la continuidad de los alias de consulta propia. Suite de base de datos y rutas: 53 pruebas y 1248 aserciones; `route:cache` y `route:clear` exitosos.
+
 ### Fase 3 — Retiro de aliases y limpieza (1 semana + ventana de 60 días)
 
 **Objetivo:** retirar la deuda temporal con evidencia.
@@ -649,7 +673,7 @@ Característica: Transición de rutas sin romper consumidores
 | Romper correos de verificación o reset | Baja | Alto | No renombrar rutas de Laravel; pruebas de correo existentes. |
 | Perder cuerpo en POST/PUT/DELETE | Media | Alto | No redirigir no-GET; usar alias de misma acción. |
 | Referencias dinámicas no detectadas | Media | Medio | Telemetría de aliases; ventana de 60 días; no borrar por ausencia de grep. |
-| Alterar autorización sin querer | Media | Alto | No tocar middleware en PRs de rutas; pruebas por rol. |
+| Alterar autorización sin querer | Media | Alto | Cambios de autorización en PR propio; paridad alias↔ruta vigente y pruebas por rol en `AutorizacionAliasLegacyTest`. |
 | Romper route model binding | Media | Medio | Cambiar parámetros por ruta, con prueba de la acción. |
 | Duplicar rutas y ensuciar `route:list` | Media | Bajo | Limitar aliases a casos justificados; retirarlos en fase 3. |
 | Pruebas insuficientes | Alta | Alto | Fase 0 agrega humo por módulo antes de renombrar. |

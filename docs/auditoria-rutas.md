@@ -93,6 +93,7 @@ Las categorías de estilo se superponen: una ruta puede contener puntos y guione
 2. `/CursosDocente` y `/CursosDisponibles` apuntan a la misma acción de listado del participante. Confirmar si ambos nombres/URIs son necesarios o si uno es compatibilidad histórica.
 3. Capacitación externa tiene **nueve pares de operaciones equivalentes**: rutas actuales bajo `/externa/...` y rutas compatibles bajo `/capacitacionesext/...`. El código marca el segundo conjunto como compatibilidad; algunas vistas todavía lo usan. La migración no debería retirarlo sin verificar cada consumidor y los enlaces externos ya distribuidos.
 4. La asignación de número de registro en diplomados aparece como `/diplomados/guardar-registro` y como `/guardar-numero-registro`, con nombres diferentes y una acción que delega en la otra.
+5. **Autorización más débil en los alias (corregido el 2026-12-08):** los 26 alias legacy de usuarios, solicitudes DNC y cursos se declararon solo bajo `auth`, mientras sus rutas vigentes exigen rol. Se alinearon uno a uno con el middleware de su destino sin cambiar URIs ni métodos; ver `docs/plan-transicion-rutas.md`, sección 6.6.
 
 Las declaraciones con el mismo path pero distintos verbos —por ejemplo, `/profile` GET/PATCH/DELETE— son operaciones distintas, no duplicados.
 
