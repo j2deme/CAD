@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 
 use App\Models\CursoParticipante;
 use App\Models\Departamento;
-use App\Models\dnc;
+use App\Models\SolicitudCurso;
 use App\Models\Role;
 use App\Models\User;
 use Barryvdh\DomPDF\PDF;
@@ -145,7 +145,7 @@ class CursoController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create(dnc $solicitud)
+    public function create(SolicitudCurso $solicitud)
     {
         $solicitarcurso = $solicitud;
         $departamentos = Departamento::all();
@@ -178,7 +178,7 @@ class CursoController extends Controller
             'tipo' => 'required',
             'clase' => 'required',
             'departamento' => 'required|exists:departamentos,id',
-            'dncId' => 'nullable|exists:dncs,id',
+            'dncId' => 'nullable|exists:solicitudes_curso,id',
             'limite_participantes' => 'required',
             'es_tics' => 'sometimes|boolean',
             'es_tutorias' => 'sometimes|boolean',
@@ -211,7 +211,7 @@ class CursoController extends Controller
         // Asocia los instructores seleccionados al curso
         $curso->instructores()->sync($request->input('instructores'));
 
-        $solicitarcurso = dnc::find($request->dncId);
+        $solicitarcurso = SolicitudCurso::find($request->dncId);
         if ($solicitarcurso) {
             $solicitarcurso->estatus = 2;
             $solicitarcurso->save();

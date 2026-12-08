@@ -333,7 +333,7 @@ class DemoSeeder extends Seeder
             // Dos necesidades DEMO, cada una creada por una jefatura de un
             // departamento que estaba sin jefe; no se reasigna ninguna jefatura real.
             foreach ($jefesDemo as [$jefe, $jefeDepartamentoId, $nombreJefe, $nombreDepartamento]) {
-                DB::table('dncs')->updateOrInsert(
+                DB::table('solicitudes_curso')->updateOrInsert(
                     ['user_id' => $jefe->id, 'nombre' => 'DNC DEMO - ' . $nombreDepartamento],
                     [
                         'departamento_id' => $jefeDepartamentoId,

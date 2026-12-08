@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Departamento;
-use App\Models\dnc;
+use App\Models\SolicitudCurso;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -57,7 +57,7 @@ class SolicitarCursoController extends Controller
     public function admin_index(Request $request)
     {
         if (Auth::id()) {
-            $query = dnc::query();
+            $query = SolicitudCurso::query();
 
             // Filtro por texto libre
             if ($request->filled('q')) {
@@ -86,7 +86,7 @@ class SolicitarCursoController extends Controller
             }
 
             // Contadores
-            $totalSolicitudes = dnc::count();
+            $totalSolicitudes = SolicitudCurso::count();
             $totalFiltradas = $query->count();
 
             // Orden descendente
@@ -110,7 +110,7 @@ class SolicitarCursoController extends Controller
     public function jefe_departamento_index(Request $request)
     {
         if (Auth::id()) {
-            $query = dnc::where('user_id', Auth::id());
+            $query = SolicitudCurso::where('user_id', Auth::id());
 
             // Filtro por texto libre
             if ($request->filled('q')) {
@@ -139,7 +139,7 @@ class SolicitarCursoController extends Controller
             }
 
             // Contadores solo del usuario
-            $totalSolicitudes = dnc::where('user_id', Auth::id())->count();
+            $totalSolicitudes = SolicitudCurso::where('user_id', Auth::id())->count();
             $totalFiltradas = $query->count();
 
             // Orden descendente
@@ -189,7 +189,7 @@ class SolicitarCursoController extends Controller
                 ->withInput();
         }
 
-        $solicitud = new dnc();
+        $solicitud = new SolicitudCurso();
         $solicitud->user_id = auth()->user()->id;
         $solicitud->departamento_id = $departamentoId;
         $solicitud->nombre = $request->nombre;
@@ -211,7 +211,7 @@ class SolicitarCursoController extends Controller
      */
     public function show($solicitud)
     {
-        $solicitarcurso = dnc::with(['user.datos_generales', 'departamento'])->findOrFail($solicitud);
+        $solicitarcurso = SolicitudCurso::with(['user.datos_generales', 'departamento'])->findOrFail($solicitud);
         $usuario = auth()->user();
 
         if (!$this->esAdmin($usuario) && $solicitarcurso->user_id !== $usuario->id) {
@@ -226,7 +226,7 @@ class SolicitarCursoController extends Controller
      */
     public function negar($solicitud)
     {
-        $solicitarcurso = dnc::findOrFail($solicitud);
+        $solicitarcurso = SolicitudCurso::findOrFail($solicitud);
         $solicitarcurso->estatus = 1;
         $solicitarcurso->save();
 
@@ -238,7 +238,7 @@ class SolicitarCursoController extends Controller
      */
     public function destroy($solicitud)
     {
-        $solicitarcurso = dnc::findOrFail($solicitud);
+        $solicitarcurso = SolicitudCurso::findOrFail($solicitud);
         $usuario = auth()->user();
 
         if (!$this->esAdmin($usuario) && $solicitarcurso->user_id !== $usuario->id) {
