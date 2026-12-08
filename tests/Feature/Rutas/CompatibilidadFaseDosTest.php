@@ -25,6 +25,7 @@ class CompatibilidadFaseDosTest extends TestCase
     public function test_las_redirecciones_legacy_preservan_parametros_y_query_string(): void
     {
         $admin = $this->usuarioConRol(Role::ADMIN);
+        $jefe = $this->usuarioConRol(Role::JEFE_DEPARTAMENTO);
 
         $this->actingAs($admin)
             ->get('/usuario/editar/123?tab=perfil')
@@ -46,12 +47,12 @@ class CompatibilidadFaseDosTest extends TestCase
             ->assertRedirect('/solicitudes/123?vista=detalle')
             ->assertStatus(301);
 
-        $this->actingAs($admin)
+        $this->actingAs($jefe)
             ->get('/SolicitarCursos?origen=legacy')
             ->assertRedirect('/solicitudes/create?origen=legacy')
             ->assertStatus(301);
 
-        $this->actingAs($admin)
+        $this->actingAs($jefe)
             ->get('/MisSolicitudes?estado=pendiente')
             ->assertRedirect('/solicitudes/propias?estado=pendiente')
             ->assertStatus(301);
