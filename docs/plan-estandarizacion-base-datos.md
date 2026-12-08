@@ -39,7 +39,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 | `cursos.no_registro` | `numero_registro` | **Aplicado** | Conserva `varchar(255) NOT NULL`; es el número propio del curso. Se agregó validación HTTP de alta y edición. |
 | `instructore_id` en tres tablas | `instructor_id` | **Aplicado (2a)** | Columnas, claves foráneas, relaciones y consultas actualizadas. La clase se renombró en 2b. |
 | `Instructore` | `Instructor` | **Aplicado (2b)** | Clase/archivo, imports, relaciones Eloquent y pruebas; `$table = 'instructores'` mantiene la tabla física. |
-| `cursos_participantes` / `cursos_instructores` | `curso_participante` / `curso_instructor` | **Aplicado** | Clases `CursoParticipante` y `CursoInstructor`; tablas, índices y claves foráneas renombrados con migración reversible. |
+| `cursos_participantes` / `cursos_instructores` | `curso_participante` / `curso_instructor` | **Aplicado** | Clases `CursoParticipante` y `CursoInstructor`; tablas, índices y claves foráneas renombrados con migración reversible, más índice único por par. |
 | `dnc` y `dncs` | `SolicitudCurso` / `solicitudes_curso` | Alto | Confirmar que DNC sea siempre solicitud individual antes de cambiar semántica. |
 | `solicitud_docentes` / `solicitud_instructores` | Por definir | Alto | Mezclan referencias históricas a curso y diplomado; inventariar uso antes de asignar contexto. |
 | `datos_generales.tel_institucional` | `telefono_institucional` | **Aplicado** | Renombre validado en SQLite y MariaDB, con reversión y conservación de valores. |
@@ -168,7 +168,7 @@ Se actualizaron imports y usos en `Curso`, `User`, controladores de cursos, insc
 Validación realizada:
 
 1. **Resolución de tablas:** `ModelosRelacionHttpTest` comprueba la tabla física de ambos modelos y que las relaciones de `Curso` devuelvan las clases renombradas.
-2. **Calificación por HTTP:** un instructor guarda una calificación y la prueba confirma la fila actualizada en `cursos_participantes`, sin crear tablas nuevas.
+2. **Calificación por HTTP:** un instructor guarda una calificación y la prueba confirma la fila actualizada en la tabla pivote correspondiente, sin crear tablas nuevas.
 3. **Verificación pública:** un folio de participante acreditado sigue resolviendo por `/verificar/{numero}` con estado válido, cubriendo el contrato de QR.
 4. **Suite:** 57 pruebas y 1260 aserciones aprobadas en base de datos y rutas; `php -l` sin errores en los archivos tocados.
 
@@ -186,6 +186,19 @@ Validación realizada:
 2. **MariaDB aislada:** instalación desde cero (39 migraciones), datos de prueba, reversión y nueva aplicación del renombre; se verificaron índices y claves foráneas nuevas, la conservación de calificación y folio, y la eliminación en cascada.
 3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-pivotes.sql`, migración aplicada a `cad` y verificación de tablas, índices y claves foráneas.
 4. **Suite:** 70 pruebas y 1318 aserciones aprobadas en base de datos y rutas.
+
+## Noveno cambio de negocio (unicidad de pivotes)
+
+Aprobado por el usuario: un participante o instructor no puede estar dos veces en el mismo curso. El curso sí puede replicarse en otro periodo con distinto `numero_registro`, de modo que el par (`curso_id`, participante o instructor) es único y el nombre del curso no interviene. Se agregó la migración `2026_12_08_000200_add_unique_pairs_to_pivot_tables.php` con los índices `curso_participante_curso_id_participante_id_unique` y `curso_instructor_curso_id_instructor_id_unique`; la reversión los retira sin tocar datos.
+
+Además de la restricción de base de datos, `CursoParticipanteController@store` consulta si el participante ya está inscrito y responde con `Ya estás inscrito en este curso.` antes de intentar el alta, para no depender del error SQL.
+
+Validación realizada:
+
+1. **SQLite aislada:** `UnicidadPivotesTest` confirma los índices únicos, el rechazo de duplicados, la convivencia en cursos distintos y la reversión. `InscripcionUnicaHttpTest` cubre la segunda inscripción por HTTP.
+2. **MariaDB aislada:** instalación desde cero (40 migraciones), datos de prueba, rechazo de duplicados con `1062`, reversión sin índices únicos y conservación de datos.
+3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-unicidad.sql`, migración aplicada a `cad` (40 migraciones) y verificación de índices.
+4. **Suite:** 82 pruebas y 1765 aserciones aprobadas en base de datos, rutas y documentación.
 
 ## Criterio de aceptación global
 

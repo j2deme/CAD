@@ -86,7 +86,7 @@ Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas,
 | Estado frente a comentario | Alta | `estado`, `estatus` y `status` no son equivalentes. En capacitación externa ya se separó `comentario_revision`; en `solicitud_docentes` y `solicitud_instructores` sigue pendiente documentar valores por tabla. |
 | Seeders y demostración | Media/alta | `DemoSeeder` y `CursoSeeder` usan nombres físicos actuales. Actualizar con los lotes y comprobar generación aislada. |
 | Convenciones Eloquent y PSR-4 | Media/alta | `Instructor`, `CursoParticipante` y `CursoInstructor` ya respetan la convención; quedan clases como `dnc` y referencias con diferentes mayúsculas que deben revisarse en Linux sensible a mayúsculas. |
-| Tablas pivote e integridad | Media | MariaDB confirma que `user_roles`, `curso_participante` y `curso_instructor` solo tienen clave primaria e índices de clave foránea, sin unicidad de pares. Confirmar reglas de negocio antes de proponer restricciones. |
+| Tablas pivote e integridad | Media | **Aplicado:** `curso_participante` y `curso_instructor` tienen índice único por par (`curso_id` + participante o instructor). `user_roles` sigue solo con clave primaria e índices de clave foránea; confirmar si un usuario puede repetir rol antes de proponer una restricción. |
 | Datos personales | Alta operativa | `datos_generales` y capacitación externa incluyen identificadores y datos personales. No publicar volcados ni incluir registros reales en fixtures o logs. |
 
 ## Pendientes de validación
