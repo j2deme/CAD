@@ -114,11 +114,70 @@ class RelacionDiplomadoHttpTest extends TestCase
             ->assertSee('VÁLIDO');
     }
 
-    public function test_borrar_un_diplomado_con_solicitudes_se_bloquea_por_http(): void
+    public function test_borrar_un_diplomado_con_solicitudes_lo_archiva_y_conserva_la_verificacion(): void
     {
         $admin = $this->usuarioConRol(Role::ADMIN, 'admin-diplomado');
-        [, $participante] = $this->participanteConCuenta('solicitud-bloqueo@example.test');
+        [, $participante] = $this->participanteConCuenta('solicitud-archivo@example.test');
         $diplomado = $this->diplomado('Diplomado con solicitudes');
+
+        DiplomadoParticipante::create([
+            'diplomado_id' => $diplomado->id,
+            'participante_id' => $participante->id,
+            'estatus' => 2,
+            'numero_registro' => 'TNM-169-01-2026/99',
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('diplomados.gestion.destroy', $diplomado->id))
+            ->assertRedirect(route('diplomados.gestion.index'))
+            ->assertSessionHas('success', 'Diplomado archivado. Su historial y sus folios se conservan.');
+
+        $this->assertSoftDeleted('diplomados', ['id' => $diplomado->id]);
+        $this->assertDatabaseHas('diplomado_participante', [
+            'diplomado_id' => $diplomado->id,
+            'participante_id' => $participante->id,
+        ]);
+
+        $this->get(route('verificacion.diploma', 'TNM-169-01-2026/99'))
+            ->assertOk()
+            ->assertSee('VÁLIDO');
+    }
+
+    public function test_un_diplomado_archivado_puede_restaurarse(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN, 'admin-restaurar');
+        $diplomado = $this->diplomado('Diplomado por restaurar');
+        $diplomado->delete();
+
+        $this->assertSoftDeleted('diplomados', ['id' => $diplomado->id]);
+
+        $this->actingAs($admin)
+            ->put(route('diplomados.gestion.restaurar', $diplomado->id))
+            ->assertRedirect(route('diplomados.gestion.archivados'))
+            ->assertSessionHas('success', 'Diplomado restaurado correctamente.');
+
+        $this->assertNotSoftDeleted('diplomados', ['id' => $diplomado->id]);
+    }
+
+    public function test_un_diplomado_archivado_sin_historial_se_puede_purgar(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN, 'admin-purgar');
+        $diplomado = $this->diplomado('Diplomado sin historial');
+        $diplomado->delete();
+
+        $this->actingAs($admin)
+            ->delete(route('diplomados.gestion.purgar', $diplomado->id))
+            ->assertRedirect(route('diplomados.gestion.archivados'))
+            ->assertSessionHas('success', 'Diplomado eliminado definitivamente.');
+
+        $this->assertDatabaseMissing('diplomados', ['id' => $diplomado->id]);
+    }
+
+    public function test_un_diplomado_archivado_con_historial_no_se_puede_purgar(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN, 'admin-purgar-historial');
+        [, $participante] = $this->participanteConCuenta('solicitud-purgar@example.test');
+        $diplomado = $this->diplomado('Diplomado con historial');
 
         DiplomadoParticipante::create([
             'diplomado_id' => $diplomado->id,
@@ -126,16 +185,18 @@ class RelacionDiplomadoHttpTest extends TestCase
             'estatus' => 2,
         ]);
 
-        $this->actingAs($admin)
-            ->delete(route('diplomados.gestion.destroy', $diplomado->id))
-            ->assertRedirect(route('diplomados.gestion.index'))
-            ->assertSessionHas('error', 'No se puede eliminar un diplomado con solicitudes registradas.');
+        $diplomado->delete();
 
-        $this->assertDatabaseHas('diplomados', ['id' => $diplomado->id]);
+        $this->actingAs($admin)
+            ->delete(route('diplomados.gestion.purgar', $diplomado->id))
+            ->assertRedirect(route('diplomados.gestion.archivados'))
+            ->assertSessionHas('error', 'No se puede eliminar definitivamente un diplomado con historial. Restáuralo o conserva el archivo.');
+
+        $this->assertSoftDeleted('diplomados', ['id' => $diplomado->id]);
         $this->assertDatabaseHas('diplomado_participante', ['diplomado_id' => $diplomado->id]);
     }
 
-    public function test_borrar_un_diplomado_sin_solicitudes_funciona(): void
+    public function test_borrar_un_diplomado_sin_dependencias_lo_elimina_fisicamente(): void
     {
         $admin = $this->usuarioConRol(Role::ADMIN, 'admin-sin-solicitudes');
         $diplomado = $this->diplomado('Diplomado sin solicitudes');
@@ -169,6 +230,54 @@ class RelacionDiplomadoHttpTest extends TestCase
             'diplomado_id' => $diplomado->id,
             'participante_id' => $participante->id,
         ]);
+    }
+
+    public function test_la_vista_de_archivados_muestra_los_diplomados_archivados(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN, 'admin-vista-archivados');
+        $diplomado = $this->diplomado('Diplomado visible en archivo');
+        $diplomado->delete();
+
+        $this->actingAs($admin)
+            ->get(route('diplomados.gestion.archivados'))
+            ->assertOk()
+            ->assertSee('Diplomados Archivados')
+            ->assertSee('Diplomado visible en archivo');
+    }
+
+    public function test_un_diplomado_archivado_conserva_la_generacion_de_constancias(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN, 'admin-constancia-archivada');
+        $usuario = $this->usuario('constancia-archivada@example.test');
+
+        \App\Models\Datos_generale::create([
+            'user_id' => $usuario->id,
+            'nombre' => 'Ana',
+            'apellido_paterno' => 'Pérez',
+            'apellido_materno' => 'López',
+        ]);
+
+        $participante = Participante::create([
+            'user_id' => $usuario->id,
+            'plantel' => 'Central',
+            'horas' => '10',
+            'puesto' => 'Docente',
+        ]);
+
+        $diplomado = $this->diplomado('Diplomado archivado con constancia');
+
+        $solicitud = DiplomadoParticipante::create([
+            'diplomado_id' => $diplomado->id,
+            'participante_id' => $participante->id,
+            'estatus' => 2,
+        ]);
+
+        $diplomado->delete();
+
+        $this->actingAs($admin)
+            ->get(route('diplomados.constancias.show', [$diplomado->id, $solicitud->id, 'participante']))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
     }
 
     private function usuarioConRol(string $nombreRol, string $prefijo): User
