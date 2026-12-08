@@ -39,7 +39,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 | `cursos.no_registro` | `numero_registro` | **Aplicado** | Conserva `varchar(255) NOT NULL`; es el número propio del curso. Se agregó validación HTTP de alta y edición. |
 | `instructore_id` en tres tablas | `instructor_id` | **Aplicado (2a)** | Columnas, claves foráneas, relaciones y consultas actualizadas. La clase se renombró en 2b. |
 | `Instructore` | `Instructor` | **Aplicado (2b)** | Clase/archivo, imports, relaciones Eloquent y pruebas; `$table = 'instructores'` mantiene la tabla física. |
-| `cursos_participante` / `cursos_instructore` | `CursoParticipante` / `CursoInstructor` | **Aplicado** | Renombre de clase/archivo con `$table` explícita; las tablas físicas `cursos_participantes` y `cursos_instructores` no cambian. |
+| `cursos_participantes` / `cursos_instructores` | `curso_participante` / `curso_instructor` | **Aplicado** | Clases `CursoParticipante` y `CursoInstructor`; tablas, índices y claves foráneas renombrados con migración reversible. |
 | `dnc` y `dncs` | `SolicitudCurso` / `solicitudes_curso` | Alto | Confirmar que DNC sea siempre solicitud individual antes de cambiar semántica. |
 | `solicitud_docentes` / `solicitud_instructores` | Por definir | Alto | Mezclan referencias históricas a curso y diplomado; inventariar uso antes de asignar contexto. |
 | `datos_generales.tel_institucional` | `telefono_institucional` | **Aplicado** | Renombre validado en SQLite y MariaDB, con reversión y conservación de valores. |
@@ -171,6 +171,21 @@ Validación realizada:
 2. **Calificación por HTTP:** un instructor guarda una calificación y la prueba confirma la fila actualizada en `cursos_participantes`, sin crear tablas nuevas.
 3. **Verificación pública:** un folio de participante acreditado sigue resolviendo por `/verificar/{numero}` con estado válido, cubriendo el contrato de QR.
 4. **Suite:** 57 pruebas y 1260 aserciones aprobadas en base de datos y rutas; `php -l` sin errores en los archivos tocados.
+
+Las tablas físicas de este lote se renombraron en el lote siguiente; ver «Octavo cambio de negocio».
+
+## Octavo cambio de negocio (tablas pivote)
+
+Aprobado por el usuario: renombrar `cursos_participantes` → `curso_participante` y `cursos_instructores` → `curso_instructor`, el nombre singular que Laravel infiere para las relaciones muchos a muchos. Se agregó la migración `2026_12_08_000100_rename_pivot_tables_to_laravel_convention.php`, que renombra tablas, índices y claves foráneas. Las claves foráneas conservan `CASCADE`; los datos, folios y URLs no cambian.
+
+Se actualizaron modelos, relaciones `belongsToMany`, SQL crudo de cursos y verificación pública, seeder de demostración, pruebas y documentación.
+
+Validación realizada:
+
+1. **SQLite aislada:** `PivotesConvencionTest` comprueba renombre, reversión, datos, índices y eliminación en cascada; `ModelosRelacionHttpTest` confirma el esquema final y los flujos HTTP de calificación y verificación.
+2. **MariaDB aislada:** instalación desde cero (39 migraciones), datos de prueba, reversión y nueva aplicación del renombre; se verificaron índices y claves foráneas nuevas, la conservación de calificación y folio, y la eliminación en cascada.
+3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-pivotes.sql`, migración aplicada a `cad` y verificación de tablas, índices y claves foráneas.
+4. **Suite:** 70 pruebas y 1318 aserciones aprobadas en base de datos y rutas.
 
 ## Criterio de aceptación global
 

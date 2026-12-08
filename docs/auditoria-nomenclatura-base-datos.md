@@ -28,8 +28,8 @@ Este índice contiene **todas las columnas del esquema real**, agrupadas por tab
 | `instructores` | Perfil de instructor vinculado a cuenta | `id`, `user_id`, `cvu`, `created_at`, `updated_at` |
 | `periodos` | Periodos de capacitación | `id`, `periodo`, `anio`, `trimestre`, `created_at`, `updated_at`, `archivo_fondo` |
 | `cursos` | Cursos internos | `id`, `departamento_id`, `nombre`, `fecha_inicio`, `fecha_termino`, `objetivo`, `modalidad`, `lugar`, `horario`, `duracion`, `numero_registro`, `periodo_id`, `tipo`, `es_tics`, `es_tutorias`, `clase`, `limite_participantes`, `estado_calificacion`, `ficha_tecnica`, `estatus`, `created_at`, `updated_at` |
-| `cursos_participantes` | Inscripciones y resultados de participantes en cursos | `id`, `participante_id`, `curso_id`, `acreditado`, `calificacion`, `comentarios`, `created_at`, `updated_at`, `numero_registro` |
-| `cursos_instructores` | Relación entre cursos e instructores | `id`, `curso_id`, `instructor_id`, `created_at`, `updated_at`, `numero_registro` |
+| `curso_participante` | Inscripciones y resultados de participantes en cursos | `id`, `participante_id`, `curso_id`, `acreditado`, `calificacion`, `comentarios`, `created_at`, `updated_at`, `numero_registro` |
+| `curso_instructor` | Relación entre cursos e instructores | `id`, `curso_id`, `instructor_id`, `created_at`, `updated_at`, `numero_registro` |
 | `dncs` | Solicitudes DNC de cursos | `id`, `user_id`, `departamento_id`, `nombre`, `prioridad`, `objetivo`, `instructor_propuesto`, `contacto_propuesto`, `num_participantes`, `origen`, `requerimientos`, `estatus`, `created_at`, `updated_at` |
 | `encuestas` | Respuestas de participantes sobre cursos | `id`, `curso_id`, `participante_id`, `evento_expectativas`, `evento_objetivo`, `instructor_dudas`, `contenidos_material`, `contenidos_curso`, `condiciones_adecuadas`, `personal_organizador`, `instructor_habilidad`, `instructor_exposicion`, `instructor_aclara`, `competencias_desarrolladas`, `competencias_adquiridas`, `competencias_comprension`, `participacion`, `comentario`, `created_at`, `updated_at` |
 | `capacitaciones_externas` | Registro y revisión de capacitación externa | `id`, `correo`, `nombre`, `apellido_paterno`, `apellido_materno`, `tipo_capacitacion`, `nombre_capacitacion`, `anio`, `organismo`, `horas`, `evidencia`, `comentario_revision`, `fecha_inicio`, `fecha_termino`, `created_at`, `updated_at`, `folio`, `estado` |
@@ -52,9 +52,9 @@ Este índice contiene **todas las columnas del esquema real**, agrupadas por tab
 
 1. **Aplicado:** en `capacitaciones_externas` (antes `registrocapacitacionesext`), `estado` conserva el estado de revisión (`pendiente`, `rechazado`, `validado`) y `status` se renombró a `comentario_revision`. Son conceptos distintos y no se fusionaron.
 2. **Aplicado:** `cursos.fdi` y `cursos.fdf` se renombraron a `fecha_inicio` y `fecha_termino`, conservando `date NOT NULL`, valores y comportamiento; se actualizaron controladores, vistas, PDF, verificación pública, seeders y pruebas. `cursos.no_registro` se renombró a `numero_registro` (lote 5), conservando que es el número propio del curso y distinto del `numero_registro` de participantes e instructores.
-3. **Aplicado:** `instructore_id` se renombró a `instructor_id` en `cursos_instructores`, `modulos` y `solicitud_instructores`, con claves foráneas nuevas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). Las relaciones Eloquent y consultas usan el nombre nuevo. La clase `Instructore` se renombró a `Instructor` en el lote 2b, con `$table = 'instructores'` explícito para conservar la tabla física.
+3. **Aplicado:** `instructore_id` se renombró a `instructor_id` en `curso_instructor`, `modulos` y `solicitud_instructores`, con claves foráneas nuevas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). Las relaciones Eloquent y consultas usan el nombre nuevo. La clase `Instructore` se renombró a `Instructor` en el lote 2b, con `$table = 'instructores'` explícito para conservar la tabla física.
 4. El modelo `Participante` declara `titulo` y `nivelestudios` como asignables, pero estas columnas no existen en `participantes`, ni en SQLite ni en MariaDB. `datos_generales` sí tiene `titulo` y `nivel_estudios`. No se encontraron usos actuales fuera del modelo; es un riesgo latente de asignación masiva.
-5. El modelo `cursos_instructore` declara `ficha_tecnica` como asignable, pero esa columna no existe en `cursos_instructores`, ni en SQLite ni en MariaDB; `cursos` sí tiene `ficha_tecnica`. El flujo de carga actual escribe en `Curso`, no en el pivote; es un riesgo latente.
+5. **Resuelto:** el modelo `CursoInstructor` ya no declara `ficha_tecnica` como asignable; la columna existe en `cursos` y el flujo de carga escribe en `Curso`, no en el pivote.
 6. `users.nombre` y `datos_generales.nombre`, así como datos repetidos entre perfiles, requieren análisis semántico y de uso: **no se declaran duplicados eliminables** por compartir nombre.
 7. `solicitud_docentes` y `solicitud_instructores` contienen tanto `status` como `estatus`, además de referencias a curso y diplomado. Ambas claves foráneas fueron confirmadas en MariaDB; su historia y valores deben estudiarse antes de renombrar o eliminar campos.
 8. La relación de capacitación externa con una cuenta se determina por `correo` en el controlador; no es una clave foránea. Cambiarla a `user_id` sería un rediseño funcional, no un simple renombre.
@@ -71,7 +71,7 @@ El conteo es de **archivos con coincidencia literal**, no de usos semánticament
 | `numero_registro` | 8 | 1 | 1 | Folios de constancias, diplomas y verificación pública; significado por tabla. |
 | `registrocapacitacionesext` | **Aplicado** | — | — | Renombrada a `capacitaciones_externas`, incluido su índice; queda solo en migraciones históricas. |
 | `datos_generales` | 14 | 35 | 2 | Relaciones y presentaciones de identidad; al menos un test. |
-| `cursos_participante` | 10 | 1 | 0 | Modelo, rutas y pruebas; no confundir con tabla plural `cursos_participantes`. |
+| `CursoParticipante` | **Aplicado** | — | — | Clase y tablas pivote renombradas a `curso_participante` y `curso_instructor`; quedan referencias solo en migraciones históricas. |
 
 Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas, documentación, formularios y consultas SQL directas requieren revisión adicional por cada renombre. El contenido de un QR o folio es un contrato externo: cambiar columnas no autoriza cambiar la URL ni el formato emitido.
 
@@ -85,8 +85,8 @@ Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas,
 | Modelos y columnas divergentes | **Resuelto** | Se retiraron `titulo`/`nivelestudios` de `Participante` y `ficha_tecnica` de `cursos_instructore`; una prueba recorre todos los modelos y exige que sus atributos asignables existan en la base. |
 | Estado frente a comentario | Alta | `estado`, `estatus` y `status` no son equivalentes. En capacitación externa ya se separó `comentario_revision`; en `solicitud_docentes` y `solicitud_instructores` sigue pendiente documentar valores por tabla. |
 | Seeders y demostración | Media/alta | `DemoSeeder` y `CursoSeeder` usan nombres físicos actuales. Actualizar con los lotes y comprobar generación aislada. |
-| Convenciones Eloquent y PSR-4 | Media/alta | `Instructor` ya respeta la convención; quedan clases como `dnc` y `cursos_participante` y referencias con diferentes mayúsculas que deben revisarse en Linux sensible a mayúsculas. |
-| Tablas pivote e integridad | Media | MariaDB confirma que `user_roles`, `cursos_participantes` y `cursos_instructores` solo tienen clave primaria e índices de clave foránea, sin unicidad de pares. Confirmar reglas de negocio antes de proponer restricciones. |
+| Convenciones Eloquent y PSR-4 | Media/alta | `Instructor`, `CursoParticipante` y `CursoInstructor` ya respetan la convención; quedan clases como `dnc` y referencias con diferentes mayúsculas que deben revisarse en Linux sensible a mayúsculas. |
+| Tablas pivote e integridad | Media | MariaDB confirma que `user_roles`, `curso_participante` y `curso_instructor` solo tienen clave primaria e índices de clave foránea, sin unicidad de pares. Confirmar reglas de negocio antes de proponer restricciones. |
 | Datos personales | Alta operativa | `datos_generales` y capacitación externa incluyen identificadores y datos personales. No publicar volcados ni incluir registros reales en fixtures o logs. |
 
 ## Pendientes de validación
