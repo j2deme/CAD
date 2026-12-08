@@ -6,7 +6,7 @@ use App\Models\Curso;
 use App\Models\Diplomado;
 use App\Models\Instructor;
 use App\Models\Modulo;
-use App\Models\solicitud_instructore;
+use App\Models\DiplomadoInstructor;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -102,6 +102,6 @@ class InstructorIdTest extends TestCase
         $this->assertSame('instructor_id', (new Instructor())->solicitudInstructores()->getForeignKeyName());
         $this->assertSame('instructor_id', (new Curso())->instructores()->getRelatedPivotKeyName());
         $this->assertSame('instructor_id', (new Diplomado())->instructor()->getRelatedPivotKeyName());
-        $this->assertSame('instructor_id', (new solicitud_instructore())->instructor()->getForeignKeyName());
+        $this->assertSame('instructor_id', (new DiplomadoInstructor())->instructor()->getForeignKeyName());
     }
 }

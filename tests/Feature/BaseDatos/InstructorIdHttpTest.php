@@ -10,7 +10,7 @@ use App\Models\Modulo;
 use App\Models\Periodo;
 use App\Models\Role;
 use App\Models\User;
-use App\Models\solicitud_instructore;
+use App\Models\DiplomadoInstructor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -74,7 +74,7 @@ class InstructorIdHttpTest extends TestCase
             'termino_realizacion' => '2026-03-20',
         ]);
 
-        solicitud_instructore::create([
+        DiplomadoInstructor::create([
             'diplomado_id' => $diplomado->id,
             'instructor_id' => $instructor->id,
             'estatus' => 2,
