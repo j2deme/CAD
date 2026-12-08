@@ -332,6 +332,12 @@ class DiplomadosController extends Controller
     public function destroy($id)
     {
         $diplomado = Diplomado::findOrFail($id);
+
+        if ($diplomado->solicitudesParticipantes()->exists() || $diplomado->solicitudesInstructores()->exists()) {
+            return redirect()->route('diplomados.gestion.index')
+                ->with('error', 'No se puede eliminar un diplomado con solicitudes registradas.');
+        }
+
         $diplomado->delete();
 
         return redirect()->route('diplomados.gestion.index')->with('success', 'Diplomado eliminado correctamente.');
