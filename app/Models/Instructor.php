@@ -21,7 +21,7 @@ class Instructor extends Model
     }
     public function cursos()
     {
-        return $this->belongsToMany(Curso::class, 'cursos_instructores', 'instructor_id', 'curso_id');
+        return $this->belongsToMany(Curso::class, 'curso_instructor', 'instructor_id', 'curso_id');
     }
 
     // Relaciones para Diplomados

@@ -136,7 +136,7 @@ class CursoController extends Controller
             $query->where('participante_id', $participante->id);
         })
         ->where('estatus', 1) // Solo cursos activos
-        ->whereRaw('(SELECT COUNT(*) FROM cursos_participantes WHERE curso_id = cursos.id) < limite_participantes') // Con cupo disponible
+        ->whereRaw('(SELECT COUNT(*) FROM curso_participante WHERE curso_id = cursos.id) < limite_participantes') // Con cupo disponible
         ->get();
 
         return view('vistas.cursos.docente.index', compact('cursos'));

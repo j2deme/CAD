@@ -95,11 +95,11 @@ class VerificacionPublicaController extends Controller
             }
 
             // Obtener datos de instructores
-            $instructores = DB::table('cursos_instructores')
-                ->join('instructores', 'cursos_instructores.instructor_id', '=', 'instructores.id')
+            $instructores = DB::table('curso_instructor')
+                ->join('instructores', 'curso_instructor.instructor_id', '=', 'instructores.id')
                 ->join('users', 'instructores.user_id', '=', 'users.id')
                 ->join('datos_generales', 'users.id', '=', 'datos_generales.user_id')
-                ->where('cursos_instructores.curso_id', $curso->id)
+                ->where('curso_instructor.curso_id', $curso->id)
                 ->select('datos_generales.nombre', 'datos_generales.apellido_paterno', 'datos_generales.apellido_materno')
                 ->get();
 
@@ -610,14 +610,14 @@ class VerificacionPublicaController extends Controller
             return null;
         }
 
-        // Buscar en la tabla cursos_instructores por número de registro
-        $cursoInstructor = DB::table('cursos_instructores')
-            ->join('cursos', 'cursos_instructores.curso_id', '=', 'cursos.id')
-            ->join('instructores', 'cursos_instructores.instructor_id', '=', 'instructores.id')
+        // Buscar en la tabla curso_instructor por número de registro
+        $cursoInstructor = DB::table('curso_instructor')
+            ->join('cursos', 'curso_instructor.curso_id', '=', 'cursos.id')
+            ->join('instructores', 'curso_instructor.instructor_id', '=', 'instructores.id')
             ->join('users', 'instructores.user_id', '=', 'users.id')
             ->join('datos_generales', 'users.id', '=', 'datos_generales.user_id')
             ->leftJoin('departamentos', 'cursos.departamento_id', '=', 'departamentos.id')
-            ->where('cursos_instructores.numero_registro', $numeroRegistro)
+            ->where('curso_instructor.numero_registro', $numeroRegistro)
             ->select(
                 'cursos.id',
                 'cursos.nombre as curso_nombre',
@@ -674,13 +674,13 @@ class VerificacionPublicaController extends Controller
         ];
 
         foreach ($variaciones as $variacion) {
-            $cursoInstructor = DB::table('cursos_instructores')
-                ->join('cursos', 'cursos_instructores.curso_id', '=', 'cursos.id')
-                ->join('instructores', 'cursos_instructores.instructor_id', '=', 'instructores.id')
+            $cursoInstructor = DB::table('curso_instructor')
+                ->join('cursos', 'curso_instructor.curso_id', '=', 'cursos.id')
+                ->join('instructores', 'curso_instructor.instructor_id', '=', 'instructores.id')
                 ->join('users', 'instructores.user_id', '=', 'users.id')
                 ->join('datos_generales', 'users.id', '=', 'datos_generales.user_id')
                 ->leftJoin('departamentos', 'cursos.departamento_id', '=', 'departamentos.id')
-                ->where('cursos_instructores.numero_registro', $variacion)
+                ->where('curso_instructor.numero_registro', $variacion)
                 ->select(
                     'cursos.id',
                     'cursos.nombre as curso_nombre',

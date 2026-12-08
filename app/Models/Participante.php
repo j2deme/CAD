@@ -24,7 +24,7 @@ class Participante extends Model
 
     public function cursos()
     {
-        return $this->belongsToMany(Curso::class, 'cursos_participantes', 'participante_id', 'curso_id');
+        return $this->belongsToMany(Curso::class, 'curso_participante', 'participante_id', 'curso_id');
     }
 
     // Relaciones para Diplomados

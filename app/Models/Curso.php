@@ -43,11 +43,11 @@ class Curso extends Model
     }
     public function participantes()
     {
-        return $this->belongsToMany(Participante::class, 'cursos_participantes', 'curso_id', 'participante_id');
+        return $this->belongsToMany(Participante::class, 'curso_participante', 'curso_id', 'participante_id');
     }
     public function instructores()
     {
-        return $this->belongsToMany(Instructor::class, 'cursos_instructores', 'curso_id', 'instructor_id');
+        return $this->belongsToMany(Instructor::class, 'curso_instructor', 'curso_id', 'instructor_id');
     }
     public function departamento()
     {

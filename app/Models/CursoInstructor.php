@@ -12,7 +12,7 @@ class CursoInstructor extends Model
     /**
      * Tabla física histórica; se conserva para no alterar el esquema.
      */
-    protected $table = 'cursos_instructores';
+    protected $table = 'curso_instructor';
 
     protected $fillable = [
         'instructor_id',

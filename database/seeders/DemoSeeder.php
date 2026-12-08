@@ -144,7 +144,7 @@ class DemoSeeder extends Seeder
             }
 
             foreach (array_unique(array_filter([$participanteId, $adminParticipanteId])) as $idParticipante) {
-                DB::table('cursos_participantes')->updateOrInsert(
+                DB::table('curso_participante')->updateOrInsert(
                     ['curso_id' => $cursoId, 'participante_id' => $idParticipante],
                     [
                         'acreditado' => 2,
@@ -155,7 +155,7 @@ class DemoSeeder extends Seeder
                     ]
                 );
             }
-            DB::table('cursos_instructores')->updateOrInsert(
+            DB::table('curso_instructor')->updateOrInsert(
                 ['curso_id' => $cursoId, 'instructor_id' => $instructorId],
                 ['numero_registro' => null, 'created_at' => $ahora, 'updated_at' => $ahora]
             );

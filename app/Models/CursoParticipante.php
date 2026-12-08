@@ -12,7 +12,7 @@ class CursoParticipante extends Model
     /**
      * Tabla física histórica; se conserva para no alterar el esquema.
      */
-    protected $table = 'cursos_participantes';
+    protected $table = 'curso_participante';
 
     protected $fillable = [
         'participante_id',
