@@ -8,6 +8,7 @@ use App\Models\DiplomadoInstructor;
 use App\Models\DiplomadoParticipante;
 use App\Models\Instructor;
 use App\Models\Participante;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -111,6 +112,72 @@ class RelacionDiplomadoHttpTest extends TestCase
         $this->get(route('verificacion.diploma', 'TNM-169-01-2026/I-01'))
             ->assertOk()
             ->assertSee('VÁLIDO');
+    }
+
+    public function test_borrar_un_diplomado_con_solicitudes_se_bloquea_por_http(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN, 'admin-diplomado');
+        [, $participante] = $this->participanteConCuenta('solicitud-bloqueo@example.test');
+        $diplomado = $this->diplomado('Diplomado con solicitudes');
+
+        DiplomadoParticipante::create([
+            'diplomado_id' => $diplomado->id,
+            'participante_id' => $participante->id,
+            'estatus' => 2,
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('diplomados.gestion.destroy', $diplomado->id))
+            ->assertRedirect(route('diplomados.gestion.index'))
+            ->assertSessionHas('error', 'No se puede eliminar un diplomado con solicitudes registradas.');
+
+        $this->assertDatabaseHas('diplomados', ['id' => $diplomado->id]);
+        $this->assertDatabaseHas('diplomado_participante', ['diplomado_id' => $diplomado->id]);
+    }
+
+    public function test_borrar_un_diplomado_sin_solicitudes_funciona(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN, 'admin-sin-solicitudes');
+        $diplomado = $this->diplomado('Diplomado sin solicitudes');
+
+        $this->actingAs($admin)
+            ->delete(route('diplomados.gestion.destroy', $diplomado->id))
+            ->assertRedirect(route('diplomados.gestion.index'))
+            ->assertSessionHas('success', 'Diplomado eliminado correctamente.');
+
+        $this->assertDatabaseMissing('diplomados', ['id' => $diplomado->id]);
+    }
+
+    public function test_borrar_la_cuenta_elimina_sus_solicitudes(): void
+    {
+        [$usuario, $participante] = $this->participanteConCuenta('cuenta-cascada@example.test');
+        $diplomado = $this->diplomado('Diplomado de cuenta eliminada');
+
+        DiplomadoParticipante::create([
+            'diplomado_id' => $diplomado->id,
+            'participante_id' => $participante->id,
+            'estatus' => 2,
+        ]);
+
+        $this->actingAs($usuario)
+            ->delete(route('profile.destroy'), ['password' => 'password'])
+            ->assertRedirect(route('home'));
+
+        $this->assertDatabaseMissing('users', ['id' => $usuario->id]);
+        $this->assertDatabaseMissing('participantes', ['id' => $participante->id]);
+        $this->assertDatabaseMissing('diplomado_participante', [
+            'diplomado_id' => $diplomado->id,
+            'participante_id' => $participante->id,
+        ]);
+    }
+
+    private function usuarioConRol(string $nombreRol, string $prefijo): User
+    {
+        $rol = Role::firstOrCreate(['nombre' => $nombreRol]);
+        $usuario = $this->usuario($prefijo.'-'.uniqid().'@example.test');
+        $usuario->roles()->attach($rol);
+
+        return $usuario;
     }
 
     private function participanteConCuenta(string $email): array
