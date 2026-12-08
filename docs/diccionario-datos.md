@@ -156,7 +156,7 @@
 - `capacitaciones_externas` distingue `estado` (revisión, `varchar(20)`, predeterminado `pendiente`) de `comentario_revision` (texto libre, nullable). No deben fusionarse.
 - `cursos.numero_registro` es el número propio del curso (`varchar(255) NOT NULL`); es distinto del `numero_registro` de participantes e instructores en las tablas de relación.
 - `cursos.estado_calificacion` es `varchar(255)` con predeterminado `'0'`: modela un estado como texto. Revisar si corresponde a un catálogo o a un booleano antes de cambiar tipo.
-- `datos_generales.horas`, `participantes.horas` y `cursos.duracion` usan tipos distintos (`varchar` frente a `int`) para una noción parecida. No son equivalentes automáticamente.
+- `datos_generales.horas`, `participantes.horas` y `cursos.duracion` usan tipos distintos (`varchar` frente a `int`) para una noción parecida. No son equivalentes automáticamente. `cursos.duracion` está acotada por validación a enteros de 1 a 500 horas desde el 2026-12-08; las otras dos columnas siguen pendientes de decisión.
 - `cursos_instructores`, `modulos` y `solicitud_instructores` usan `instructor_id` con claves foráneas renombradas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). La clase PHP `Instructor` declara `$table = 'instructores'`; el nombre físico de la tabla no cambia.
 - `cursos.fecha_inicio` y `fecha_termino` son `date NOT NULL`; sustituyeron a `fdi`/`fdf` el 2026-12-07 conservando valores y tipo.
 - `solicitud_docentes` y `solicitud_instructores` conservan `status` y `estatus` como conceptos pendientes de análisis; no se tocaron en los lotes de capacitación externa.

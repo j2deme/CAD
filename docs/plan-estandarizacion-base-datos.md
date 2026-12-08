@@ -155,7 +155,7 @@ Validación realizada:
 3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-numero-registro.sql`, migración aplicada a `cad` y verificación de la columna nueva.
 4. **Suite:** 49 pruebas y 1085 aserciones aprobadas en base de datos y rutas.
 
-**Hallazgo adicional:** `CursoController::store` valida `duracion` como entero, mientras `update` la exige como cadena. No se corrigió en este lote porque es una inconsistencia funcional separada; debe revisarse antes de desplegar.
+**Hallazgo adicional (resuelto el 2026-12-08):** `CursoController::store` validaba `duracion` como entero y `update` como cadena, con `min`/`max` aplicados a la longitud del texto. Se unificaron ambas acciones en `required|integer|min:1|max:500`, rango acordado para cursos y diplomados de hasta 500 horas. Los formularios de alta y edición usan `type="number"` con los mismos límites. `DuracionCursoHttpTest` cubre alta, edición, límite 500 y rechazo de ceros, valores superiores y texto no numérico.
 
 **Lote 2b aplicado:** la clase `Instructore` se renombró a `Instructor` en archivo, imports, relaciones Eloquent y pruebas; el modelo declara `$table = 'instructores'` para no alterar la tabla física ni la base de datos. Los textos de interfaz que dicen «Instructores» no se tocaron y la suite de base de datos y rutas sigue en verde.
 
