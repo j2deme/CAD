@@ -102,7 +102,8 @@
 
 ### `diplomados`
 
-- **Columnas:** `id:bigint(20) unsigned`, `nombre:varchar(255)`, `objetivo:varchar(255)`, `tipo:varchar(255)`, `clase:varchar(255)`, `sede:varchar(255)`, `responsable:varchar(255)`, `correo_contacto:varchar(255)`, `inicio_oferta:date`, `termino_oferta:date`, `inicio_realizacion:date`, `termino_realizacion:date`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Columnas:** `id:bigint(20) unsigned`, `nombre:varchar(255)`, `objetivo:varchar(255)`, `tipo:varchar(255)`, `clase:varchar(255)`, `sede:varchar(255)`, `responsable:varchar(255)`, `correo_contacto:varchar(255)`, `inicio_oferta:date`, `termino_oferta:date`, `inicio_realizacion:date`, `termino_realizacion:date`, `created_at:timestamp?`, `updated_at:timestamp?`, `deleted_at:timestamp?`
+- **Archivo lógico:** `deleted_at` distingue los diplomados archivados. El borrado físico solo se permite cuando no hay solicitudes, módulos ni calificaciones; si existen, el diplomado se archiva para conservar su historial, sus folios y la verificación pública.
 
 ### `modulos`
 
@@ -162,4 +163,5 @@
 - La tabla `dncs` se renombró a `solicitudes_curso` y el modelo `dnc` a `SolicitudCurso` el 2026-12-08. Las rutas siguen siendo `solicitudes.*` y los alias legacy `/SolicitarCursos`, `/MisSolicitudes` y `/SolicitudCurso` no cambian.
 - `cursos.fecha_inicio` y `fecha_termino` son `date NOT NULL`; sustituyeron a `fdi`/`fdf` el 2026-12-07 conservando valores y tipo.
 - `diplomado_participante` y `diplomado_instructor` se llamaban `solicitud_docentes` y `solicitud_instructores` hasta el 2026-12-08. Conservan `estatus` como único estado (`0` pendiente, `1` negada, `2` aprobada) y usan `comentario_revision` para observaciones de revisión. Se retiraron `status`, `user_id` y `curso_id` por ser legado sin lecturas, y se agregó un índice único por (`diplomado_id` + persona), de modo que una persona no puede repetirse en el mismo diplomado pero sí solicitar otro.
-- `diplomado_participante` y `diplomado_instructor` exigen `diplomado_id` y persona (`NOT NULL`) desde el 2026-12-08. Borrar un diplomado con solicitudes se bloquea (`RESTRICT`) y borrar un participante o instructor elimina sus solicitudes (`CASCADE`). Así el índice único no puede eludirse con `NULL` y no quedan solicitudes huérfanas. La migración aborta si encuentra filas huérfanas antes de aplicar el cambio.
+- `diplomado_participante` y `diplomado_instructor` exigen `diplomado_id` y persona (`NOT NULL`) desde el 2026-12-08. El borrado físico de un diplomado con solicitudes se bloquea (`RESTRICT`) y borrar un participante o instructor elimina sus solicitudes (`CASCADE`). Así el índice único no puede eludirse con `NULL` y no quedan solicitudes huérfanas. La migración aborta si encuentra filas huérfanas antes de aplicar el cambio.
+- `diplomados` usa archivo lógico (`deleted_at`) desde el 2026-12-08. Al “eliminar” un diplomado, la aplicación lo archiva si tiene solicitudes, módulos o calificaciones; solo hace borrado físico cuando no tiene dependencias. Los archivados se ocultan de la gestión activa, pero conservan sus folios, su verificación pública, sus constancias y pueden restaurarse. La generación de constancias y la numeración anual incluyen a los archivados para no alterar folios ya emitidos.

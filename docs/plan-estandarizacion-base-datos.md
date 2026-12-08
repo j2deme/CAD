@@ -1,6 +1,6 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; doce cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
+**Estado:** estrategia general aprobada; trece cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -247,10 +247,35 @@ Además, `DiplomadosController@destroy` comprueba si el diplomado tiene solicitu
 
 Validación realizada:
 
-1. **SQLite aislada:** `RelacionDiplomadoIntegridadTest` comprueba columnas obligatorias, reglas `RESTRICT`/`CASCADE`, rechazo de filas sin relaciones, bloqueo al borrar diplomado, eliminación en cascada al borrar persona, unicidad vigente, aborto con filas huérfanas y reversión. `RelacionDiplomadoHttpTest` cubre el borrado bloqueado por HTTP, el borrado permitido sin solicitudes y la eliminación de la cuenta con sus solicitudes.
+1. **SQLite aislada:** `RelacionDiplomadoIntegridadTest` comprueba columnas obligatorias, reglas `RESTRICT`/`CASCADE`, rechazo de filas sin relaciones, bloqueo al borrar diplomado, eliminación en cascada al borrar persona, unicidad vigente, aborto con filas huérfanas y reversión. `RelacionDiplomadoHttpTest` cubre la eliminación de la cuenta con sus solicitudes; el bloqueo por HTTP se sustituyó después por el archivo lógico del decimotercer cambio.
 2. **MariaDB aislada:** instalación desde cero (45 migraciones), verificación de `NOT NULL`, `RESTRICT` y `CASCADE`, bloqueo real al borrar diplomado, cascada al borrar personas, reversión a `SET NULL`, aborto con una fila huérfana y nueva aplicación tras corregirla.
 3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-integridad.sql`, migración aplicada a `cad` (45 migraciones) y verificación de columnas y reglas.
 4. **Suite:** 123 pruebas aprobadas y 8 fallos preexistentes de Breeze (`EmailVerificationTest`, `RegistrationTest`, `ProfileTest`); el lote enfocado suma 10 pruebas nuevas.
+
+## Decimotercer cambio de negocio (archivo lógico de diplomados)
+
+Aprobado por el usuario: separar “archivar” de “borrar”. Un diplomado con solicitudes, módulos o calificaciones se archiva con `deleted_at`; solo se borra físicamente cuando no tiene dependencias. El archivo oculta el diplomado de la gestión activa, pero conserva solicitudes, módulos, calificaciones, folios, constancias y verificación pública, y permite restaurarlo.
+
+Se agregó la migración `2026_12_08_000800_add_soft_deletes_to_diplomados.php`:
+
+1. Agrega `deleted_at` a `diplomados`.
+2. Reversión: elimina la columna y devuelve el borrado físico como única vía.
+
+Cambios de aplicación:
+
+1. `Diplomado` usa `SoftDeletes`.
+2. `DiplomadosController@destroy` archiva si hay dependencias y hace borrado físico solo si no las hay.
+3. `archivados`, `restaurar` y `purgar` gestionan el ciclo de vida del archivo; la purga vuelve a comprobar dependencias.
+4. `ConstanciaDiplomadoController` y la numeración anual usan `withTrashed()` para no romper constancias ni folios ya emitidos.
+5. Las vistas históricas de participante e instructor incluyen diplomados archivados; las de gestión activa los ocultan.
+6. La verificación pública no cambia: su SQL crudo sigue encontrando los folios de diplomados archivados.
+
+Validación realizada:
+
+1. **SQLite aislada:** `RelacionDiplomadoHttpTest` comprueba archivo con solicitudes, verificación pública tras archivar, restauración, purga sin historial, bloqueo de purga con historial, borrado físico sin dependencias y generación de constancias de un diplomado archivado.
+2. **MariaDB aislada:** instalación completa (46 migraciones), reversión de `deleted_at`, nueva aplicación y eliminación de la base de prueba.
+3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-softdelete.sql`, migración aplicada a `cad` (46 migraciones) y comprobación de `deleted_at`; archivar, restaurar y consultar archivados se verificó dentro de una transacción revertida.
+4. **Suite enfocada:** 104 pruebas aprobadas en `tests/Feature/BaseDatos` y `tests/Feature/Rutas`.
 
 ## Criterio de aceptación global
 
