@@ -1,6 +1,6 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; seis cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
+**Estado:** estrategia general aprobada; once cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -41,7 +41,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 | `Instructore` | `Instructor` | **Aplicado (2b)** | Clase/archivo, imports, relaciones Eloquent y pruebas; `$table = 'instructores'` mantiene la tabla física. |
 | `cursos_participantes` / `cursos_instructores` | `curso_participante` / `curso_instructor` | **Aplicado** | Clases `CursoParticipante` y `CursoInstructor`; tablas, índices y claves foráneas renombrados con migración reversible, más índice único por par. |
 | `dnc` y `dncs` | `SolicitudCurso` / `solicitudes_curso` | **Aplicado** | Clase, archivo, tabla, índices y claves foráneas renombrados con migración reversible; rutas canónicas y legacy sin cambios. |
-| `solicitud_docentes` / `solicitud_instructores` | Por definir | Alto | Mezclan referencias históricas a curso y diplomado; inventariar uso antes de asignar contexto. |
+| `solicitud_docentes` / `solicitud_instructores` | `diplomado_participante` / `diplomado_instructor` | **Aplicado** | Clases `DiplomadoParticipante` y `DiplomadoInstructor`; se retiraron `status`, `user_id` y `curso_id`, `comentarios` pasó a `comentario_revision` y se agregó unicidad por diplomado + persona. |
 | `datos_generales.tel_institucional` | `telefono_institucional` | **Aplicado** | Renombre validado en SQLite y MariaDB, con reversión y conservación de valores. |
 | `users`, `email`, `password`, `user_id` | Conservar inicialmente | Medio | Evitar romper las convenciones del framework; revisar excepciones de aplicación caso por caso. |
 
@@ -212,6 +212,25 @@ Validación realizada:
 2. **MariaDB aislada:** instalación desde cero (41 migraciones), datos de prueba, índices y claves foráneas nuevas, eliminación en cascada, reversión con la tabla `dncs` y sus índices originales.
 3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-solicitudes.sql`, migración aplicada a `cad` (41 migraciones) y verificación de índices.
 4. **Suite:** 86 pruebas y 1786 aserciones aprobadas en base de datos, rutas y documentación; suite completa con 103 aprobadas y los 8 fallos preexistentes de Breeze (`EmailVerificationTest`, `RegistrationTest`, `ProfileTest`).
+
+## Undécimo cambio de negocio (relaciones de diplomado)
+
+Aprobado por el usuario: renombrar `solicitud_docentes` → `diplomado_participante` y `solicitud_instructores` → `diplomado_instructor`, con las clases `DiplomadoParticipante` y `DiplomadoInstructor` y `$table` explícito. Se conserva `estatus` como único estado (`0` pendiente, `1` negada, `2` aprobada). Se retiraron `status`, `user_id` y `curso_id` por ser legado sin lecturas; `comentarios` se renombró a `comentario_revision`; y se agregó un índice único por (`diplomado_id` + participante o instructor), porque una persona no se repite en el mismo diplomado pero sí puede solicitar otro.
+
+Migraciones:
+
+1. `2026_12_08_000400_rename_solicitud_tables_to_diplomado_convention.php`: renombra tablas, índices y claves foráneas conservando `SET NULL`.
+2. `2026_12_08_000500_add_unique_pairs_to_diplomado_tables.php`: agrega los índices únicos por par.
+3. `2026_12_08_000600_drop_legacy_columns_from_diplomado_tables.php`: elimina `status`, `user_id` y `curso_id` y renombra `comentarios` en MariaDB; en SQLite reconstruye la tabla conservando datos, claves e índices.
+
+Se actualizaron controladores, SQL crudo de verificación pública, relaciones Eloquent de `Diplomado`, `Participante` e `Instructor`, el seeder de demostración, las pruebas y la documentación. No se cambiaron rutas, URLs de verificación ni el formato de folios.
+
+Validación realizada:
+
+1. **SQLite aislada:** `RelacionDiplomadoTest` comprueba renombre, datos, estatus, folio, cartas, `comentario_revision`, eliminación de columnas, índices únicos y reversión; `RelacionDiplomadoHttpTest` cubre el rechazo de la segunda solicitud, la convivencia en diplomados distintos y la verificación pública de participante e instructor aprobados.
+2. **MariaDB aislada:** instalación desde cero (43 migraciones), datos de prueba, verificación de columnas, índices y claves foráneas, reversión de los tres pasos con `solicitud_docentes`/`solicitud_instructores` restauradas y nueva aplicación; los datos, estatus, folios y comentarios se conservaron.
+3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-diplomado.sql`, migración aplicada a `cad` (44 migraciones) y verificación de tablas, columnas, índices y claves foráneas.
+4. **Suite:** 113 pruebas aprobadas y 8 fallos preexistentes de Breeze (`EmailVerificationTest`, `RegistrationTest`, `ProfileTest`); el lote enfocado suma 10 pruebas y 61 aserciones nuevas.
 
 ## Criterio de aceptación global
 

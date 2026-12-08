@@ -116,17 +116,17 @@
 - **Claves foráneas:** `diplomado_id` → `diplomados.id` (DELETE CASCADE, UPDATE RESTRICT); `modulo_id` → `modulos.id` (DELETE CASCADE, UPDATE RESTRICT); `participante_id` → `participantes.id` (DELETE CASCADE, UPDATE RESTRICT)
 - **Índices:** `calificacion_modulos_diplomado_id_foreign` (diplomado_id); `calificacion_modulos_modulo_id_foreign` (modulo_id); UNIQUE `calificacion_modulos_participante_id_modulo_id_unique` (participante_id, modulo_id)
 
-### `solicitud_docentes`
+### `diplomado_participante`
 
-- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned?`, `participante_id:bigint(20) unsigned?`, `estatus:tinyint(3) unsigned`=`0`, `carta_compromiso:varchar(255)?`, `numero_registro:varchar(255)?`, `user_id:bigint(20) unsigned?`, `curso_id:bigint(20) unsigned?`, `status:varchar(255)?`, `comentarios:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
-- **Claves foráneas:** `curso_id` → `cursos.id` (DELETE SET NULL, UPDATE RESTRICT); `diplomado_id` → `diplomados.id` (DELETE SET NULL, UPDATE RESTRICT); `participante_id` → `participantes.id` (DELETE SET NULL, UPDATE RESTRICT); `user_id` → `users.id` (DELETE SET NULL, UPDATE RESTRICT)
-- **Índices:** `solicitud_docentes_curso_id_foreign` (curso_id); `solicitud_docentes_diplomado_id_foreign` (diplomado_id); `solicitud_docentes_participante_id_foreign` (participante_id); `solicitud_docentes_user_id_foreign` (user_id)
+- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned?`, `participante_id:bigint(20) unsigned?`, `estatus:tinyint(3) unsigned`=`0`, `carta_compromiso:varchar(255)?`, `numero_registro:varchar(255)?`, `comentario_revision:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `diplomado_id` → `diplomados.id` (DELETE SET NULL, UPDATE RESTRICT); `participante_id` → `participantes.id` (DELETE SET NULL, UPDATE RESTRICT)
+- **Índices:** `diplomado_participante_diplomado_id_foreign` (diplomado_id); `diplomado_participante_participante_id_foreign` (participante_id); UNIQUE `diplomado_participante_diplomado_id_participante_id_unique` (diplomado_id, participante_id)
 
-### `solicitud_instructores`
+### `diplomado_instructor`
 
-- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned?`, `instructor_id:bigint(20) unsigned?`, `estatus:tinyint(3) unsigned`=`0`, `carta_terminacion:varchar(255)?`, `numero_registro:varchar(255)?`, `user_id:bigint(20) unsigned?`, `curso_id:bigint(20) unsigned?`, `status:varchar(255)?`, `comentarios:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
-- **Claves foráneas:** `curso_id` → `cursos.id` (DELETE SET NULL, UPDATE RESTRICT); `diplomado_id` → `diplomados.id` (DELETE SET NULL, UPDATE RESTRICT); `instructor_id` → `instructores.id` (DELETE SET NULL, UPDATE RESTRICT); `user_id` → `users.id` (DELETE SET NULL, UPDATE RESTRICT)
-- **Índices:** `solicitud_instructores_curso_id_foreign` (curso_id); `solicitud_instructores_diplomado_id_foreign` (diplomado_id); `solicitud_instructores_instructor_id_foreign` (instructor_id); `solicitud_instructores_user_id_foreign` (user_id)
+- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned?`, `instructor_id:bigint(20) unsigned?`, `estatus:tinyint(3) unsigned`=`0`, `carta_terminacion:varchar(255)?`, `numero_registro:varchar(255)?`, `comentario_revision:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `diplomado_id` → `diplomados.id` (DELETE SET NULL, UPDATE RESTRICT); `instructor_id` → `instructores.id` (DELETE SET NULL, UPDATE RESTRICT)
+- **Índices:** `diplomado_instructor_diplomado_id_foreign` (diplomado_id); `diplomado_instructor_instructor_id_foreign` (instructor_id); UNIQUE `diplomado_instructor_diplomado_id_instructor_id_unique` (diplomado_id, instructor_id)
 
 
 ## Infraestructura y framework
@@ -157,8 +157,8 @@
 - `cursos.numero_registro` es el número propio del curso (`varchar(255) NOT NULL`); es distinto del `numero_registro` de participantes e instructores en las tablas de relación.
 - `cursos.estado_calificacion` es `varchar(255)` con predeterminado `'0'`: modela un estado como texto. Revisar si corresponde a un catálogo o a un booleano antes de cambiar tipo.
 - `datos_generales.horas`, `participantes.horas` y `cursos.duracion` usan tipos distintos (`varchar` frente a `int`) para una noción parecida. No son equivalentes automáticamente. `cursos.duracion` está acotada por validación a enteros de 1 a 500 horas desde el 2026-12-08; las otras dos columnas siguen pendientes de decisión.
-- `curso_instructor`, `modulos` y `solicitud_instructores` usan `instructor_id` con claves foráneas renombradas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). La clase PHP `Instructor` declara `$table = 'instructores'`; el nombre físico de la tabla no cambia. Las tablas pivote se llaman `curso_participante` y `curso_instructor` desde el 2026-12-08.
+- `curso_instructor`, `modulos` y `diplomado_instructor` usan `instructor_id` con claves foráneas renombradas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). La clase PHP `Instructor` declara `$table = 'instructores'`; el nombre físico de la tabla no cambia. Las tablas pivote se llaman `curso_participante` y `curso_instructor` desde el 2026-12-08.
 - `curso_participante` y `curso_instructor` tienen un índice único por par (`curso_id` + participante o instructor) desde el 2026-12-08: un participante o instructor no puede repetirse en el mismo curso, pero sí puede estar en cursos distintos aunque compartan nombre, porque el `numero_registro` y el periodo cambian. La validación HTTP de inscripción también rechaza la segunda solicitud con un mensaje explícito.
 - La tabla `dncs` se renombró a `solicitudes_curso` y el modelo `dnc` a `SolicitudCurso` el 2026-12-08. Las rutas siguen siendo `solicitudes.*` y los alias legacy `/SolicitarCursos`, `/MisSolicitudes` y `/SolicitudCurso` no cambian.
 - `cursos.fecha_inicio` y `fecha_termino` son `date NOT NULL`; sustituyeron a `fdi`/`fdf` el 2026-12-07 conservando valores y tipo.
-- `solicitud_docentes` y `solicitud_instructores` conservan `status` y `estatus` como conceptos pendientes de análisis; no se tocaron en los lotes de capacitación externa.
+- `diplomado_participante` y `diplomado_instructor` se llamaban `solicitud_docentes` y `solicitud_instructores` hasta el 2026-12-08. Conservan `estatus` como único estado (`0` pendiente, `1` negada, `2` aprobada) y usan `comentario_revision` para observaciones de revisión. Se retiraron `status`, `user_id` y `curso_id` por ser legado sin lecturas, y se agregó un índice único por (`diplomado_id` + persona), de modo que una persona no puede repetirse en el mismo diplomado pero sí solicitar otro.

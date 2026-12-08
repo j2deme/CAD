@@ -36,8 +36,8 @@ Este índice contiene **todas las columnas del esquema real**, agrupadas por tab
 | `diplomados` | Oferta y realización de diplomados | `id`, `nombre`, `objetivo`, `tipo`, `clase`, `sede`, `responsable`, `correo_contacto`, `inicio_oferta`, `termino_oferta`, `inicio_realizacion`, `termino_realizacion`, `created_at`, `updated_at` |
 | `modulos` | Módulos de diplomado | `id`, `diplomado_id`, `instructor_id`, `numero`, `nombre`, `fecha_inicio`, `fecha_termino`, `duracion`, `created_at`, `updated_at` |
 | `calificacion_modulos` | Calificación de participante por módulo | `id`, `participante_id`, `modulo_id`, `diplomado_id`, `calificacion`, `created_at`, `updated_at` |
-| `solicitud_docentes` | Solicitudes asociadas a docentes/participantes; confirmar usos históricos | `id`, `user_id`, `curso_id`, `status`, `comentarios`, `created_at`, `updated_at`, `numero_registro`, `diplomado_id`, `participante_id`, `estatus`, `carta_compromiso` |
-| `solicitud_instructores` | Solicitudes asociadas a instructores; confirmar usos históricos | `id`, `user_id`, `curso_id`, `status`, `comentarios`, `created_at`, `updated_at`, `numero_registro`, `diplomado_id`, `instructor_id`, `estatus`, `carta_terminacion` |
+| `diplomado_participante` | Solicitud de un participante para un diplomado | `id`, `diplomado_id`, `participante_id`, `estatus`, `carta_compromiso`, `numero_registro`, `comentario_revision`, `created_at`, `updated_at` |
+| `diplomado_instructor` | Solicitud de un instructor para un diplomado | `id`, `diplomado_id`, `instructor_id`, `estatus`, `carta_terminacion`, `numero_registro`, `comentario_revision`, `created_at`, `updated_at` |
 
 ### Infraestructura y framework
 
@@ -56,7 +56,7 @@ Este índice contiene **todas las columnas del esquema real**, agrupadas por tab
 4. El modelo `Participante` declara `titulo` y `nivelestudios` como asignables, pero estas columnas no existen en `participantes`, ni en SQLite ni en MariaDB. `datos_generales` sí tiene `titulo` y `nivel_estudios`. No se encontraron usos actuales fuera del modelo; es un riesgo latente de asignación masiva.
 5. **Resuelto:** el modelo `CursoInstructor` ya no declara `ficha_tecnica` como asignable; la columna existe en `cursos` y el flujo de carga escribe en `Curso`, no en el pivote.
 6. `users.nombre` y `datos_generales.nombre`, así como datos repetidos entre perfiles, requieren análisis semántico y de uso: **no se declaran duplicados eliminables** por compartir nombre.
-7. `solicitud_docentes` y `solicitud_instructores` contienen tanto `status` como `estatus`, además de referencias a curso y diplomado. Ambas claves foráneas fueron confirmadas en MariaDB; su historia y valores deben estudiarse antes de renombrar o eliminar campos.
+7. **Aplicado:** `solicitud_docentes` y `solicitud_instructores` se renombraron a `diplomado_participante` y `diplomado_instructor`. `estatus` es el único estado (`0` pendiente, `1` negada, `2` aprobada); `status`, `user_id` y `curso_id` se retiraron por ser legado sin lecturas; `comentarios` pasó a `comentario_revision`; se agregó unicidad por diplomado + persona. La relación vigente es `diplomado_id`, no `curso_id`.
 8. La relación de capacitación externa con una cuenta se determina por `correo` en el controlador; no es una clave foránea. Cambiarla a `user_id` sería un rediseño funcional, no un simple renombre.
 
 ## Dependencias e impacto
@@ -72,6 +72,7 @@ El conteo es de **archivos con coincidencia literal**, no de usos semánticament
 | `registrocapacitacionesext` | **Aplicado** | — | — | Renombrada a `capacitaciones_externas`, incluido su índice; queda solo en migraciones históricas. |
 | `datos_generales` | 14 | 35 | 2 | Relaciones y presentaciones de identidad; al menos un test. |
 | `CursoParticipante` | **Aplicado** | — | — | Clase y tablas pivote renombradas a `curso_participante` y `curso_instructor`; quedan referencias solo en migraciones históricas. |
+| `solicitud_docentes` / `solicitud_instructores` | **Aplicado** | — | — | Renombradas a `diplomado_participante` y `diplomado_instructor`; `status`, `user_id` y `curso_id` eliminados; `comentarios` → `comentario_revision`; unicidad por diplomado + persona. |
 
 Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas, documentación, formularios y consultas SQL directas requieren revisión adicional por cada renombre. El contenido de un QR o folio es un contrato externo: cambiar columnas no autoriza cambiar la URL ni el formato emitido.
 
@@ -83,7 +84,7 @@ Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas,
 | Folios, constancias, PDFs y QR | Alta | `numero_registro`, `fecha_inicio`, `fecha_termino` e `instructor_id` participan en generación y verificación. Congelar contratos y probar flujos completos tras cada renombre. |
 | Claves foráneas y diferencias entre motores | Media | **Resuelto en el corte:** MariaDB confirma 31 claves foráneas, incluidas las cuatro que SQLite no exponía. Mantener la comparación tras cada lote. |
 | Modelos y columnas divergentes | **Resuelto** | Se retiraron `titulo`/`nivelestudios` de `Participante` y `ficha_tecnica` de `cursos_instructore`; una prueba recorre todos los modelos y exige que sus atributos asignables existan en la base. |
-| Estado frente a comentario | Alta | `estado`, `estatus` y `status` no son equivalentes. En capacitación externa ya se separó `comentario_revision`; en `solicitud_docentes` y `solicitud_instructores` sigue pendiente documentar valores por tabla. |
+| Estado frente a comentario | Alta | `estado`, `estatus` y `status` no son equivalentes. En capacitación externa ya se separó `comentario_revision`; en `diplomado_participante` y `diplomado_instructor` quedó documentado `estatus` (`0` pendiente, `1` negada, `2` aprobada) y `status` se eliminó por ser legado. |
 | Seeders y demostración | Media/alta | `DemoSeeder` y `CursoSeeder` usan nombres físicos actuales. Actualizar con los lotes y comprobar generación aislada. |
 | Convenciones Eloquent y PSR-4 | Media/alta | `Instructor`, `CursoParticipante`, `CursoInstructor` y `SolicitudCurso` ya respetan la convención; quedan referencias con diferentes mayúsculas en carpetas de vistas (`vistas/DNC`) que conviene revisar en Linux sensible a mayúsculas. |
 | Tablas pivote e integridad | Media | **Aplicado:** `curso_participante` y `curso_instructor` tienen índice único por par (`curso_id` + participante o instructor). `user_roles` sigue solo con clave primaria e índices de clave foránea; confirmar si un usuario puede repetir rol antes de proponer una restricción. |
