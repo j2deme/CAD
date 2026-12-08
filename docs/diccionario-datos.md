@@ -80,11 +80,11 @@
 - **Claves foráneas:** `curso_id` → `cursos.id` (DELETE CASCADE, UPDATE RESTRICT); `instructor_id` → `instructores.id` (DELETE CASCADE, UPDATE RESTRICT)
 - **Índices:** `curso_instructor_curso_id_foreign` (curso_id); `curso_instructor_instructor_id_foreign` (instructor_id); `curso_instructor_curso_id_instructor_id_unique` (curso_id, instructor_id, único)
 
-### `dncs`
+### `solicitudes_curso`
 
 - **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned`, `departamento_id:bigint(20) unsigned`, `nombre:varchar(255)`, `prioridad:varchar(255)`, `objetivo:varchar(255)`, `instructor_propuesto:varchar(255)`, `contacto_propuesto:varchar(255)`, `num_participantes:int(11)`, `origen:text`, `requerimientos:text`, `estatus:int(11)`=`0`, `created_at:timestamp?`, `updated_at:timestamp?`
 - **Claves foráneas:** `departamento_id` → `departamentos.id` (DELETE CASCADE, UPDATE RESTRICT); `user_id` → `users.id` (DELETE CASCADE, UPDATE RESTRICT)
-- **Índices:** `dncs_departamento_id_foreign` (departamento_id); `dncs_user_id_foreign` (user_id)
+- **Índices:** `solicitudes_curso_departamento_id_foreign` (departamento_id); `solicitudes_curso_user_id_foreign` (user_id)
 
 ### `encuestas`
 
@@ -159,5 +159,6 @@
 - `datos_generales.horas`, `participantes.horas` y `cursos.duracion` usan tipos distintos (`varchar` frente a `int`) para una noción parecida. No son equivalentes automáticamente. `cursos.duracion` está acotada por validación a enteros de 1 a 500 horas desde el 2026-12-08; las otras dos columnas siguen pendientes de decisión.
 - `curso_instructor`, `modulos` y `solicitud_instructores` usan `instructor_id` con claves foráneas renombradas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). La clase PHP `Instructor` declara `$table = 'instructores'`; el nombre físico de la tabla no cambia. Las tablas pivote se llaman `curso_participante` y `curso_instructor` desde el 2026-12-08.
 - `curso_participante` y `curso_instructor` tienen un índice único por par (`curso_id` + participante o instructor) desde el 2026-12-08: un participante o instructor no puede repetirse en el mismo curso, pero sí puede estar en cursos distintos aunque compartan nombre, porque el `numero_registro` y el periodo cambian. La validación HTTP de inscripción también rechaza la segunda solicitud con un mensaje explícito.
+- La tabla `dncs` se renombró a `solicitudes_curso` y el modelo `dnc` a `SolicitudCurso` el 2026-12-08. Las rutas siguen siendo `solicitudes.*` y los alias legacy `/SolicitarCursos`, `/MisSolicitudes` y `/SolicitudCurso` no cambian.
 - `cursos.fecha_inicio` y `fecha_termino` son `date NOT NULL`; sustituyeron a `fdi`/`fdf` el 2026-12-07 conservando valores y tipo.
 - `solicitud_docentes` y `solicitud_instructores` conservan `status` y `estatus` como conceptos pendientes de análisis; no se tocaron en los lotes de capacitación externa.

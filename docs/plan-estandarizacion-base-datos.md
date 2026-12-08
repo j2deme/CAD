@@ -40,7 +40,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 | `instructore_id` en tres tablas | `instructor_id` | **Aplicado (2a)** | Columnas, claves foráneas, relaciones y consultas actualizadas. La clase se renombró en 2b. |
 | `Instructore` | `Instructor` | **Aplicado (2b)** | Clase/archivo, imports, relaciones Eloquent y pruebas; `$table = 'instructores'` mantiene la tabla física. |
 | `cursos_participantes` / `cursos_instructores` | `curso_participante` / `curso_instructor` | **Aplicado** | Clases `CursoParticipante` y `CursoInstructor`; tablas, índices y claves foráneas renombrados con migración reversible, más índice único por par. |
-| `dnc` y `dncs` | `SolicitudCurso` / `solicitudes_curso` | Alto | Confirmar que DNC sea siempre solicitud individual antes de cambiar semántica. |
+| `dnc` y `dncs` | `SolicitudCurso` / `solicitudes_curso` | **Aplicado** | Clase, archivo, tabla, índices y claves foráneas renombrados con migración reversible; rutas canónicas y legacy sin cambios. |
 | `solicitud_docentes` / `solicitud_instructores` | Por definir | Alto | Mezclan referencias históricas a curso y diplomado; inventariar uso antes de asignar contexto. |
 | `datos_generales.tel_institucional` | `telefono_institucional` | **Aplicado** | Renombre validado en SQLite y MariaDB, con reversión y conservación de valores. |
 | `users`, `email`, `password`, `user_id` | Conservar inicialmente | Medio | Evitar romper las convenciones del framework; revisar excepciones de aplicación caso por caso. |
@@ -199,6 +199,19 @@ Validación realizada:
 2. **MariaDB aislada:** instalación desde cero (40 migraciones), datos de prueba, rechazo de duplicados con `1062`, reversión sin índices únicos y conservación de datos.
 3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-unicidad.sql`, migración aplicada a `cad` (40 migraciones) y verificación de índices.
 4. **Suite:** 82 pruebas y 1765 aserciones aprobadas en base de datos, rutas y documentación.
+
+## Décimo cambio de negocio (solicitudes de curso)
+
+Aprobado por el usuario: renombrar la tabla `dncs` → `solicitudes_curso` y el modelo `dnc` → `SolicitudCurso`, manteniendo las rutas canónicas `solicitudes.*` y los alias legacy. Se agregó la migración `2026_12_08_000300_rename_dncs_to_solicitudes_curso.php`, que renombra la tabla, sus índices y sus claves foráneas; ambas siguen con `CASCADE`. El modelo declara `$table = 'solicitudes_curso'` porque Laravel inferiría `solicitud_cursos`.
+
+Se actualizaron `SolicitarCursoController`, el enlace de modelo de `CursoController@create`, la validación `exists:solicitudes_curso,id`, el seeder de demostración, la prueba de compatibilidad de rutas, el diccionario y la auditoría de nomenclatura.
+
+Validación realizada:
+
+1. **SQLite aislada:** `SolicitudesCursoTest` comprueba renombre, reversión, datos, índices y eliminación en cascada; `CompatibilidadFaseDosTest` confirma las rutas canónicas y legacy con el modelo renombrado.
+2. **MariaDB aislada:** instalación desde cero (41 migraciones), datos de prueba, índices y claves foráneas nuevas, eliminación en cascada, reversión con la tabla `dncs` y sus índices originales.
+3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-solicitudes.sql`, migración aplicada a `cad` (41 migraciones) y verificación de índices.
+4. **Suite:** 86 pruebas y 1786 aserciones aprobadas en base de datos, rutas y documentación; suite completa con 103 aprobadas y los 8 fallos preexistentes de Breeze (`EmailVerificationTest`, `RegistrationTest`, `ProfileTest`).
 
 ## Criterio de aceptación global
 
