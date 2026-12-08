@@ -1,6 +1,6 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; once cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
+**Estado:** estrategia general aprobada; doce cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -231,6 +231,26 @@ Validación realizada:
 2. **MariaDB aislada:** instalación desde cero (43 migraciones), datos de prueba, verificación de columnas, índices y claves foráneas, reversión de los tres pasos con `solicitud_docentes`/`solicitud_instructores` restauradas y nueva aplicación; los datos, estatus, folios y comentarios se conservaron.
 3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-diplomado.sql`, migración aplicada a `cad` (44 migraciones) y verificación de tablas, columnas, índices y claves foráneas.
 4. **Suite:** 113 pruebas aprobadas y 8 fallos preexistentes de Breeze (`EmailVerificationTest`, `RegistrationTest`, `ProfileTest`); el lote enfocado suma 10 pruebas y 61 aserciones nuevas.
+
+## Duodécimo cambio de negocio (integridad de relaciones de diplomado)
+
+Aprobado por el usuario: `diplomado_id` y la persona son obligatorios (`NOT NULL`) en `diplomado_participante` y `diplomado_instructor`. Borrar un diplomado con solicitudes se bloquea (`RESTRICT`) para proteger folios y verificaciones; borrar un participante o instructor elimina sus solicitudes (`CASCADE`), de modo que borrar una cuenta sigue funcionando. Con las columnas obligatorias, el índice único por diplomado + persona protege todos los pares y ya no puede eludirse con `NULL`.
+
+Se agregó la migración `2026_12_08_000700_make_diplomado_relations_required.php`:
+
+1. Preflight: cuenta filas con `diplomado_id` o persona `NULL` y aborta con un mensaje claro si existen; no borra ni reasigna datos en silencio.
+2. MariaDB: retira las claves foráneas, cambia las columnas a `NOT NULL` y las recrea con `RESTRICT` y `CASCADE`.
+3. SQLite: reconstruye ambas tablas conservando datos, índice único e integridad, porque no permite cambiar nulabilidad ni reglas de clave foránea en sitio.
+4. Reversión: restaura `NULL` + `SET NULL`.
+
+Además, `DiplomadosController@destroy` comprueba si el diplomado tiene solicitudes y responde con un mensaje explícito en lugar de dejar que falle el SQL.
+
+Validación realizada:
+
+1. **SQLite aislada:** `RelacionDiplomadoIntegridadTest` comprueba columnas obligatorias, reglas `RESTRICT`/`CASCADE`, rechazo de filas sin relaciones, bloqueo al borrar diplomado, eliminación en cascada al borrar persona, unicidad vigente, aborto con filas huérfanas y reversión. `RelacionDiplomadoHttpTest` cubre el borrado bloqueado por HTTP, el borrado permitido sin solicitudes y la eliminación de la cuenta con sus solicitudes.
+2. **MariaDB aislada:** instalación desde cero (45 migraciones), verificación de `NOT NULL`, `RESTRICT` y `CASCADE`, bloqueo real al borrar diplomado, cascada al borrar personas, reversión a `SET NULL`, aborto con una fila huérfana y nueva aplicación tras corregirla.
+3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-integridad.sql`, migración aplicada a `cad` (45 migraciones) y verificación de columnas y reglas.
+4. **Suite:** 123 pruebas aprobadas y 8 fallos preexistentes de Breeze (`EmailVerificationTest`, `RegistrationTest`, `ProfileTest`); el lote enfocado suma 10 pruebas nuevas.
 
 ## Criterio de aceptación global
 

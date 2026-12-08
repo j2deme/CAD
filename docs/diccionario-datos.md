@@ -118,14 +118,14 @@
 
 ### `diplomado_participante`
 
-- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned?`, `participante_id:bigint(20) unsigned?`, `estatus:tinyint(3) unsigned`=`0`, `carta_compromiso:varchar(255)?`, `numero_registro:varchar(255)?`, `comentario_revision:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
-- **Claves foráneas:** `diplomado_id` → `diplomados.id` (DELETE SET NULL, UPDATE RESTRICT); `participante_id` → `participantes.id` (DELETE SET NULL, UPDATE RESTRICT)
+- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned`, `participante_id:bigint(20) unsigned`, `estatus:tinyint(3) unsigned`=`0`, `carta_compromiso:varchar(255)?`, `numero_registro:varchar(255)?`, `comentario_revision:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `diplomado_id` → `diplomados.id` (DELETE RESTRICT, UPDATE RESTRICT); `participante_id` → `participantes.id` (DELETE CASCADE, UPDATE RESTRICT)
 - **Índices:** `diplomado_participante_diplomado_id_foreign` (diplomado_id); `diplomado_participante_participante_id_foreign` (participante_id); UNIQUE `diplomado_participante_diplomado_id_participante_id_unique` (diplomado_id, participante_id)
 
 ### `diplomado_instructor`
 
-- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned?`, `instructor_id:bigint(20) unsigned?`, `estatus:tinyint(3) unsigned`=`0`, `carta_terminacion:varchar(255)?`, `numero_registro:varchar(255)?`, `comentario_revision:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
-- **Claves foráneas:** `diplomado_id` → `diplomados.id` (DELETE SET NULL, UPDATE RESTRICT); `instructor_id` → `instructores.id` (DELETE SET NULL, UPDATE RESTRICT)
+- **Columnas:** `id:bigint(20) unsigned`, `diplomado_id:bigint(20) unsigned`, `instructor_id:bigint(20) unsigned`, `estatus:tinyint(3) unsigned`=`0`, `carta_terminacion:varchar(255)?`, `numero_registro:varchar(255)?`, `comentario_revision:text?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Claves foráneas:** `diplomado_id` → `diplomados.id` (DELETE RESTRICT, UPDATE RESTRICT); `instructor_id` → `instructores.id` (DELETE CASCADE, UPDATE RESTRICT)
 - **Índices:** `diplomado_instructor_diplomado_id_foreign` (diplomado_id); `diplomado_instructor_instructor_id_foreign` (instructor_id); UNIQUE `diplomado_instructor_diplomado_id_instructor_id_unique` (diplomado_id, instructor_id)
 
 
@@ -162,3 +162,4 @@
 - La tabla `dncs` se renombró a `solicitudes_curso` y el modelo `dnc` a `SolicitudCurso` el 2026-12-08. Las rutas siguen siendo `solicitudes.*` y los alias legacy `/SolicitarCursos`, `/MisSolicitudes` y `/SolicitudCurso` no cambian.
 - `cursos.fecha_inicio` y `fecha_termino` son `date NOT NULL`; sustituyeron a `fdi`/`fdf` el 2026-12-07 conservando valores y tipo.
 - `diplomado_participante` y `diplomado_instructor` se llamaban `solicitud_docentes` y `solicitud_instructores` hasta el 2026-12-08. Conservan `estatus` como único estado (`0` pendiente, `1` negada, `2` aprobada) y usan `comentario_revision` para observaciones de revisión. Se retiraron `status`, `user_id` y `curso_id` por ser legado sin lecturas, y se agregó un índice único por (`diplomado_id` + persona), de modo que una persona no puede repetirse en el mismo diplomado pero sí solicitar otro.
+- `diplomado_participante` y `diplomado_instructor` exigen `diplomado_id` y persona (`NOT NULL`) desde el 2026-12-08. Borrar un diplomado con solicitudes se bloquea (`RESTRICT`) y borrar un participante o instructor elimina sus solicitudes (`CASCADE`). Así el índice único no puede eludirse con `NULL` y no quedan solicitudes huérfanas. La migración aborta si encuentra filas huérfanas antes de aplicar el cambio.
