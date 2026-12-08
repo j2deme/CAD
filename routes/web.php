@@ -260,39 +260,57 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-// Compatibilidad de URIs normalizadas: usuarios, solicitudes DNC y cursos
+// Compatibilidad de URIs normalizadas: usuarios, solicitudes DNC y cursos.
+// Cada alias conserva su URI y su método, pero aplica el mismo control de
+// acceso que su ruta vigente para no abrir accesos ya restringidos.
+
+// Inscripciones y consultas propias: cualquier usuario autenticado.
 Route::middleware('auth')->group(function () {
-    Route::get('/usuario/editar/{id}', [UsuarioController::class, 'redirectEditLegacy'])->name('legacy.usuarios.edit');
-    Route::get('/usuarios/datos/{id}', [UsuarioController::class, 'redirectShowLegacy'])->name('legacy.usuarios.show');
-    Route::get('/Solicitudes', [SolicitarCursoController::class, 'redirectAdminLegacy'])->name('legacy.solicitudes.index');
-    Route::get('/SolicitudCurso/{id}', [SolicitarCursoController::class, 'redirectShowLegacy'])->name('legacy.solicitudes.show');
-    Route::get('/SolicitarCursos', [SolicitarCursoController::class, 'redirectCreateLegacy'])->name('legacy.solicitudes.create');
-    Route::get('/MisSolicitudes', [SolicitarCursoController::class, 'redirectOwnLegacy'])->name('legacy.solicitudes.propias');
-
-    Route::put('/usuario/{id}/Activar', [UsuarioController::class, 'activar'])->name('legacy.usuarios.activar');
-    Route::put('/usuario/{id}/desactivar', [UsuarioController::class, 'desactivar'])->name('legacy.usuarios.desactivar');
-    Route::put('/solicitud/negar/{id}', [SolicitarCursoController::class, 'negar'])->name('legacy.solicitudes.negar');
-    Route::delete('/SolicitarCursos/{id}', [SolicitarCursoController::class, 'destroy'])->name('legacy.solicitudes.destroy');
-
-    // Compatibilidad GET de cursos
-    Route::get('/Cursos', [CursoController::class, 'redirectIndexLegacy'])->name('legacy.cursos.index');
-    Route::get('/Curso/{id}', [CursoController::class, 'redirectShowLegacy'])->name('legacy.cursos.show');
     Route::get('/CursosCursando', [CursoParticipanteController::class, 'redirectCursandoLegacy'])->name('legacy.cursos.cursando');
     Route::get('/CursosDisponibles', [CursoController::class, 'redirectDisponiblesLegacy'])->name('legacy.cursos.disponibles');
     Route::get('/CursosDocente', [CursoController::class, 'redirectDisponiblesLegacy'])->name('legacy.cursos.docente');
     Route::get('/CursosTerminados', [CursoParticipanteController::class, 'redirectTerminadosLegacy'])->name('legacy.cursos.terminados');
     Route::get('/CursoTerminado/{id}', [CursoParticipanteController::class, 'redirectTerminadoShowLegacy'])->name('legacy.cursos.terminados.show');
+
+    Route::post('/CursoParticipante', [CursoParticipanteController::class, 'store'])->name('legacy.inscripciones.store');
+    Route::delete('/CursoParticipante/{id}', [CursoParticipanteController::class, 'destroyLegacy'])->name('legacy.inscripciones.destroy');
+});
+
+// Consulta compartida: dirección, jefaturas y coordinación.
+Route::middleware(['auth', 'role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {
+    Route::get('/usuarios/datos/{id}', [UsuarioController::class, 'redirectShowLegacy'])->name('legacy.usuarios.show');
+    Route::get('/Cursos', [CursoController::class, 'redirectIndexLegacy'])->name('legacy.cursos.index');
+    Route::get('/Curso/{id}', [CursoController::class, 'redirectShowLegacy'])->name('legacy.cursos.show');
+});
+
+// Detalle de solicitud: jefaturas y coordinación.
+Route::middleware(['auth', 'role:Jefe departamento,admin,CAD'])->group(function () {
+    Route::get('/SolicitudCurso/{id}', [SolicitarCursoController::class, 'redirectShowLegacy'])->name('legacy.solicitudes.show');
+});
+
+// Gestión de solicitudes DNC: jefaturas de departamento.
+Route::middleware(['auth', 'role:Jefe departamento'])->group(function () {
+    Route::get('/SolicitarCursos', [SolicitarCursoController::class, 'redirectCreateLegacy'])->name('legacy.solicitudes.create');
+    Route::get('/MisSolicitudes', [SolicitarCursoController::class, 'redirectOwnLegacy'])->name('legacy.solicitudes.propias');
+    Route::delete('/SolicitarCursos/{id}', [SolicitarCursoController::class, 'destroy'])->name('legacy.solicitudes.destroy');
+});
+
+// Gestión administrativa: coordinación académica.
+Route::middleware(['auth', 'role:admin,CAD'])->group(function () {
+    Route::get('/usuario/editar/{id}', [UsuarioController::class, 'redirectEditLegacy'])->name('legacy.usuarios.edit');
+    Route::get('/Solicitudes', [SolicitarCursoController::class, 'redirectAdminLegacy'])->name('legacy.solicitudes.index');
+
+    Route::put('/usuario/{id}/Activar', [UsuarioController::class, 'activar'])->name('legacy.usuarios.activar');
+    Route::put('/usuario/{id}/desactivar', [UsuarioController::class, 'desactivar'])->name('legacy.usuarios.desactivar');
+    Route::put('/solicitud/negar/{id}', [SolicitarCursoController::class, 'negar'])->name('legacy.solicitudes.negar');
+
     Route::get('/EditarCurso/{id}', [CursoController::class, 'redirectEditLegacy'])->name('legacy.cursos.edit');
     Route::get('/RegistrarCurso/{id}', [CursoController::class, 'redirectCreateLegacy'])->name('legacy.cursos.create');
-
-    // Compatibilidad no-GET de cursos
     Route::post('/Cursos', [CursoController::class, 'store'])->name('legacy.cursos.store');
     Route::put('/Curso/{id}', [CursoController::class, 'updateLegacy'])->name('legacy.cursos.update');
     Route::put('/CursoTerminar/{id}', [CursoController::class, 'terminarCursoLegacy'])->name('legacy.cursos.terminar');
     Route::put('/CursoIniciar/{id}', [CursoController::class, 'iniciarCursoLegacy'])->name('legacy.cursos.iniciar');
     Route::delete('/Curso/{id}', [CursoController::class, 'destroyLegacy'])->name('legacy.cursos.destroy');
-    Route::post('/CursoParticipante', [CursoParticipanteController::class, 'store'])->name('legacy.inscripciones.store');
-    Route::delete('/CursoParticipante/{id}', [CursoParticipanteController::class, 'destroyLegacy'])->name('legacy.inscripciones.destroy');
 });
 
 // Rutas para usar los nombres originales manteniendo compatibilidad
