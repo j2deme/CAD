@@ -255,27 +255,27 @@ class VerificacionPublicaController extends Controller
             return $this->documentoInvalido($numeroRegistro, 'Diploma');
         }
 
-        // PASO 1: Buscar directamente en solicitud_docentes sin filtros complejos
-        $solicitudBasica = DB::table('solicitud_docentes')
+        // PASO 1: Buscar directamente en diplomado_participante sin filtros complejos
+        $solicitudBasica = DB::table('diplomado_participante')
             ->where('numero_registro', $numeroRegistro)
             ->first();
 
         if (!$solicitudBasica) {
             // Buscar con LIKE
-            $solicitudBasica = DB::table('solicitud_docentes')
+            $solicitudBasica = DB::table('diplomado_participante')
                 ->where('numero_registro', 'LIKE', "%{$numeroRegistro}%")
                 ->first();
         }
 
         if ($solicitudBasica) {
             // PASO 2: Solo si encuentra el registro básico, hacer los JOINs
-            $solicitudParticipante = DB::table('solicitud_docentes')
-                ->join('diplomados', 'solicitud_docentes.diplomado_id', '=', 'diplomados.id')
-                ->leftJoin('participantes', 'solicitud_docentes.participante_id', '=', 'participantes.id')
+            $solicitudParticipante = DB::table('diplomado_participante')
+                ->join('diplomados', 'diplomado_participante.diplomado_id', '=', 'diplomados.id')
+                ->leftJoin('participantes', 'diplomado_participante.participante_id', '=', 'participantes.id')
                 ->leftJoin('users', 'participantes.user_id', '=', 'users.id')
                 ->leftJoin('datos_generales', 'users.id', '=', 'datos_generales.user_id')
-                ->where('solicitud_docentes.numero_registro', $numeroRegistro)
-                ->where('solicitud_docentes.estatus', 2) // Solo solicitudes aprobadas
+                ->where('diplomado_participante.numero_registro', $numeroRegistro)
+                ->where('diplomado_participante.estatus', 2) // Solo solicitudes aprobadas
                 ->select(
                     'diplomados.nombre as diplomado_nombre',
                     'diplomados.tipo',
@@ -285,8 +285,8 @@ class VerificacionPublicaController extends Controller
                     'datos_generales.nombre as participante_nombre',
                     'datos_generales.apellido_paterno',
                     'datos_generales.apellido_materno',
-                    'solicitud_docentes.created_at as fecha_solicitud',
-                    'solicitud_docentes.estatus'
+                    'diplomado_participante.created_at as fecha_solicitud',
+                    'diplomado_participante.estatus'
                 )
                 ->first();
         } else {
@@ -331,24 +331,24 @@ class VerificacionPublicaController extends Controller
         }
 
         // PASO 3: Buscar en instructores si no encontró en participantes
-        $solicitudInstructorBasica = DB::table('solicitud_instructores')
+        $solicitudInstructorBasica = DB::table('diplomado_instructor')
             ->where('numero_registro', $numeroRegistro)
             ->first();
 
         if (!$solicitudInstructorBasica) {
-            $solicitudInstructorBasica = DB::table('solicitud_instructores')
+            $solicitudInstructorBasica = DB::table('diplomado_instructor')
                 ->where('numero_registro', 'LIKE', "%{$numeroRegistro}%")
                 ->first();
         }
 
         if ($solicitudInstructorBasica) {
-            $solicitudInstructor = DB::table('solicitud_instructores')
-                ->join('diplomados', 'solicitud_instructores.diplomado_id', '=', 'diplomados.id')
-                ->leftJoin('instructores', 'solicitud_instructores.instructor_id', '=', 'instructores.id')
+            $solicitudInstructor = DB::table('diplomado_instructor')
+                ->join('diplomados', 'diplomado_instructor.diplomado_id', '=', 'diplomados.id')
+                ->leftJoin('instructores', 'diplomado_instructor.instructor_id', '=', 'instructores.id')
                 ->leftJoin('users', 'instructores.user_id', '=', 'users.id')
                 ->leftJoin('datos_generales', 'users.id', '=', 'datos_generales.user_id')
-                ->where('solicitud_instructores.numero_registro', $numeroRegistro)
-                ->where('solicitud_instructores.estatus', 2) // Solo solicitudes aprobadas
+                ->where('diplomado_instructor.numero_registro', $numeroRegistro)
+                ->where('diplomado_instructor.estatus', 2) // Solo solicitudes aprobadas
                 ->select(
                     'diplomados.nombre as diplomado_nombre',
                     'diplomados.tipo',
@@ -358,8 +358,8 @@ class VerificacionPublicaController extends Controller
                     'datos_generales.nombre as instructor_nombre',
                     'datos_generales.apellido_paterno',
                     'datos_generales.apellido_materno',
-                    'solicitud_instructores.created_at as fecha_solicitud',
-                    'solicitud_instructores.estatus'
+                    'diplomado_instructor.created_at as fecha_solicitud',
+                    'diplomado_instructor.estatus'
                 )
                 ->first();
         } else {
@@ -409,18 +409,18 @@ class VerificacionPublicaController extends Controller
             $parteNumero = str_replace('TNM-169-', '', $numeroRegistro);
 
             // Buscar en participantes con la parte del número
-            $solicitudParticipanteParte = DB::table('solicitud_docentes')
-                ->leftJoin('diplomados', 'solicitud_docentes.diplomado_id', '=', 'diplomados.id')
+            $solicitudParticipanteParte = DB::table('diplomado_participante')
+                ->leftJoin('diplomados', 'diplomado_participante.diplomado_id', '=', 'diplomados.id')
                 ->where(function ($q) use ($parteNumero) {
-                    $q->where('solicitud_docentes.numero_registro', $parteNumero)
-                      ->orWhere('solicitud_docentes.numero_registro', 'LIKE', "%{$parteNumero}%");
+                    $q->where('diplomado_participante.numero_registro', $parteNumero)
+                      ->orWhere('diplomado_participante.numero_registro', 'LIKE', "%{$parteNumero}%");
                 })
-                ->where('solicitud_docentes.estatus', 2) // Solo solicitudes aprobadas
+                ->where('diplomado_participante.estatus', 2) // Solo solicitudes aprobadas
                 ->select(
                     'diplomados.*',
-                    'solicitud_docentes.created_at as fecha_solicitud',
-                    'solicitud_docentes.estatus',
-                    'solicitud_docentes.participante_id'
+                    'diplomado_participante.created_at as fecha_solicitud',
+                    'diplomado_participante.estatus',
+                    'diplomado_participante.participante_id'
                 )
                 ->first();
 
@@ -448,17 +448,17 @@ class VerificacionPublicaController extends Controller
             }
 
             // Buscar en instructores con la parte del número
-            $solicitudInstructorParte = DB::table('solicitud_instructores')
-                ->leftJoin('diplomados', 'solicitud_instructores.diplomado_id', '=', 'diplomados.id')
+            $solicitudInstructorParte = DB::table('diplomado_instructor')
+                ->leftJoin('diplomados', 'diplomado_instructor.diplomado_id', '=', 'diplomados.id')
                 ->where(function ($q) use ($parteNumero) {
-                    $q->where('solicitud_instructores.numero_registro', $parteNumero)
-                      ->orWhere('solicitud_instructores.numero_registro', 'LIKE', "%{$parteNumero}%");
+                    $q->where('diplomado_instructor.numero_registro', $parteNumero)
+                      ->orWhere('diplomado_instructor.numero_registro', 'LIKE', "%{$parteNumero}%");
                 })
-                ->where('solicitud_instructores.estatus', 2) // Solo solicitudes aprobadas
+                ->where('diplomado_instructor.estatus', 2) // Solo solicitudes aprobadas
                 ->select(
                     'diplomados.*',
-                    'solicitud_instructores.created_at as fecha_solicitud',
-                    'solicitud_instructores.estatus'
+                    'diplomado_instructor.created_at as fecha_solicitud',
+                    'diplomado_instructor.estatus'
                 )
                 ->first();
 
@@ -731,14 +731,14 @@ class VerificacionPublicaController extends Controller
      */
     private function buscarInstructorEnDiplomados($numeroRegistro)
     {
-        // Buscar directamente en solicitud_instructores
-        $solicitudInstructor = DB::table('solicitud_instructores')
-            ->join('diplomados', 'solicitud_instructores.diplomado_id', '=', 'diplomados.id')
-            ->leftJoin('instructores', 'solicitud_instructores.instructor_id', '=', 'instructores.id')
+        // Buscar directamente en diplomado_instructor
+        $solicitudInstructor = DB::table('diplomado_instructor')
+            ->join('diplomados', 'diplomado_instructor.diplomado_id', '=', 'diplomados.id')
+            ->leftJoin('instructores', 'diplomado_instructor.instructor_id', '=', 'instructores.id')
             ->leftJoin('users', 'instructores.user_id', '=', 'users.id')
             ->leftJoin('datos_generales', 'users.id', '=', 'datos_generales.user_id')
-            ->where('solicitud_instructores.numero_registro', $numeroRegistro)
-            ->where('solicitud_instructores.estatus', 2) // Solo aprobados
+            ->where('diplomado_instructor.numero_registro', $numeroRegistro)
+            ->where('diplomado_instructor.estatus', 2) // Solo aprobados
             ->select(
                 'diplomados.nombre as diplomado_nombre',
                 'diplomados.sede',
@@ -747,7 +747,7 @@ class VerificacionPublicaController extends Controller
                 'datos_generales.nombre',
                 'datos_generales.apellido_paterno',
                 'datos_generales.apellido_materno',
-                'solicitud_instructores.created_at as fecha_solicitud'
+                'diplomado_instructor.created_at as fecha_solicitud'
             )
             ->first();
 
@@ -771,13 +771,13 @@ class VerificacionPublicaController extends Controller
         }
 
         // Intentar búsqueda con LIKE si no encuentra exacto
-        $solicitudInstructorLike = DB::table('solicitud_instructores')
-            ->join('diplomados', 'solicitud_instructores.diplomado_id', '=', 'diplomados.id')
-            ->leftJoin('instructores', 'solicitud_instructores.instructor_id', '=', 'instructores.id')
+        $solicitudInstructorLike = DB::table('diplomado_instructor')
+            ->join('diplomados', 'diplomado_instructor.diplomado_id', '=', 'diplomados.id')
+            ->leftJoin('instructores', 'diplomado_instructor.instructor_id', '=', 'instructores.id')
             ->leftJoin('users', 'instructores.user_id', '=', 'users.id')
             ->leftJoin('datos_generales', 'users.id', '=', 'datos_generales.user_id')
-            ->where('solicitud_instructores.numero_registro', 'LIKE', "%{$numeroRegistro}%")
-            ->where('solicitud_instructores.estatus', 2)
+            ->where('diplomado_instructor.numero_registro', 'LIKE', "%{$numeroRegistro}%")
+            ->where('diplomado_instructor.estatus', 2)
             ->select(
                 'diplomados.nombre as diplomado_nombre',
                 'diplomados.sede',
@@ -786,7 +786,7 @@ class VerificacionPublicaController extends Controller
                 'datos_generales.nombre',
                 'datos_generales.apellido_paterno',
                 'datos_generales.apellido_materno',
-                'solicitud_instructores.created_at as fecha_solicitud'
+                'diplomado_instructor.created_at as fecha_solicitud'
             )
             ->first();
 

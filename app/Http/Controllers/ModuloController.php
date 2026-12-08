@@ -8,8 +8,8 @@ use App\Models\Diplomado;
 use App\Models\Instructor;
 use App\Models\Modulo;
 use App\Models\Participante;
-use App\Models\solicitud_docente;
-use App\Models\solicitud_instructore;
+use App\Models\DiplomadoParticipante;
+use App\Models\DiplomadoInstructor;
 use Illuminate\Http\Request;
 
 class ModuloController extends Controller
@@ -94,7 +94,7 @@ class ModuloController extends Controller
         $ulitmo_modulo = Modulo::where('diplomado_id', $id)->orderBy('numero', 'desc')->first();
         $modulo_numero = $ulitmo_modulo ? $ulitmo_modulo->numero + 1 : 1;
 
-        $instructores = solicitud_instructore::where('diplomado_id', $id)->where('estatus', 2)->with('instructor')->get();
+        $instructores = DiplomadoInstructor::where('diplomado_id', $id)->where('estatus', 2)->with('instructor')->get();
 
         return view('diplomados.modulo.admin.registrar_modulos', compact('id', 'instructores', 'modulo_numero'));
     }
@@ -125,7 +125,7 @@ class ModuloController extends Controller
         $modulo->instructor_id = $validatedData['instructor'];
         $modulo->save();
 
-        $participantes = solicitud_docente::where('diplomado_id', $validatedData['diplomado_id'])
+        $participantes = DiplomadoParticipante::where('diplomado_id', $validatedData['diplomado_id'])
             ->where('estatus', 2)
             ->whereNotNull('participante_id')
             ->get();
@@ -194,7 +194,7 @@ class ModuloController extends Controller
         $modulo = Modulo::findOrFail($id);
 
         // Obtener todos los instructores disponibles
-        $instructores = solicitud_instructore::where('diplomado_id', $modulo->diplomado->id)->where('estatus', 2)->with('instructor')->get();
+        $instructores = DiplomadoInstructor::where('diplomado_id', $modulo->diplomado->id)->where('estatus', 2)->with('instructor')->get();
 
         // Retornar la vista de edición con los datos del módulo y los instructores
         return view('diplomados.modulo.admin.editar_modulos', compact('modulo', 'instructores'));

@@ -7,8 +7,8 @@ use App\Models\Diplomado;
 use App\Models\Instructor;
 use App\Models\Participante;
 use Illuminate\Http\Request;
-use App\Models\solicitud_docente;
-use App\Models\solicitud_instructore;
+use App\Models\DiplomadoParticipante;
+use App\Models\DiplomadoInstructor;
 
 class SolicitudesController extends Controller
 {
@@ -59,7 +59,7 @@ class SolicitudesController extends Controller
 
         // Verificar si el usuario es participante y si el filtro de rol lo permite
         if ($user->participante && (!$rol || $rol === 'participante')) {
-            $query = solicitud_docente::where('participante_id', $user->participante->id)
+            $query = DiplomadoParticipante::where('participante_id', $user->participante->id)
                 ->with('diplomado');
 
             $applyCommonFilters($query);
@@ -68,7 +68,7 @@ class SolicitudesController extends Controller
 
         // Verificar si el usuario es instructor y si el filtro de rol lo permite
         if ($user->instructor && (!$rol || $rol === 'instructor')) {
-            $query = solicitud_instructore::where('instructor_id', $user->instructor->id)
+            $query = DiplomadoInstructor::where('instructor_id', $user->instructor->id)
                 ->with('diplomado');
 
             $applyCommonFilters($query);
@@ -98,7 +98,7 @@ class SolicitudesController extends Controller
         $diplomado = Diplomado::findOrFail($id);
 
         // Verificar si la solicitud ya existe para evitar duplicados
-        $existingSolicitud = solicitud_docente::where('diplomado_id', $diplomado->id)
+        $existingSolicitud = DiplomadoParticipante::where('diplomado_id', $diplomado->id)
             ->where('participante_id', $participante->id)
             ->first();
 
@@ -120,7 +120,7 @@ class SolicitudesController extends Controller
             $path = $pdf->store('cartas/compromiso', 'custom_public');  // Guardar en storage/app/public/cartas/compromiso
 
             // Crear la solicitud de inscripción con el archivo PDF
-            solicitud_docente::create([
+            DiplomadoParticipante::create([
                 'diplomado_id' => $diplomado->id,
                 'participante_id' => $participante->id,
                 'carta_compromiso' => $path,  // Almacenar la ruta del archivo en la base de datos
@@ -138,7 +138,7 @@ class SolicitudesController extends Controller
     public function aceptar_docente($id)
     {
         // Encuentra la solicitud por su ID
-        $solicitud = solicitud_docente::findOrFail($id);
+        $solicitud = DiplomadoParticipante::findOrFail($id);
 
         // Cambia el estado de la solicitud a "aceptada"
         $solicitud->estatus = 2;
@@ -171,7 +171,7 @@ class SolicitudesController extends Controller
     public function negar_docente($id)
     {
         // Encuentra la solicitud por su ID
-        $solicitud = solicitud_docente::findOrFail($id);
+        $solicitud = DiplomadoParticipante::findOrFail($id);
 
         // Cambia el estado de la solicitud a "negada"
         $solicitud->estatus = 1;
@@ -198,7 +198,7 @@ class SolicitudesController extends Controller
         $diplomado = Diplomado::findOrFail($id);
 
         // Verificar si la solicitud ya existe para evitar duplicados
-        $existingSolicitud = solicitud_instructore::where('diplomado_id', $diplomado->id)
+        $existingSolicitud = DiplomadoInstructor::where('diplomado_id', $diplomado->id)
             ->where('instructor_id', $instructor->id)
             ->first();
 
@@ -220,7 +220,7 @@ class SolicitudesController extends Controller
             $path = $pdf->store('cartas/terminacion', 'custom_public');
 
             // Crear la solicitud de inscripción con el archivo PDF
-            solicitud_instructore::create([
+            DiplomadoInstructor::create([
                 'diplomado_id' => $diplomado->id,
                 'instructor_id' => $instructor->id,
                 'carta_terminacion' => $path,  // Almacenar la ruta del archivo en la base de datos
@@ -237,7 +237,7 @@ class SolicitudesController extends Controller
     public function aceptar_instructor($id)
     {
         // Encuentra la solicitud por su ID
-        $solicitud = solicitud_instructore::findOrFail($id);
+        $solicitud = DiplomadoInstructor::findOrFail($id);
 
         // Cambia el estado de la solicitud a "aceptada"
         $solicitud->estatus = 2;
@@ -250,7 +250,7 @@ class SolicitudesController extends Controller
     public function negar_instructor($id)
     {
         // Encuentra la solicitud por su ID
-        $solicitud = solicitud_instructore::findOrFail($id);
+        $solicitud = DiplomadoInstructor::findOrFail($id);
 
         // Cambia el estado de la solicitud a "negada"
         $solicitud->estatus = 1;

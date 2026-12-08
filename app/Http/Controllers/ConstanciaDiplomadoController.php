@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Diplomado;
-use App\Models\solicitud_docente;
-use App\Models\solicitud_instructore;
+use App\Models\DiplomadoParticipante;
+use App\Models\DiplomadoInstructor;
 use App\Support\QrCodeGenerator;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -40,7 +40,7 @@ class ConstanciaDiplomadoController extends Controller
 
         if ($tipoRegistro === 'Instructor') {
             // Para instructores, obtener el número secuencial
-            $solicitudesInstructores = solicitud_instructore::where('diplomado_id', $diplomado->id)
+            $solicitudesInstructores = DiplomadoInstructor::where('diplomado_id', $diplomado->id)
                 ->where('estatus', 2)
                 ->orderBy('id')
                 ->get();
@@ -60,7 +60,7 @@ class ConstanciaDiplomadoController extends Controller
             );
         } else {
             // Para participantes
-            $solicitudesParticipantes = solicitud_docente::where('diplomado_id', $diplomado->id)
+            $solicitudesParticipantes = DiplomadoParticipante::where('diplomado_id', $diplomado->id)
                 ->where('estatus', 2)
                 ->orderBy('id')
                 ->get();
@@ -87,7 +87,7 @@ class ConstanciaDiplomadoController extends Controller
 
         // Determinar si es participante o instructor y obtener los datos
         if ($tipo === 'participante') {
-            $solicitud = solicitud_docente::with(['participante.user.datos_generales'])
+            $solicitud = DiplomadoParticipante::with(['participante.user.datos_generales'])
                 ->where('diplomado_id', $diplomado_id)
                 ->where('id', $participante_id)
                 ->where('estatus', 2)
@@ -97,7 +97,7 @@ class ConstanciaDiplomadoController extends Controller
             $usuario = $solicitud->participante->user;
             $tipoRegistro = 'Participante';
         } elseif ($tipo === 'instructor') {
-            $solicitud = solicitud_instructore::with(['instructor.user.datos_generales'])
+            $solicitud = DiplomadoInstructor::with(['instructor.user.datos_generales'])
                 ->where('diplomado_id', $diplomado_id)
                 ->where('id', $participante_id)
                 ->where('estatus', 2)

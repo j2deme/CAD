@@ -5,11 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class solicitud_instructore extends Model
+class DiplomadoInstructor extends Model
 {
     use HasFactory;
 
-    protected $table = 'solicitud_instructores';
+    protected $table = 'diplomado_instructor';
 
     protected $fillable = [
         'diplomado_id',
@@ -17,6 +17,7 @@ class solicitud_instructore extends Model
         'estatus',
         'carta_terminacion',
         'numero_registro',
+        'comentario_revision',
     ];
 
     public function diplomado()

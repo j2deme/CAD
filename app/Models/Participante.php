@@ -30,17 +30,17 @@ class Participante extends Model
     // Relaciones para Diplomados
     public function diplomados()
     {
-        return $this->belongsToMany(Diplomado::class, 'solicitud_docentes', 'participante_id', 'diplomado_id');
+        return $this->belongsToMany(Diplomado::class, 'diplomado_participante', 'participante_id', 'diplomado_id');
     }
 
     public function solicitudDocentes()
     {
-        return $this->hasMany(solicitud_docente::class);
+        return $this->hasMany(DiplomadoParticipante::class);
     }
 
     public function solicitudes()
     {
-        return $this->belongsToMany(Diplomado::class, 'solicitud_docentes', 'participante_id', 'diplomado_id');
+        return $this->belongsToMany(Diplomado::class, 'diplomado_participante', 'participante_id', 'diplomado_id');
     }
 
     public function calificacionesModulos()

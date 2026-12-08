@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Diplomado;
 use App\Models\Modulo;
 use App\Models\Participante;
-use App\Models\solicitud_docente;
-use App\Models\solicitud_instructore;
+use App\Models\DiplomadoParticipante;
+use App\Models\DiplomadoInstructor;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -202,7 +202,7 @@ class DiplomadosController extends Controller
             ->with('error', 'No tienes perfil de participante para consultar diplomados.');
     }
 
-    $query = solicitud_docente::where('participante_id', $user->participante->id)
+    $query = DiplomadoParticipante::where('participante_id', $user->participante->id)
         ->where('estatus', 2)
         ->whereHas('diplomado', function ($q) use ($hoy) {
             $q->where('inicio_realizacion', '<=', $hoy)
@@ -248,7 +248,7 @@ class DiplomadosController extends Controller
         }
 
         // Obtener los diplomados en curso asociados al participante autenticado
-        $diplomados = solicitud_docente::where('participante_id', $user->participante->id)
+        $diplomados = DiplomadoParticipante::where('participante_id', $user->participante->id)
             ->where('estatus', 2)
             ->whereHas('diplomado', function ($query) use ($hoy) {
                 $query->where('termino_realizacion', '<', $hoy);
@@ -270,7 +270,7 @@ class DiplomadosController extends Controller
     }
 
     // Diplomados asociados al instructor actual que están en curso
-    $query = solicitud_instructore::where('instructor_id', $user->instructor->id)
+    $query = DiplomadoInstructor::where('instructor_id', $user->instructor->id)
         ->where('estatus', 2)
         ->whereHas('diplomado', function ($q) use ($hoy) {
             $q->where('inicio_realizacion', '<=', $hoy)
@@ -317,7 +317,7 @@ class DiplomadosController extends Controller
         }
 
         // Obtener los diplomados en curso asociados al instructor autenticado
-        $diplomados = solicitud_instructore::where('instructor_id', $user->instructor->id)
+        $diplomados = DiplomadoInstructor::where('instructor_id', $user->instructor->id)
             ->where('estatus', 2)
             ->whereHas('diplomado', function ($query) use ($hoy) {
                 $query->where('termino_realizacion', '<', $hoy);
@@ -403,8 +403,8 @@ class DiplomadosController extends Controller
     $numeroCompleto = 'TNM-169-' . $numero;
 
     // Validar que NO exista en ninguna de las dos tablas
-    $existeParticipante = solicitud_docente::where('numero_registro', $numeroCompleto)->exists();
-    $existeInstructor   = solicitud_instructore::where('numero_registro', $numeroCompleto)->exists();
+    $existeParticipante = DiplomadoParticipante::where('numero_registro', $numeroCompleto)->exists();
+    $existeInstructor   = DiplomadoInstructor::where('numero_registro', $numeroCompleto)->exists();
 
     if ($existeParticipante || $existeInstructor) {
         return response()->json([
@@ -415,9 +415,9 @@ class DiplomadosController extends Controller
 
     // Buscar solicitud según tipo
     if ($tipo === "participante") {
-        $solicitud = solicitud_docente::find($id);
+        $solicitud = DiplomadoParticipante::find($id);
     } else {
-        $solicitud = solicitud_instructore::find($id);
+        $solicitud = DiplomadoInstructor::find($id);
     }
 
     if (!$solicitud) {

@@ -25,30 +25,30 @@ class Diplomado extends Model
 
     public function solicitudDocentes()
     {
-        return $this->hasMany(solicitud_docente::class);
+        return $this->hasMany(DiplomadoParticipante::class);
     }
     public function solicitud_instructor()
     {
-        return $this->hasMany(solicitud_instructore::class, 'diplomado_id');
+        return $this->hasMany(DiplomadoInstructor::class, 'diplomado_id');
     }
 
     public function participante()
     {
-        return $this->belongsToMany(Participante::class, 'solicitud_docentes', 'diplomado_id', 'participante_id');
+        return $this->belongsToMany(Participante::class, 'diplomado_participante', 'diplomado_id', 'participante_id');
     }
 
     public function instructor()
     {
-        return $this->belongsToMany(Instructor::class, 'solicitud_instructores', 'diplomado_id', 'instructor_id');
+        return $this->belongsToMany(Instructor::class, 'diplomado_instructor', 'diplomado_id', 'instructor_id');
     }
     public function solicitudesParticipantes()
     {
-        return $this->hasMany(solicitud_docente::class);
+        return $this->hasMany(DiplomadoParticipante::class);
     }
 
     public function solicitudesInstructores()
     {
-        return $this->hasMany(solicitud_instructore::class);
+        return $this->hasMany(DiplomadoInstructor::class);
     }
     public function calificacionesModulos()
     {

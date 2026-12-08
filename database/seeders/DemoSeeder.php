@@ -211,44 +211,40 @@ class DemoSeeder extends Seeder
                 ]);
             }
 
-            $solicitudParticipanteId = DB::table('solicitud_docentes')
+            $solicitudParticipanteId = DB::table('diplomado_participante')
                 ->where('diplomado_id', $diplomadoId)
                 ->where('participante_id', $participanteId)
                 ->value('id');
             if (!$solicitudParticipanteId) {
-                $solicitudParticipanteId = DB::table('solicitud_docentes')->insertGetId([
+                $solicitudParticipanteId = DB::table('diplomado_participante')->insertGetId([
                     'diplomado_id' => $diplomadoId,
                     'participante_id' => $participanteId,
                     'estatus' => 2,
-                    'user_id' => $participanteUser->id,
-                    'status' => 'Aprobada - DEMO',
-                    'comentarios' => 'Solicitud de demostración.',
+                    'comentario_revision' => 'Solicitud de demostración.',
                     'created_at' => $ahora,
                     'updated_at' => $ahora,
                 ]);
             }
-            DB::table('solicitud_docentes')->where('id', $solicitudParticipanteId)->update([
+            DB::table('diplomado_participante')->where('id', $solicitudParticipanteId)->update([
                 'estatus' => 2,
                 'updated_at' => $ahora,
             ]);
 
-            $solicitudInstructorId = DB::table('solicitud_instructores')
+            $solicitudInstructorId = DB::table('diplomado_instructor')
                 ->where('diplomado_id', $diplomadoId)
                 ->where('instructor_id', $instructorId)
                 ->value('id');
             if (!$solicitudInstructorId) {
-                $solicitudInstructorId = DB::table('solicitud_instructores')->insertGetId([
+                $solicitudInstructorId = DB::table('diplomado_instructor')->insertGetId([
                     'diplomado_id' => $diplomadoId,
                     'instructor_id' => $instructorId,
                     'estatus' => 2,
-                    'user_id' => $instructorUser->id,
-                    'status' => 'Aprobada - DEMO',
-                    'comentarios' => 'Solicitud de demostración.',
+                    'comentario_revision' => 'Solicitud de demostración.',
                     'created_at' => $ahora,
                     'updated_at' => $ahora,
                 ]);
             }
-            DB::table('solicitud_instructores')->where('id', $solicitudInstructorId)->update([
+            DB::table('diplomado_instructor')->where('id', $solicitudInstructorId)->update([
                 'estatus' => 2,
                 'updated_at' => $ahora,
             ]);

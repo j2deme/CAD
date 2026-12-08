@@ -32,11 +32,11 @@ class Instructor extends Model
 
     public function solicitudInstructores()
     {
-        return $this->hasMany(solicitud_instructore::class, 'instructor_id');
+        return $this->hasMany(DiplomadoInstructor::class, 'instructor_id');
     }
 
     public function solicitudes()
     {
-        return $this->belongsToMany(Diplomado::class, 'solicitud_instructores', 'instructor_id', 'diplomado_id');
+        return $this->belongsToMany(Diplomado::class, 'diplomado_instructor', 'instructor_id', 'diplomado_id');
     }
 }
