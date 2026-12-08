@@ -39,7 +39,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 | `cursos.no_registro` | `numero_registro` | **Aplicado** | Conserva `varchar(255) NOT NULL`; es el número propio del curso. Se agregó validación HTTP de alta y edición. |
 | `instructore_id` en tres tablas | `instructor_id` | **Aplicado (2a)** | Columnas, claves foráneas, relaciones y consultas actualizadas. La clase se renombró en 2b. |
 | `Instructore` | `Instructor` | **Aplicado (2b)** | Clase/archivo, imports, relaciones Eloquent y pruebas; `$table = 'instructores'` mantiene la tabla física. |
-| `cursos_participante` / `cursos_instructore` | `InscripcionCurso` / `CursoInstructor` | Alto | Propuestas de modelo, no suponen cambiar aún las tablas físicas. |
+| `cursos_participante` / `cursos_instructore` | `CursoParticipante` / `CursoInstructor` | **Aplicado** | Renombre de clase/archivo con `$table` explícita; las tablas físicas `cursos_participantes` y `cursos_instructores` no cambian. |
 | `dnc` y `dncs` | `SolicitudCurso` / `solicitudes_curso` | Alto | Confirmar que DNC sea siempre solicitud individual antes de cambiar semántica. |
 | `solicitud_docentes` / `solicitud_instructores` | Por definir | Alto | Mezclan referencias históricas a curso y diplomado; inventariar uso antes de asignar contexto. |
 | `datos_generales.tel_institucional` | `telefono_institucional` | **Aplicado** | Renombre validado en SQLite y MariaDB, con reversión y conservación de valores. |
@@ -158,6 +158,19 @@ Validación realizada:
 **Hallazgo adicional:** `CursoController::store` valida `duracion` como entero, mientras `update` la exige como cadena. No se corrigió en este lote porque es una inconsistencia funcional separada; debe revisarse antes de desplegar.
 
 **Lote 2b aplicado:** la clase `Instructore` se renombró a `Instructor` en archivo, imports, relaciones Eloquent y pruebas; el modelo declara `$table = 'instructores'` para no alterar la tabla física ni la base de datos. Los textos de interfaz que dicen «Instructores» no se tocaron y la suite de base de datos y rutas sigue en verde.
+
+## Séptimo cambio de negocio (modelos de relación)
+
+Aprobado por el usuario: renombrar las clases `cursos_participante` → `CursoParticipante` y `cursos_instructore` → `CursoInstructor` para seguir la convención PascalCase de los modelos PHP. No se renombraron las tablas físicas ni se agregó migración: cada clase declara `$table = 'cursos_participantes'` y `$table = 'cursos_instructores'`, respectivamente, por lo que el esquema y los datos locales quedan intactos.
+
+Se actualizaron imports y usos en `Curso`, `User`, controladores de cursos, inscripciones, instructor, constancias, encuestas, usuarios y verificación pública, además de las pruebas de esquema. También se corrigió `CursoInstructor::instructor()` para referenciar `Instructor::class` (antes usaba el nombre en minúsculas, resuelto igualmente por PHP).
+
+Validación realizada:
+
+1. **Resolución de tablas:** `ModelosRelacionHttpTest` comprueba la tabla física de ambos modelos y que las relaciones de `Curso` devuelvan las clases renombradas.
+2. **Calificación por HTTP:** un instructor guarda una calificación y la prueba confirma la fila actualizada en `cursos_participantes`, sin crear tablas nuevas.
+3. **Verificación pública:** un folio de participante acreditado sigue resolviendo por `/verificar/{numero}` con estado válido, cubriendo el contrato de QR.
+4. **Suite:** 57 pruebas y 1260 aserciones aprobadas en base de datos y rutas; `php -l` sin errores en los archivos tocados.
 
 ## Criterio de aceptación global
 
