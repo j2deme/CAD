@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class historial_usuario extends Model
+class HistorialUsuario extends Model
 {
     use HasFactory;
 }

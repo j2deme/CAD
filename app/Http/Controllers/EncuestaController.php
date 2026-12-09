@@ -6,7 +6,7 @@ use App\Models\Curso;
 use App\Models\CursoInstructor;
 use App\Models\CursoParticipante;
 use App\Models\Departamento;
-use App\Models\encuesta;
+use App\Models\Encuesta;
 use App\Models\Participante;
 use App\Models\Role;
 use App\Providers\RouteServiceProvider;
@@ -39,7 +39,7 @@ class EncuestaController extends Controller
         }
 
         // Verificar si ya existe una encuesta para el participante y el curso
-        $encuesta = encuesta::where('participante_id', $participante->id)
+        $encuesta = Encuesta::where('participante_id', $participante->id)
                             ->where('curso_id', $curso_id)
                             ->first();
         if ($encuesta) {
@@ -88,7 +88,7 @@ class EncuestaController extends Controller
         }
 
         // Evitar encuestas duplicadas para el mismo curso
-        $existente = encuesta::where('curso_id', $request->curso_id)
+        $existente = Encuesta::where('curso_id', $request->curso_id)
             ->where('participante_id', $participante->id)
             ->first();
 

@@ -6,7 +6,7 @@ use App\Models\Curso;
 use App\Models\Departamento;
 use App\Models\Role;
 use App\Models\User;
-use App\Models\user_role;
+use App\Models\UserRole;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -31,7 +31,7 @@ class DepartamentoController extends Controller
             return redirect()->route('departamentos.index')->with('error', 'Rol "Jefe departamento" no encontrado.');
         }
 
-        $usuarios = user_role::with('user.datos_generales')
+        $usuarios = UserRole::with('user.datos_generales')
             ->where('role_id', $role->id)
             ->whereNotIn('user_id', Departamento::whereNotNull('user_id')->pluck('user_id'))
             ->get()
@@ -91,7 +91,7 @@ class DepartamentoController extends Controller
             return redirect()->route('departamentos.index')->with('error', 'Rol "Jefe departamento" no encontrado.');
         }
 
-        $usuarios = user_role::with('user.datos_generales')
+        $usuarios = UserRole::with('user.datos_generales')
             ->where('role_id', $role->id)
             ->whereNotIn('user_id', Departamento::whereNotNull('user_id')
                 ->where('id', '!=', $departamento->id)

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Calificacion_modulo;
+use App\Models\CalificacionModulo;
 use App\Models\Diplomado;
 use App\Models\Instructor;
 use App\Models\Participante;
@@ -150,7 +150,7 @@ class SolicitudesController extends Controller
 
         // Iterar sobre los módulos y crear registros en la tabla calificacion_modulo
         foreach ($modulos as $modulo) {
-            Calificacion_modulo::firstOrCreate(
+            CalificacionModulo::firstOrCreate(
                 [
                     'participante_id' => $solicitud->participante_id,
                     'modulo_id' => $modulo->id,

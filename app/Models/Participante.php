@@ -45,6 +45,6 @@ class Participante extends Model
 
     public function calificacionesModulos()
     {
-        return $this->hasMany(Calificacion_modulo::class);
+        return $this->hasMany(CalificacionModulo::class);
     }
 }

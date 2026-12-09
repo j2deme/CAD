@@ -207,7 +207,7 @@ class UsuarioController extends Controller
         $usuario->save();
 
         // Actualizar los datos generales
-        $datosGenerales = $usuario->datos_generales ?? new \App\Models\Datos_generale(['user_id' => $usuario->id]);
+        $datosGenerales = $usuario->datos_generales ?? new \App\Models\DatoGeneral(['user_id' => $usuario->id]);
         $datosGenerales->nombre = $validated['nombre'];
         $datosGenerales->apellido_paterno = $validated['apellidoP'] ?? null;
         $datosGenerales->apellido_materno = $validated['apellidoM'] ?? null;

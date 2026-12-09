@@ -4,9 +4,9 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use App\Models\user_role;
+use App\Models\UserRole;
 
-class User_RoleSeeder extends Seeder
+class UserRoleSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -18,7 +18,7 @@ class User_RoleSeeder extends Seeder
         ];
 
         foreach($user_roles as $user_role){
-            user_role::create($user_role);
+            UserRole::create($user_role);
         }
 
         $this->command->info('Usuarios con roles creados');

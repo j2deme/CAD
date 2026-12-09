@@ -16,11 +16,11 @@ class DatabaseSeeder extends Seeder
             DepartamentoSeeder::class,
             PeriodoSeeder::class,
             RoleSeeder::class,
-            userSeeder::class,
+            UserSeeder::class,
                 // CursoSeeder::class, // datos de ejemplo — omitido en producción
             InitialSeeder::class,
                 // SugeridoSeeder::class, // datos de ejemplo — omitido en producción
-            User_RoleSeeder::class,
+            UserRoleSeeder::class,
             // Agrega aquí otros seeders, por ejemplo:
             // UserSeeder::class,
             // RoleSeeder::class,

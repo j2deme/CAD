@@ -23,9 +23,9 @@ class Departamento extends Model
         return $this->hasMany(Curso::class);
     }
 
-    // Relación uno a muchos con el modelo DatosGenerales
+    // Relación uno a muchos con el modelo DatoGeneral
     public function datosGenerales()
     {
-        return $this->hasMany(Datos_generale::class);
+        return $this->hasMany(DatoGeneral::class);
     }
 }

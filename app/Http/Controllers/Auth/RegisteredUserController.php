@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\Datos_generale;
+use App\Models\DatoGeneral;
 use App\Models\User;
 use App\Models\Role;
 use App\Models\Departamento;
@@ -59,7 +59,7 @@ class RegisteredUserController extends Controller
             'tipo' => $request->tipo_usuario
         ]);
 
-        Datos_generale::create([
+        DatoGeneral::create([
             'user_id' => $user->id,
             'departamento_id' => $request->departamento,
             'nombre' => $request->nombre,

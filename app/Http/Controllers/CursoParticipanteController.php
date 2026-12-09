@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CursoParticipante;
 use App\Models\Curso;
-use App\Models\encuesta;
+use App\Models\Encuesta;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -185,7 +185,7 @@ class CursoParticipanteController extends Controller
             return redirect()->route('inicio')->with('error', 'No estás inscrito en este curso.');
         }
 
-        $encuesta = encuesta::where('participante_id', $user->id)
+        $encuesta = Encuesta::where('participante_id', $user->id)
             ->where('curso_id', $curso_participante->curso->id)
             ->first();
 

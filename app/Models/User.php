@@ -75,7 +75,7 @@ class User extends Authenticatable
     }
     public function datos_generales()
     {
-        return $this->hasOne(Datos_generale::class);
+        return $this->hasOne(DatoGeneral::class);
     }
 
     public static function boot()

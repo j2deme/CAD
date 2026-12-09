@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\Calificacion_modulo;
+use App\Models\CalificacionModulo;
 use App\Models\Diplomado;
 use App\Models\Instructor;
 use App\Models\Modulo;
@@ -51,7 +51,7 @@ class ModuloController extends Controller
 
             foreach ($modulosAnteriores as $moduloAnterior) {
                 // Obtener la calificación de un módulo anterior
-                $calificacion = Calificacion_modulo::where('modulo_id', $moduloAnterior->id)
+                $calificacion = CalificacionModulo::where('modulo_id', $moduloAnterior->id)
                     ->where('diplomado_id', $diplomado->id)
                     ->where('participante_id', $participanteId)
                     ->first();
@@ -69,7 +69,7 @@ class ModuloController extends Controller
             }
 
             // Obtener la calificación en el módulo actual
-            $calificacionActual = Calificacion_modulo::where('modulo_id', $modulo->id)
+            $calificacionActual = CalificacionModulo::where('modulo_id', $modulo->id)
                 ->where('diplomado_id', $diplomado->id)
                 ->where('participante_id', $participanteId)
                 ->first();
@@ -132,7 +132,7 @@ class ModuloController extends Controller
 
         // Crear una calificación para cada participante aceptado
         foreach ($participantes as $participante) {
-            Calificacion_modulo::firstOrCreate(
+            CalificacionModulo::firstOrCreate(
                 [
                     'participante_id' => $participante->participante_id,
                     'modulo_id' => $modulo->id,
@@ -157,7 +157,7 @@ class ModuloController extends Controller
         ]);
 
         // Buscar la calificación y actualizarla
-        $calificacion = Calificacion_modulo::where('participante_id', $request->participante_id)
+        $calificacion = CalificacionModulo::where('participante_id', $request->participante_id)
             ->where('modulo_id', $request->modulo_id)
             ->where('diplomado_id', $request->diplomado_id)
             ->first();

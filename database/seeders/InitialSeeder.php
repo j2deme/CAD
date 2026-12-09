@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\Datos_generale;
+use App\Models\DatoGeneral;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 use App\Models\Role;
 use App\Models\User;
-use App\Models\user_role;
+use App\Models\UserRole;
 use App\Models\Departamento;
 use App\Models\Instructor;
 use App\Models\Participante;
@@ -47,7 +47,7 @@ class InitialSeeder extends Seeder
         ];
 
         foreach ($user_roles as $user_role) {
-            user_role::firstOrCreate([
+            UserRole::firstOrCreate([
                 'user_id' => $user_role['user_id'],
                 'role_id' => $user_role['role_id']
             ]);
@@ -75,7 +75,7 @@ class InitialSeeder extends Seeder
         ];
 
         foreach ($datos_generales as $datos) {
-            Datos_generale::firstOrCreate(
+            DatoGeneral::firstOrCreate(
                 ['user_id' => $datos['user_id']],
                 ['nombre' => $datos['nombre'], 'departamento_id' => $datos['departamento_id']]
             );
