@@ -105,8 +105,8 @@ class PivotesConvencionTest extends TestCase
     {
         $this->assertSame('curso_participante', (new \App\Models\CursoParticipante())->getTable());
         $this->assertSame('curso_instructor', (new \App\Models\CursoInstructor())->getTable());
-        $this->assertSame('curso_participante', (new \App\Models\Curso())->cursos_participantes()->getRelated()->getTable());
-        $this->assertSame('curso_instructor', (new \App\Models\Curso())->cursos_instructores()->getRelated()->getTable());
+        $this->assertSame('curso_participante', (new \App\Models\Curso())->cursoParticipantes()->getRelated()->getTable());
+        $this->assertSame('curso_instructor', (new \App\Models\Curso())->cursoInstructores()->getRelated()->getTable());
     }
 
     private function crearEsquemaHistorico(): void

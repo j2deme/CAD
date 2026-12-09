@@ -157,7 +157,7 @@ class RelacionDiplomadoTest extends TestCase
         $this->assertSame('diplomado_participante', (new \App\Models\DiplomadoParticipante())->getTable());
         $this->assertSame('diplomado_instructor', (new \App\Models\DiplomadoInstructor())->getTable());
         $this->assertSame('diplomado_participante', (new \App\Models\Diplomado())->solicitudDocentes()->getRelated()->getTable());
-        $this->assertSame('diplomado_instructor', (new \App\Models\Diplomado())->solicitud_instructor()->getRelated()->getTable());
+        $this->assertSame('diplomado_instructor', (new \App\Models\Diplomado())->solicitudesInstructores()->getRelated()->getTable());
     }
 
     private function crearEsquemaHistorico(): void

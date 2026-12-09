@@ -53,11 +53,11 @@ class ModelosRelacionHttpTest extends TestCase
     {
         $curso = new Curso();
 
-        $this->assertInstanceOf(CursoParticipante::class, $curso->cursos_participantes()->getRelated());
-        $this->assertInstanceOf(CursoInstructor::class, $curso->cursos_instructores()->getRelated());
+        $this->assertInstanceOf(CursoParticipante::class, $curso->cursoParticipantes()->getRelated());
+        $this->assertInstanceOf(CursoInstructor::class, $curso->cursoInstructores()->getRelated());
 
-        $this->assertSame('curso_participante', $curso->cursos_participantes()->getRelated()->getTable());
-        $this->assertSame('curso_instructor', $curso->cursos_instructores()->getRelated()->getTable());
+        $this->assertSame('curso_participante', $curso->cursoParticipantes()->getRelated()->getTable());
+        $this->assertSame('curso_instructor', $curso->cursoInstructores()->getRelated()->getTable());
     }
 
     public function test_un_instructor_guarda_la_calificacion_en_el_registro_correcto(): void

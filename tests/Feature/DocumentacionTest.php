@@ -134,7 +134,7 @@ class DocumentacionTest extends TestCase
         $user = new User(['email' => 'usuario@example.test', 'tipo' => 1, 'estatus' => 1]);
         $user->id = 1;
         $user->setRelation('roles', collect($nombres)->map(fn ($nombre) => new Role(['nombre' => $nombre])));
-        $user->setRelation('datos_generales', (new \App\Models\DatoGeneral())->forceFill([
+        $user->setRelation('datoGeneral', (new \App\Models\DatoGeneral())->forceFill([
             'nombre' => 'NombrePrivado',
         ]));
 
