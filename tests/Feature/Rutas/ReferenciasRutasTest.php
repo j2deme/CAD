@@ -46,12 +46,17 @@ class ReferenciasRutasTest extends TestCase
 
     public function test_las_referencias_internas_no_usan_nombres_renombrados(): void
     {
-        $renombrados = array_keys(config('rutas-compatibilidad.renamed', []));
+        $renombrados = config('rutas-compatibilidad.renamed', []);
+        $canonicos = array_values($renombrados);
         $hallazgos = [];
 
         foreach ($this->archivos() as $archivo) {
             foreach ($this->referencias($archivo) as $referencia) {
-                foreach ($renombrados as $nombre) {
+                if (in_array($referencia, $canonicos, true)) {
+                    continue;
+                }
+
+                foreach (array_keys($renombrados) as $nombre) {
                     if ($referencia === $nombre || str_starts_with($referencia, $nombre.'.')) {
                         $hallazgos[] = $referencia.' → '.$this->rutaRelativa($archivo);
                     }

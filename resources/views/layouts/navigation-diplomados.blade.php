@@ -108,7 +108,7 @@
 
                 <!-- Mis Solicitudes - Visible para todos -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-6 sm:flex">
-                    <x-nav-link :href="route('diplomados.solicitudes')" :active="request()->routeIs('diplomados.solicitudes')">
+                    <x-nav-link :href="route('diplomados.solicitudes.index')" :active="request()->routeIs('diplomados.solicitudes.index')">
                         {{ __('Mis Solicitudes') }}
                     </x-nav-link>
                 </div>
@@ -238,7 +238,7 @@
                 {{ __('En Oferta') }}
             </x-responsive-nav-link>
 
-            <x-responsive-nav-link :href="route('diplomados.solicitudes')" :active="request()->routeIs('diplomados.solicitudes')">
+            <x-responsive-nav-link :href="route('diplomados.solicitudes.index')" :active="request()->routeIs('diplomados.solicitudes.index')">
                 {{ __('Mis Solicitudes') }}
             </x-responsive-nav-link>
 

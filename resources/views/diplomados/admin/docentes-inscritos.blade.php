@@ -278,8 +278,8 @@
         <td>
             @if($inscrito['estatus'] == 'Aceptado')
                 <a href="{{ route('diplomados.constancias.show', [
-                    'diplomado_id' => $diplomado->id,
-                    'participante_id' => $inscrito['id'],
+                    'diplomado' => $diplomado->id,
+                    'participante' => $inscrito['id'],
                     'tipo' => strtolower($inscrito['registro'])
                 ]) }}"
                 target="_blank"

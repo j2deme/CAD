@@ -21,6 +21,42 @@ class RegistroCapacitacionesExtController extends Controller
         return view('externa.dashboard');
     }
 
+    private function redirectLegacy(Request $request, string $destino, array $parametros = []): \Illuminate\Http\RedirectResponse
+    {
+        $url = route($destino, $parametros);
+
+        if ($request->getQueryString()) {
+            $url .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($url, 301);
+    }
+
+    public function redirectCreateLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'externa.registros.create');
+    }
+
+    public function redirectPropiosLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'externa.registros.propios.index');
+    }
+
+    public function redirectIndexLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'externa.registros.index');
+    }
+
+    public function redirectFiltrarLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'externa.registros.filtrar');
+    }
+
+    public function redirectConstanciaLegacy(Request $request, $registro)
+    {
+        return $this->redirectLegacy($request, 'externa.constancias.show', ['registro' => $registro]);
+    }
+
     public function store(Request $request)
     {
         // Validación de los datos
@@ -133,10 +169,10 @@ class RegistroCapacitacionesExtController extends Controller
         'is_mis_capacitaciones' => true // Agregar este parámetro
     ]);
 }
-    public function destroy(Request $request, $id)
+    public function destroy(Request $request, $registro)
     {
         // Buscar la capacitación por ID
-        $capacitacion = RegistroCapacitacionesExt::findOrFail($id);
+        $capacitacion = RegistroCapacitacionesExt::findOrFail($registro);
 
         // Una capacitación validada o rechazada no se puede eliminar: con
         // folio queda bloqueada para todos y el rechazo se conserva como
@@ -231,13 +267,13 @@ class RegistroCapacitacionesExtController extends Controller
         return view('externa.formulario', compact('userEmail'));
     }
 
-    public function actualizarStatus(Request $request, $id)
+    public function actualizarStatus(Request $request, $registro)
     {
         $request->validate([
             'comentario' => 'nullable|string|max:255',
         ]);
 
-        $capacitacion = RegistroCapacitacionesExt::findOrFail($id);
+        $capacitacion = RegistroCapacitacionesExt::findOrFail($registro);
 
         if ($request->input('rechazado') === 'rechazado') {
             // El rechazo es un estado, no un folio.
@@ -256,13 +292,13 @@ class RegistroCapacitacionesExtController extends Controller
         return redirect()->back()->with('success', 'El estado de la capacitación se ha actualizado correctamente.');
     }
 
-    public function actualizarFolio(Request $request, $id)
+    public function actualizarFolio(Request $request, $registro)
     {
         $request->validate([
             'numero_folio' => 'nullable|string|max:255',
         ]);
 
-        $capacitacion = RegistroCapacitacionesExt::findOrFail($id);
+        $capacitacion = RegistroCapacitacionesExt::findOrFail($registro);
 
         if ($request->input('rechazado') === 'rechazado') {
             $capacitacion->estado = RegistroCapacitacionesExt::ESTADO_RECHAZADO;
@@ -295,7 +331,7 @@ class RegistroCapacitacionesExtController extends Controller
         return redirect()->back()->with('success', 'El folio de la capacitación se ha actualizado correctamente.');
     }
 
-    public function actualizarDatos(Request $request, $id)
+    public function actualizarDatos(Request $request, $registro)
     {
         $request->validate([
             'accion' => 'nullable|in:comentario,validar,rechazar',
@@ -303,7 +339,7 @@ class RegistroCapacitacionesExtController extends Controller
             'numero_folio' => 'nullable|string|max:255',
         ]);
 
-        $capacitacion = RegistroCapacitacionesExt::findOrFail($id);
+        $capacitacion = RegistroCapacitacionesExt::findOrFail($registro);
         $accion = $request->input('accion');
 
         // Compatibilidad con formularios anteriores: si envían folio sin

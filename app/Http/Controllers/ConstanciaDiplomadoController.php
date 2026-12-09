@@ -80,16 +80,16 @@ class ConstanciaDiplomadoController extends Controller
             );
         }
     }
-    public function generarPDF($diplomado_id, $participante_id, $tipo)
+    public function generarPDF($diplomado, $participante, $tipo)
     {
         // Obtener el diplomado
-        $diplomado = Diplomado::withTrashed()->with(['modulos'])->findOrFail($diplomado_id);
+        $diplomado = Diplomado::withTrashed()->with(['modulos'])->findOrFail($diplomado);
 
         // Determinar si es participante o instructor y obtener los datos
         if ($tipo === 'participante') {
             $solicitud = DiplomadoParticipante::with(['participante.user.datoGeneral'])
-                ->where('diplomado_id', $diplomado_id)
-                ->where('id', $participante_id)
+                ->where('diplomado_id', $diplomado->id)
+                ->where('id', $participante)
                 ->where('estatus', 2)
                 ->firstOrFail();
 
@@ -98,8 +98,8 @@ class ConstanciaDiplomadoController extends Controller
             $tipoRegistro = 'Participante';
         } elseif ($tipo === 'instructor') {
             $solicitud = DiplomadoInstructor::with(['instructor.user.datoGeneral'])
-                ->where('diplomado_id', $diplomado_id)
-                ->where('id', $participante_id)
+                ->where('diplomado_id', $diplomado->id)
+                ->where('id', $participante)
                 ->where('estatus', 2)
                 ->firstOrFail();
 
@@ -154,7 +154,7 @@ class ConstanciaDiplomadoController extends Controller
         }
 
         // Usar el número de registro manual si existe, sino generar automáticamente
-        $numeroRegistro = $solicitud->numero_registro ?: $this->generarNumeroRegistroDiplomado($diplomado, $tipoRegistro, $participante_id);
+        $numeroRegistro = $solicitud->numero_registro ?: $this->generarNumeroRegistroDiplomado($diplomado, $tipoRegistro, $participante);
 
         if (!$solicitud->numero_registro) {
             $solicitud->numero_registro = $numeroRegistro;

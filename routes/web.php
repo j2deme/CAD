@@ -50,8 +50,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Encuesta
-    Route::get('/encuesta/{curso_id}', [EncuestaController::class, 'formulario'])->name('encuestas.formulario');
-    Route::post('/encuesta', [EncuestaController::class, 'store'])->name('encuestas.store');
+    Route::get('/encuestas/{curso}', [EncuestaController::class, 'formulario'])->name('encuestas.formulario');
+    Route::post('/encuestas', [EncuestaController::class, 'store'])->name('encuestas.store');
+
+    // Compatibilidad de URIs: encuestas.
+    Route::get('/encuesta/{curso}', [EncuestaController::class, 'redirectFormularioLegacy'])->name('legacy.encuestas.formulario');
+    Route::post('/encuesta', [EncuestaController::class, 'store'])->name('legacy.encuestas.store');
 
     // Cursos participantes
     Route::get('/cursos/disponibles', [CursoController::class, 'docente_index'])->name('cursos.disponibles.index');
@@ -87,20 +91,28 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
     Route::put('/cursos/{curso}/iniciar', [CursoController::class, 'iniciar_curso'])->name('cursos.iniciar');
     Route::delete('/cursos/{curso}', [CursoController::class, 'destroy'])->name('cursos.destroy');
 
-    Route::get('/admin/entregar-calificacion/{id}', [CursoController::class, 'entregar_calificaciones'])->name('cursos.calificaciones.entregar');
-    Route::get('/admin/devolver-calificacion/{id}', [CursoController::class, 'devolver_calificaciones'])->name('cursos.calificaciones.devolver');
+    Route::get('/cursos/{curso}/calificaciones/entregar', [CursoController::class, 'entregar_calificaciones'])->name('cursos.calificaciones.entregar');
+    Route::get('/cursos/{curso}/calificaciones/devolver', [CursoController::class, 'devolver_calificaciones'])->name('cursos.calificaciones.devolver');
 
-    Route::get('/curso/{curso_id}/pdf', [CursoController::class, 'generarPDF'])->name('cursos.pdf');
+    Route::get('/cursos/{curso}/pdf', [CursoController::class, 'generarPDF'])->name('cursos.pdf');
     Route::get('/cursos/estadisticas', [CursoController::class, 'estadisticas_index'])->name('cursos.estadisticas.index');
     Route::get('/cursos/estadisticas/{anio}', [CursoController::class, 'estadisticas_show'])->name('cursos.estadisticas.show');
 
     // Constancias de Cursos
-    Route::get('/curso/{curso_id}/constancia/{participante_id}', [ConstanciaCursoController::class, 'generarPDF'])->name('cursos.constancias.show');
-    Route::get('/curso/{curso_id}/reconocimiento-instructor/{instructor_id}', [ConstanciaCursoController::class, 'generarReconocimientoInstructor'])->name('cursos.reconocimientos.instructor');
+    Route::get('/cursos/{curso}/constancias/{participante}', [ConstanciaCursoController::class, 'generarPDF'])->name('cursos.constancias.show');
+    Route::get('/cursos/{curso}/reconocimientos/instructor/{instructor}', [ConstanciaCursoController::class, 'generarReconocimientoInstructor'])->name('cursos.reconocimientos.instructor');
 
 
     //Encuesta
-    Route::get('/encuestas/resultados/{curso_id}', [EncuestaController::class, 'resultados'])->name('encuestas.resultados');
+    Route::get('/encuestas/{curso}/resultados', [EncuestaController::class, 'resultados'])->name('encuestas.resultados');
+
+    // Compatibilidad de URIs: documentos de curso y encuestas.
+    Route::get('/encuestas/resultados/{curso}', [EncuestaController::class, 'redirectResultadosLegacy'])->name('legacy.encuestas.resultados');
+    Route::get('/admin/entregar-calificacion/{curso}', [CursoController::class, 'redirectEntregarLegacy'])->name('legacy.cursos.calificaciones.entregar');
+    Route::get('/admin/devolver-calificacion/{curso}', [CursoController::class, 'redirectDevolverLegacy'])->name('legacy.cursos.calificaciones.devolver');
+    Route::get('/curso/{curso}/pdf', [CursoController::class, 'redirectPdfLegacy'])->name('legacy.cursos.pdf');
+    Route::get('/curso/{curso}/constancia/{participante}', [CursoController::class, 'redirectConstanciaLegacy'])->name('legacy.cursos.constancias.show');
+    Route::get('/curso/{curso}/reconocimiento-instructor/{instructor}', [CursoController::class, 'redirectReconocimientoLegacy'])->name('legacy.cursos.reconocimientos.instructor');
 });
 
 Route::middleware(['auth', 'role:Jefe departamento,admin,CAD'])->group(function (){
@@ -140,11 +152,18 @@ Route::middleware(['auth', 'role:Instructor'])->group(function (){
     //Route::resource('instructor', InstructorController::class);
 
     Route::get('/instructor/cursos', [InstructorController::class, 'index'])->name('instructor.cursos.index');
-    Route::get('/instructor/curso/{id}', [InstructorController::class, 'show'])->name('instructor.cursos.show');
-    Route::get('/instructor/calificar/{id}', [InstructorController::class, 'edit'])->name('instructor.calificaciones.edit');
-    Route::put('/instructor/calificar/{cursos_participante}', [InstructorController::class, 'update'])->name('instructor.calificaciones.update');
-    Route::get('/instructor/subir-calificacion/{id}', [InstructorController::class, 'subir_calificaciones'])->name('instructor.calificaciones.subir');
-    Route::post('/curso/{curso_id}/subir-ficha-tecnica', [InstructorController::class, 'subir_fichatecnica'])->name('cursos.ficha_tecnica.store');
+    Route::get('/instructor/cursos/{curso}', [InstructorController::class, 'show'])->name('instructor.cursos.show');
+    Route::get('/instructor/calificaciones/{inscripcion}/edit', [InstructorController::class, 'edit'])->name('instructor.calificaciones.edit');
+    Route::put('/instructor/calificaciones/{inscripcion}', [InstructorController::class, 'update'])->name('instructor.calificaciones.update');
+    Route::get('/instructor/cursos/{curso}/calificaciones/subir', [InstructorController::class, 'subir_calificaciones'])->name('instructor.calificaciones.subir');
+    Route::post('/cursos/{curso}/ficha-tecnica', [InstructorController::class, 'subir_fichatecnica'])->name('cursos.ficha_tecnica.store');
+
+    // Compatibilidad de URIs: instructor.
+    Route::get('/instructor/curso/{curso}', [InstructorController::class, 'redirectShowLegacy'])->name('legacy.instructor.cursos.show');
+    Route::get('/instructor/calificar/{inscripcion}', [InstructorController::class, 'redirectEditLegacy'])->name('legacy.instructor.calificaciones.edit');
+    Route::put('/instructor/calificar/{inscripcion}', [InstructorController::class, 'update'])->name('legacy.instructor.calificaciones.update');
+    Route::get('/instructor/subir-calificacion/{curso}', [InstructorController::class, 'redirectSubirLegacy'])->name('legacy.instructor.calificaciones.subir');
+    Route::post('/curso/{curso}/subir-ficha-tecnica', [InstructorController::class, 'subir_fichatecnica'])->name('legacy.cursos.ficha_tecnica.store');
 });
 
 // =====================================================
@@ -158,24 +177,42 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'dashboard'])->name('index');
 
         // Captura y consulta propia (cualquier usuario autenticado)
-        Route::get('/formulario', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'create'])->name('registros.create');
-        Route::post('/store', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'store'])->name('registros.store');
-        Route::get('/mis-capacitaciones', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'mis_capacitaciones'])->name('registros.propios.index');
-        Route::delete('/eliminar/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'destroy'])->name('registros.destroy');
+        Route::get('/registros/create', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'create'])->name('registros.create');
+        Route::post('/registros', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'store'])->name('registros.store');
+        Route::get('/registros/propios', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'mis_capacitaciones'])->name('registros.propios.index');
+        Route::delete('/registros/{registro}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'destroy'])->name('registros.destroy');
 
         // Revisión global (coordinación y dirección)
         Route::middleware(['role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {
-            Route::get('/datos', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'index'])->name('registros.index');
-            Route::get('/filtrar', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'filtrar'])->name('registros.filtrar');
+            Route::get('/registros', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'index'])->name('registros.index');
+            Route::get('/registros/filtrar', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'filtrar'])->name('registros.filtrar');
         });
 
         // Validación y constancias (coordinación de capacitación)
         Route::middleware(['role:admin,CAD'])->group(function () {
-            Route::put('/actualizar-status/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarStatus'])->name('registros.actualizar_status');
-            Route::put('/actualizar-folio/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarFolio'])->name('registros.actualizar_folio');
-            Route::post('/actualizar-datos/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarDatos'])->name('registros.actualizar_datos');
-            Route::get('/constancia/{id}', [App\Http\Controllers\ConstanciaController::class, 'generarPDF'])->name('constancias.show');
+            Route::put('/registros/{registro}/actualizar-status', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarStatus'])->name('registros.actualizar_status');
+            Route::put('/registros/{registro}/actualizar-folio', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarFolio'])->name('registros.actualizar_folio');
+            Route::post('/registros/{registro}/actualizar-datos', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarDatos'])->name('registros.actualizar_datos');
+            Route::get('/constancias/{registro}', [App\Http\Controllers\ConstanciaController::class, 'generarPDF'])->name('constancias.show');
         });
+    });
+
+    // Compatibilidad de URIs: capacitación externa.
+    Route::get('/externa/formulario', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'redirectCreateLegacy'])->name('legacy.externa.registros.create');
+    Route::post('/externa/store', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'store'])->name('legacy.externa.registros.store');
+    Route::get('/externa/mis-capacitaciones', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'redirectPropiosLegacy'])->name('legacy.externa.registros.propios.index');
+    Route::delete('/externa/eliminar/{registro}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'destroy'])->name('legacy.externa.registros.destroy');
+
+    Route::middleware(['role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {
+        Route::get('/externa/datos', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'redirectIndexLegacy'])->name('legacy.externa.registros.index');
+        Route::get('/externa/filtrar', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'redirectFiltrarLegacy'])->name('legacy.externa.registros.filtrar');
+    });
+
+    Route::middleware(['role:admin,CAD'])->group(function () {
+        Route::put('/externa/actualizar-status/{registro}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarStatus'])->name('legacy.externa.registros.actualizar_status');
+        Route::put('/externa/actualizar-folio/{registro}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarFolio'])->name('legacy.externa.registros.actualizar_folio');
+        Route::post('/externa/actualizar-datos/{registro}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarDatos'])->name('legacy.externa.registros.actualizar_datos');
+        Route::get('/externa/constancia/{registro}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'redirectConstanciaLegacy'])->name('legacy.externa.constancias.show');
     });
 });
 
@@ -185,8 +222,12 @@ Route::middleware('auth')->group(function () {
 
 // Asignación de números de registro: solo coordinación de diplomados
 Route::middleware(['auth', 'role:admin,CAD'])->group(function () {
-    Route::post('/diplomados/guardar-registro', [DiplomadosController::class, 'guardarRegistro'])
+    Route::post('/diplomados/registros', [DiplomadosController::class, 'guardarRegistro'])
         ->name('diplomados.registros.store');
+
+    // Compatibilidad de URI: /diplomados/guardar-registro.
+    Route::post('/diplomados/guardar-registro', [DiplomadosController::class, 'guardarRegistro'])
+        ->name('legacy.diplomados.registros.store');
 });
 
 Route::middleware('auth')->group(function () {
@@ -196,70 +237,113 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [DiplomadosController::class, 'dashboard'])->name('index');
 
         // Ofertas de diplomados (visible para todos)
-        Route::get('/oferta', [DiplomadosController::class, 'mostrarOferta'])->name('ofertas.index');
+        Route::get('/ofertas', [DiplomadosController::class, 'mostrarOferta'])->name('ofertas.index');
 
         // Solicitudes generales
-        Route::get('/solicitudes', [SolicitudesController::class, 'solicitudes'])->name('solicitudes');
+        Route::get('/solicitudes', [SolicitudesController::class, 'solicitudes'])->name('solicitudes.index');
 
         // Solicitudes para participantes (docentes)
-        Route::post('/solicitar-docente/{diplomado}', [SolicitudesController::class, 'solicitar_Docente_Oferta'])->name('solicitar_docente_oferta.store');
-
-        // Solicitudes para instructores
-        Route::post('/solicitar-instructor/{diplomado}', [SolicitudesController::class, 'solicitar_instructor_Oferta'])->name('solicitar_instructor_oferta.store');
+        Route::post('/solicitudes/docente/{diplomado}', [SolicitudesController::class, 'solicitar_Docente_Oferta'])->name('solicitudes.docente.store');
+        Route::post('/solicitudes/instructor/{diplomado}', [SolicitudesController::class, 'solicitar_instructor_Oferta'])->name('solicitudes.instructor.store');
 
         // Diplomados en curso y terminados para participantes (docentes)
-        Route::get('/en-curso/docente', [DiplomadosController::class, 'curso_docente'])->name('docente.cursos.index');
-        Route::get('/terminados/docente', [DiplomadosController::class, 'terminado_docente'])->name('docente.cursos.terminados');
-        Route::get('/detalle/participante/{id}', [DiplomadosController::class, 'detalles_participante'])->name('docente.cursos.show');
+        Route::get('/docente/cursos', [DiplomadosController::class, 'curso_docente'])->name('docente.cursos.index');
+        Route::get('/docente/cursos/terminados', [DiplomadosController::class, 'terminado_docente'])->name('docente.cursos.terminados');
+        Route::get('/docente/cursos/{diplomado}', [DiplomadosController::class, 'detalles_participante'])->name('docente.cursos.show');
 
         // Detalle general de diplomados (disponible para todos)
-        Route::get('/detalle/{id}', [DiplomadosController::class, 'detalles'])->name('cursos.show');
+        Route::get('/cursos/{diplomado}', [DiplomadosController::class, 'detalles'])->name('cursos.show');
 
         // Rutas para instructores
         Route::middleware(['role:Instructor'])->group(function () {
-            Route::get('/en-curso/instructor', [DiplomadosController::class, 'curso_instructor'])->name('instructor.cursos.index');
-            Route::get('/terminados/instructor', [DiplomadosController::class, 'terminado_instructor'])->name('instructor.cursos.terminados');
-            Route::get('/detalle/instructor/{id}', [DiplomadosController::class, 'detalles_instructor'])->name('instructor.cursos.show');
-            Route::get('/modulo/detalle/{modulo}', [ModuloController::class, 'detalles_modulo'])->name('modulos.show');
-            Route::post('/calificar/participante', [ModuloController::class, 'actualizar_calificacion_participante'])->name('calificaciones.update');
+            Route::get('/instructor/cursos', [DiplomadosController::class, 'curso_instructor'])->name('instructor.cursos.index');
+            Route::get('/instructor/cursos/terminados', [DiplomadosController::class, 'terminado_instructor'])->name('instructor.cursos.terminados');
+            Route::get('/instructor/cursos/{diplomado}', [DiplomadosController::class, 'detalles_instructor'])->name('instructor.cursos.show');
+            Route::get('/modulos/{modulo}', [ModuloController::class, 'detalles_modulo'])->name('modulos.show');
+            Route::post('/calificaciones', [ModuloController::class, 'actualizar_calificacion_participante'])->name('calificaciones.update');
         });
 
         // Rutas administrativas (admin, CAD, Jefe departamento, Subdirector)
         Route::middleware(['role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {
             // Gestión de diplomados
-            Route::get('/diplomados', [DiplomadosController::class, 'index'])->name('gestion.index');
-            Route::get('/diplomados/crear', [DiplomadosController::class, 'create'])->name('gestion.create');
-            Route::post('/diplomados', [DiplomadosController::class, 'store'])->name('gestion.store');
-            Route::get('/diplomados/{id}/editar', [DiplomadosController::class, 'edit'])->name('gestion.edit');
-            Route::put('/diplomados/{id}', [DiplomadosController::class, 'update'])->name('gestion.update');
-            Route::delete('/diplomados/{id}', [DiplomadosController::class, 'destroy'])->name('gestion.destroy');
-            Route::get('/diplomados/archivados', [DiplomadosController::class, 'archivados'])->name('gestion.archivados');
-            Route::put('/diplomados/{id}/restaurar', [DiplomadosController::class, 'restaurar'])->name('gestion.restaurar');
-            Route::delete('/diplomados/{id}/purgar', [DiplomadosController::class, 'purgar'])->name('gestion.purgar');
+            Route::get('/gestion', [DiplomadosController::class, 'index'])->name('gestion.index');
+            Route::get('/gestion/create', [DiplomadosController::class, 'create'])->name('gestion.create');
+            Route::post('/gestion', [DiplomadosController::class, 'store'])->name('gestion.store');
+            Route::get('/gestion/{diplomado}/edit', [DiplomadosController::class, 'edit'])->name('gestion.edit');
+            Route::put('/gestion/{diplomado}', [DiplomadosController::class, 'update'])->name('gestion.update');
+            Route::delete('/gestion/{diplomado}', [DiplomadosController::class, 'destroy'])->name('gestion.destroy');
+            Route::get('/gestion/archivados', [DiplomadosController::class, 'archivados'])->name('gestion.archivados');
+            Route::put('/gestion/{diplomado}/restaurar', [DiplomadosController::class, 'restaurar'])->name('gestion.restaurar');
+            Route::delete('/gestion/{diplomado}/purgar', [DiplomadosController::class, 'purgar'])->name('gestion.purgar');
 
             // Gestión de módulos
-            Route::get('/modulos/crear/{id}', [ModuloController::class, 'create'])->name('modulos.create');
+            Route::get('/modulos/create/{diplomado}', [ModuloController::class, 'create'])->name('modulos.create');
             Route::post('/modulos', [ModuloController::class, 'store'])->name('modulos.store');
-            Route::get('/modulos/{id}/editar', [ModuloController::class, 'edit'])->name('modulos.edit');
-            Route::put('/modulos/{id}', [ModuloController::class, 'update'])->name('modulos.update');
+            Route::get('/modulos/{modulo}/edit', [ModuloController::class, 'edit'])->name('modulos.edit');
+            Route::put('/modulos/{modulo}', [ModuloController::class, 'update'])->name('modulos.update');
 
             // Gestión de solicitudes
-            Route::get('/solicitudes/{id}', [SolicitudesController::class, 'index'])->name('solicitudes.diplomado.index');
-            Route::put('/solicitud-docente/aceptar/{id}', [SolicitudesController::class, 'aceptar_docente'])->name('solicitudes.docente.aceptar');
-            Route::put('/solicitud-docente/negar/{id}', [SolicitudesController::class, 'negar_docente'])->name('solicitudes.docente.negar');
-            Route::put('/solicitud-instructor/aceptar/{id}', [SolicitudesController::class, 'aceptar_instructor'])->name('solicitudes.instructor.aceptar');
-            Route::put('/solicitud-instructor/negar/{id}', [SolicitudesController::class, 'negar_instructor'])->name('solicitudes.instructor.negar');
+            Route::get('/solicitudes/{diplomado}', [SolicitudesController::class, 'index'])->name('solicitudes.diplomado.index');
+            Route::put('/solicitudes/docente/{solicitud}/aceptar', [SolicitudesController::class, 'aceptar_docente'])->name('solicitudes.docente.aceptar');
+            Route::put('/solicitudes/docente/{solicitud}/negar', [SolicitudesController::class, 'negar_docente'])->name('solicitudes.docente.negar');
+            Route::put('/solicitudes/instructor/{solicitud}/aceptar', [SolicitudesController::class, 'aceptar_instructor'])->name('solicitudes.instructor.aceptar');
+            Route::put('/solicitudes/instructor/{solicitud}/negar', [SolicitudesController::class, 'negar_instructor'])->name('solicitudes.instructor.negar');
         });
 
         // Rutas exclusivas para admin y CAD
         Route::middleware(['role:admin,CAD'])->group(function () {
             // Docentes inscritos por diplomado
-            Route::get('/docentes-inscritos/{id}', [DiplomadosController::class, 'docentesInscritos'])->name('cursos.docentes.index');
+            Route::get('/cursos/{diplomado}/docentes', [DiplomadosController::class, 'docentesInscritos'])->name('cursos.docentes.index');
 
             // Constancias de diplomados
-            Route::get('/constancia/{diplomado_id}/{participante_id}/{tipo}', [ConstanciaDiplomadoController::class, 'generarPDF'])->name('constancias.show');
+            Route::get('/constancias/{diplomado}/{participante}/{tipo}', [ConstanciaDiplomadoController::class, 'generarPDF'])->name('constancias.show');
         });
     });
+});
+
+// Compatibilidad de URIs del módulo de diplomados: nomenclatura anterior.
+Route::middleware('auth')->group(function () {
+    Route::get('/diplomados/oferta', [DiplomadosController::class, 'redirectOfertaLegacy'])->name('legacy.diplomados.ofertas.index');
+    Route::post('/diplomados/solicitar-docente/{diplomado}', [SolicitudesController::class, 'solicitar_Docente_Oferta'])->name('legacy.diplomados.solicitar_docente_oferta.store');
+    Route::post('/diplomados/solicitar-instructor/{diplomado}', [SolicitudesController::class, 'solicitar_instructor_Oferta'])->name('legacy.diplomados.solicitar_instructor_oferta.store');
+
+    Route::get('/diplomados/en-curso/docente', [DiplomadosController::class, 'redirectCursoDocenteLegacy'])->name('legacy.diplomados.docente.cursos.index');
+    Route::get('/diplomados/terminados/docente', [DiplomadosController::class, 'redirectTerminadoDocenteLegacy'])->name('legacy.diplomados.docente.cursos.terminados');
+    Route::get('/diplomados/detalle/participante/{diplomado}', [DiplomadosController::class, 'redirectDetalleParticipanteLegacy'])->name('legacy.diplomados.docente.cursos.show');
+    Route::get('/diplomados/detalle/{diplomado}', [DiplomadosController::class, 'redirectDetalleLegacy'])->name('legacy.diplomados.cursos.show');
+});
+
+Route::middleware(['auth', 'role:Instructor'])->group(function () {
+    Route::get('/diplomados/en-curso/instructor', [DiplomadosController::class, 'redirectCursoInstructorLegacy'])->name('legacy.diplomados.instructor.cursos.index');
+    Route::get('/diplomados/terminados/instructor', [DiplomadosController::class, 'redirectTerminadoInstructorLegacy'])->name('legacy.diplomados.instructor.cursos.terminados');
+    Route::get('/diplomados/detalle/instructor/{diplomado}', [DiplomadosController::class, 'redirectDetalleInstructorLegacy'])->name('legacy.diplomados.instructor.cursos.show');
+    Route::get('/diplomados/modulo/detalle/{modulo}', [DiplomadosController::class, 'redirectModuloLegacy'])->name('legacy.diplomados.modulos.show');
+    Route::post('/diplomados/calificar/participante', [ModuloController::class, 'actualizar_calificacion_participante'])->name('legacy.diplomados.calificaciones.update');
+});
+
+Route::middleware(['auth', 'role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {
+    Route::get('/diplomados/diplomados', [DiplomadosController::class, 'redirectGestionLegacy'])->name('legacy.diplomados.gestion.index');
+    Route::get('/diplomados/diplomados/crear', [DiplomadosController::class, 'redirectGestionCreateLegacy'])->name('legacy.diplomados.gestion.create');
+    Route::post('/diplomados/diplomados', [DiplomadosController::class, 'store'])->name('legacy.diplomados.gestion.store');
+    Route::get('/diplomados/diplomados/archivados', [DiplomadosController::class, 'redirectArchivadosLegacy'])->name('legacy.diplomados.gestion.archivados');
+    Route::get('/diplomados/diplomados/{diplomado}/editar', [DiplomadosController::class, 'redirectGestionEditLegacy'])->name('legacy.diplomados.gestion.edit');
+    Route::put('/diplomados/diplomados/{diplomado}', [DiplomadosController::class, 'update'])->name('legacy.diplomados.gestion.update');
+    Route::delete('/diplomados/diplomados/{diplomado}', [DiplomadosController::class, 'destroy'])->name('legacy.diplomados.gestion.destroy');
+    Route::put('/diplomados/diplomados/{diplomado}/restaurar', [DiplomadosController::class, 'restaurar'])->name('legacy.diplomados.gestion.restaurar');
+    Route::delete('/diplomados/diplomados/{diplomado}/purgar', [DiplomadosController::class, 'purgar'])->name('legacy.diplomados.gestion.purgar');
+
+    Route::get('/diplomados/modulos/crear/{diplomado}', [DiplomadosController::class, 'redirectModuloCreateLegacy'])->name('legacy.diplomados.modulos.create');
+    Route::get('/diplomados/modulos/{modulo}/editar', [DiplomadosController::class, 'redirectModuloEditLegacy'])->name('legacy.diplomados.modulos.edit');
+
+    Route::put('/diplomados/solicitud-docente/aceptar/{solicitud}', [SolicitudesController::class, 'aceptar_docente'])->name('legacy.diplomados.solicitudes.docente.aceptar');
+    Route::put('/diplomados/solicitud-docente/negar/{solicitud}', [SolicitudesController::class, 'negar_docente'])->name('legacy.diplomados.solicitudes.docente.negar');
+    Route::put('/diplomados/solicitud-instructor/aceptar/{solicitud}', [SolicitudesController::class, 'aceptar_instructor'])->name('legacy.diplomados.solicitudes.instructor.aceptar');
+    Route::put('/diplomados/solicitud-instructor/negar/{solicitud}', [SolicitudesController::class, 'negar_instructor'])->name('legacy.diplomados.solicitudes.instructor.negar');
+});
+
+Route::middleware(['auth', 'role:admin,CAD'])->group(function () {
+    Route::get('/diplomados/docentes-inscritos/{diplomado}', [DiplomadosController::class, 'redirectDocentesLegacy'])->name('legacy.diplomados.cursos.docentes.index');
+    Route::get('/diplomados/constancia/{diplomado}/{participante}/{tipo}', [DiplomadosController::class, 'redirectConstanciaLegacy'])->name('legacy.diplomados.constancias.show');
 });
 
 // Compatibilidad de URIs normalizadas: usuarios, solicitudes DNC y cursos.
@@ -315,22 +399,22 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function () {
     Route::delete('/Curso/{id}', [CursoController::class, 'destroyLegacy'])->name('legacy.cursos.destroy');
 });
 
-// Rutas para usar los nombres originales manteniendo compatibilidad
+// Compatibilidad de URIs del módulo de capacitación externa: nomenclatura anterior.
 Route::middleware('auth')->group(function () {
-    Route::get('/capacitacionesext/crear', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'create'])->name('capacitacionesext.create');
-    Route::post('/capacitacionesext', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'store'])->name('capacitacionesext.store');
-    Route::delete('/capacitacionesext/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'destroy'])->name('capacitacionesext.destroy');
+    Route::get('/capacitacionesext/crear', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'redirectCreateLegacy'])->name('legacy.capacitacionesext.create');
+    Route::post('/capacitacionesext', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'store'])->name('legacy.capacitacionesext.store');
+    Route::delete('/capacitacionesext/{registro}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'destroy'])->name('legacy.capacitacionesext.destroy');
 
     Route::middleware(['role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {
-        Route::get('/capacitacionesext', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'index'])->name('capacitacionesext.index');
-        Route::get('/capacitacionesext/filtrar', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'filtrar'])->name('capacitacionesext.filtrar');
+        Route::get('/capacitacionesext', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'redirectIndexLegacy'])->name('legacy.capacitacionesext.index');
+        Route::get('/capacitacionesext/filtrar', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'redirectFiltrarLegacy'])->name('legacy.capacitacionesext.filtrar');
     });
 
     Route::middleware(['role:admin,CAD'])->group(function () {
-        Route::put('/capacitacionesext/actualizar-status/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarStatus'])->name('capacitacionesext.actualizarStatus');
-        Route::put('/capacitacionesext/actualizar-folio/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarFolio'])->name('capacitacionesext.actualizarFolio');
-        Route::post('/capacitacionesext/actualizar-datos/{id}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarDatos'])->name('capacitacionesext.actualizarDatos');
-        Route::get('/capacitacionesext/constancia/{id}', [App\Http\Controllers\ConstanciaController::class, 'generarPDF'])->name('capacitacionesext.constancia');
+        Route::put('/capacitacionesext/actualizar-status/{registro}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarStatus'])->name('legacy.capacitacionesext.actualizarStatus');
+        Route::put('/capacitacionesext/actualizar-folio/{registro}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarFolio'])->name('legacy.capacitacionesext.actualizarFolio');
+        Route::post('/capacitacionesext/actualizar-datos/{registro}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'actualizarDatos'])->name('legacy.capacitacionesext.actualizarDatos');
+        Route::get('/capacitacionesext/constancia/{registro}', [App\Http\Controllers\RegistroCapacitacionesExtController::class, 'redirectConstanciaLegacy'])->name('legacy.capacitacionesext.constancia');
     });
 });
 

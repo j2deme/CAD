@@ -62,6 +62,41 @@ public function index(Request $request)
     return view('vistas.cursos.instructor.index', compact('cursos', 'periodos', 'periodoFiltro'));
 }
 
+    /**
+     * Compatibilidad de URIs: /instructor/curso/{curso} → /instructor/cursos/{curso}.
+     */
+    public function redirectShowLegacy(Request $request, $curso)
+    {
+        return $this->redirectLegacy($request, 'instructor.cursos.show', ['curso' => $curso]);
+    }
+
+    /**
+     * Compatibilidad de URIs: /instructor/calificar/{inscripcion} → /instructor/calificaciones/{inscripcion}/edit.
+     */
+    public function redirectEditLegacy(Request $request, $inscripcion)
+    {
+        return $this->redirectLegacy($request, 'instructor.calificaciones.edit', ['inscripcion' => $inscripcion]);
+    }
+
+    /**
+     * Compatibilidad de URIs: /instructor/subir-calificacion/{curso} → /instructor/cursos/{curso}/calificaciones/subir.
+     */
+    public function redirectSubirLegacy(Request $request, $curso)
+    {
+        return $this->redirectLegacy($request, 'instructor.calificaciones.subir', ['curso' => $curso]);
+    }
+
+    private function redirectLegacy(Request $request, string $destino, array $parametros = [])
+    {
+        $url = route($destino, $parametros);
+
+        if ($request->getQueryString()) {
+            $url .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($url, 301);
+    }
+
 
     /**
      * Show the form for creating a new resource.
@@ -82,10 +117,10 @@ public function index(Request $request)
     /**
      * Display the specified resource.
      */
-    public function show($id)
+    public function show($curso)
     {
-        $curso = Curso::findOrFail($id);
-        $ParticipantesInscritos = CursoParticipante::where('curso_id', $id)->with(['participante'])->get();
+        $curso = Curso::findOrFail($curso);
+        $ParticipantesInscritos = CursoParticipante::where('curso_id', $curso->id)->with(['participante'])->get();
         $ParticipantesOrdenados = $ParticipantesInscritos->sortBy(function ($cursoParticipante) {
             return $cursoParticipante->participante?->user?->datoGeneral?->apellido_paterno ?? '';
         });
@@ -95,10 +130,10 @@ public function index(Request $request)
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit($id)
+    public function edit($inscripcion)
     {
         // Obtener el registro de CursoParticipante con relación a curso y participante
-        $curso_participante = CursoParticipante::with('curso', 'participante')->findOrFail($id);
+        $curso_participante = CursoParticipante::with('curso', 'participante')->findOrFail($inscripcion);
 
         // Retornar vista para calificar al participante
         return view('vistas.cursos.instructor.edit', compact('curso_participante'));
@@ -107,7 +142,7 @@ public function index(Request $request)
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, CursoParticipante $cursos_participante)
+    public function update(Request $request, CursoParticipante $inscripcion)
     {
         // Validación de entrada
         $request->validate([
@@ -119,21 +154,21 @@ public function index(Request $request)
         $acreditado = $request->calificacion >= 70 ? 2 : 1;
 
         // Actualizar la información en el modelo
-        $cursos_participante->update([
+        $inscripcion->update([
             'calificacion' => $request->calificacion,
             'comentarios' => $request->comentarios,
             'acreditado' => $acreditado
         ]);
 
-        return redirect()->route('instructor.cursos.show', $cursos_participante->curso_id)->with('status', 'Calificación actualizada correctamente');
+        return redirect()->route('instructor.cursos.show', $inscripcion->curso_id)->with('status', 'Calificación actualizada correctamente');
     }
 
     /**
      * Subir calificaciones para un curso.
      */
-    public function subir_calificaciones($id)
+    public function subir_calificaciones($curso)
     {
-        $curso = Curso::find($id);
+        $curso = Curso::find($curso);
 
         // Validación de existencia de curso
         if (!$curso) {
@@ -143,13 +178,13 @@ public function index(Request $request)
         $curso->estado_calificacion = 1;
         $curso->save();
 
-        return redirect()->route('instructor.cursos.show', $id)->with('success', 'Calificaciónes subidas correctamente.');
+        return redirect()->route('instructor.cursos.show', $curso->id)->with('success', 'Calificaciónes subidas correctamente.');
     }
 
     /**
      * Subir ficha técnica de un curso.
      */
-    public function subir_fichatecnica(Request $request, $curso_id)
+    public function subir_fichatecnica(Request $request, $curso)
     {
         // Validar el archivo
         $request->validate([
@@ -157,7 +192,7 @@ public function index(Request $request)
         ]);
 
         // Obtener el curso por ID
-        $curso = Curso::find($curso_id);
+        $curso = Curso::find($curso);
 
         // Validación si el curso no existe
         if (!$curso) {

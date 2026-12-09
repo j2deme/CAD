@@ -40,11 +40,11 @@ class RelacionDiplomadoHttpTest extends TestCase
         $datos = ['pdf' => UploadedFile::fake()->create('carta.pdf', 20, 'application/pdf')];
 
         $this->actingAs($usuario)
-            ->post(route('diplomados.solicitar_docente_oferta.store', $diplomado->id), $datos)
+            ->post(route('diplomados.solicitudes.docente.store', $diplomado->id), $datos)
             ->assertRedirect();
 
         $this->actingAs($usuario)
-            ->post(route('diplomados.solicitar_docente_oferta.store', $diplomado->id), $datos)
+            ->post(route('diplomados.solicitudes.docente.store', $diplomado->id), $datos)
             ->assertRedirect()
             ->assertSessionHas('info', 'Ya has solicitado este diplomado.');
 
@@ -62,8 +62,8 @@ class RelacionDiplomadoHttpTest extends TestCase
 
         $datos = ['pdf' => UploadedFile::fake()->create('carta.pdf', 20, 'application/pdf')];
 
-        $this->actingAs($usuario)->post(route('diplomados.solicitar_docente_oferta.store', $primero->id), $datos);
-        $this->actingAs($usuario)->post(route('diplomados.solicitar_docente_oferta.store', $segundo->id), $datos);
+        $this->actingAs($usuario)->post(route('diplomados.solicitudes.docente.store', $primero->id), $datos);
+        $this->actingAs($usuario)->post(route('diplomados.solicitudes.docente.store', $segundo->id), $datos);
 
         $this->assertSame(2, DiplomadoParticipante::where('participante_id', $participante->id)->count());
     }

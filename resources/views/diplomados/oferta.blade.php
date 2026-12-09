@@ -111,7 +111,7 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label fw-bold">Subir archivo PDF</label>
-                            <form action="{{ route('diplomados.solicitar_docente_oferta.store', $diplomado->id) }}" method="POST" enctype="multipart/form-data" id="formParticipante{{ $diplomado->id }}">
+                            <form action="{{ route('diplomados.solicitudes.docente.store', $diplomado->id) }}" method="POST" enctype="multipart/form-data" id="formParticipante{{ $diplomado->id }}">
                                 @csrf
                                 <div class="input-group mb-3">
                                     <input type="file" name="pdf" class="form-control" accept="application/pdf" required id="pdfParticipante{{ $diplomado->id }}">
@@ -138,7 +138,7 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label fw-bold">Subir archivo PDF</label>
-                            <form action="{{ route('diplomados.solicitar_instructor_oferta.store', $diplomado->id) }}" method="POST" enctype="multipart/form-data" id="formInstructor{{ $diplomado->id }}">
+                            <form action="{{ route('diplomados.solicitudes.instructor.store', $diplomado->id) }}" method="POST" enctype="multipart/form-data" id="formInstructor{{ $diplomado->id }}">
                                 @csrf
                                 <div class="input-group mb-3">
                                     <input type="file" name="pdf" class="form-control" accept="application/pdf" required id="pdfInstructor{{ $diplomado->id }}">

@@ -87,20 +87,20 @@ class ConstanciaCursoController extends Controller
         );
     }
 
-    public function generarPDF($curso_id, $participante_id)
+    public function generarPDF($curso, $participante)
     {
         // Recuperar los datos del curso
         $curso = Curso::with([
             'instructores.user.datoGeneral',
             'departamento',
             'periodo'
-        ])->findOrFail($curso_id);
+        ])->findOrFail($curso);
 
         // Recuperar los datos del participante inscrito
         $participanteInscrito = CursoParticipante::with([
             'participante.user.datoGeneral'
-        ])->where('curso_id', $curso_id)
-          ->where('id', $participante_id)
+        ])->where('curso_id', $curso->id)
+          ->where('id', $participante)
           ->where('acreditado', 2) // Solo participantes acreditados
           ->firstOrFail();
 
@@ -116,7 +116,7 @@ class ConstanciaCursoController extends Controller
         }
 
         // Generar número de registro
-        $numeroRegistro = $this->generarNumeroRegistroParticipante($curso, $participante_id);
+        $numeroRegistro = $this->generarNumeroRegistroParticipante($curso, $participante);
 
         // Actualizar el número de registro en la base de datos
         $participanteInscrito->update(['numero_registro' => $numeroRegistro]);
@@ -156,17 +156,17 @@ class ConstanciaCursoController extends Controller
         return $pdf->stream($nombreArchivo);
     }
 
-    public function generarReconocimientoInstructor($curso_id, $instructor_id)
+    public function generarReconocimientoInstructor($curso, $instructor)
     {
         // Recuperar los datos del curso
         $curso = Curso::with([
             'instructores.user.datoGeneral',
             'departamento',
             'periodo'
-        ])->findOrFail($curso_id);
+        ])->findOrFail($curso);
 
         // Recuperar los datos del instructor específico
-        $instructorCurso = $curso->instructores->where('id', $instructor_id)->first();
+        $instructorCurso = $curso->instructores->where('id', $instructor)->first();
 
         if (!$instructorCurso) {
             abort(404, 'Instructor no encontrado en este curso');
@@ -181,11 +181,11 @@ class ConstanciaCursoController extends Controller
         }
 
         // Generar número de registro
-        $numeroRegistro = $this->generarNumeroRegistroInstructor($curso, $instructor_id);
+        $numeroRegistro = $this->generarNumeroRegistroInstructor($curso, $instructor);
 
         // Buscar la relación curso-instructor y actualizar el número de registro
-        $cursoInstructor = \App\Models\CursoInstructor::where('curso_id', $curso_id)
-            ->where('instructor_id', $instructor_id)
+        $cursoInstructor = \App\Models\CursoInstructor::where('curso_id', $curso->id)
+            ->where('instructor_id', $instructor)
             ->first();
 
         if ($cursoInstructor) {

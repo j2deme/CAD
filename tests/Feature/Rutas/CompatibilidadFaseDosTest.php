@@ -82,6 +82,89 @@ class CompatibilidadFaseDosTest extends TestCase
         }
     }
 
+    public function test_las_redirecciones_legacy_de_encuestas_instructor_y_documentos(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN);
+        $instructor = $this->usuarioConRol(Role::INSTRUCTOR);
+
+        $casos = [
+            ['/encuesta/123?origen=docente', '/encuestas/123?origen=docente', $admin],
+            ['/encuestas/resultados/123?grupo=A', '/encuestas/123/resultados?grupo=A', $admin],
+            ['/admin/entregar-calificacion/123?periodo=2026', '/cursos/123/calificaciones/entregar?periodo=2026', $admin],
+            ['/admin/devolver-calificacion/123?periodo=2026', '/cursos/123/calificaciones/devolver?periodo=2026', $admin],
+            ['/curso/123/pdf?formato=a4', '/cursos/123/pdf?formato=a4', $admin],
+            ['/curso/123/constancia/45?vista=previa', '/cursos/123/constancias/45?vista=previa', $admin],
+            ['/curso/123/reconocimiento-instructor/67?copia=si', '/cursos/123/reconocimientos/instructor/67?copia=si', $admin],
+            ['/instructor/curso/123?tab=alumnos', '/instructor/cursos/123?tab=alumnos', $instructor],
+            ['/instructor/calificar/45?paso=1', '/instructor/calificaciones/45/edit?paso=1', $instructor],
+            ['/instructor/subir-calificacion/123?confirmar=si', '/instructor/cursos/123/calificaciones/subir?confirmar=si', $instructor],
+        ];
+
+        foreach ($casos as [$origen, $destino, $usuario]) {
+            $this->actingAs($usuario)
+                ->get($origen)
+                ->assertRedirect($destino)
+                ->assertStatus(301);
+        }
+    }
+
+    public function test_las_redirecciones_legacy_de_diplomados(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN);
+        $instructor = $this->usuarioConRol(Role::INSTRUCTOR);
+
+        $casos = [
+            ['/diplomados/oferta?tipo=curso', '/diplomados/ofertas?tipo=curso', $admin],
+            ['/diplomados/detalle/123?modulo=1', '/diplomados/cursos/123?modulo=1', $admin],
+            ['/diplomados/detalle/participante/123?vista=1', '/diplomados/docente/cursos/123?vista=1', $admin],
+            ['/diplomados/en-curso/docente?q=a', '/diplomados/docente/cursos?q=a', $admin],
+            ['/diplomados/terminados/docente?q=a', '/diplomados/docente/cursos/terminados?q=a', $admin],
+            ['/diplomados/en-curso/instructor?q=a', '/diplomados/instructor/cursos?q=a', $instructor],
+            ['/diplomados/terminados/instructor?q=a', '/diplomados/instructor/cursos/terminados?q=a', $instructor],
+            ['/diplomados/detalle/instructor/123?x=1', '/diplomados/instructor/cursos/123?x=1', $instructor],
+            ['/diplomados/modulo/detalle/9?x=1', '/diplomados/modulos/9?x=1', $instructor],
+            ['/diplomados/diplomados?q=a', '/diplomados/gestion?q=a', $admin],
+            ['/diplomados/diplomados/crear', '/diplomados/gestion/create', $admin],
+            ['/diplomados/diplomados/archivados', '/diplomados/gestion/archivados', $admin],
+            ['/diplomados/diplomados/123/editar', '/diplomados/gestion/123/edit', $admin],
+            ['/diplomados/modulos/crear/123', '/diplomados/modulos/create/123', $admin],
+            ['/diplomados/modulos/9/editar', '/diplomados/modulos/9/edit', $admin],
+            ['/diplomados/docentes-inscritos/123', '/diplomados/cursos/123/docentes', $admin],
+            ['/diplomados/constancia/123/45/participante', '/diplomados/constancias/123/45/participante', $admin],
+        ];
+
+        foreach ($casos as [$origen, $destino, $usuario]) {
+            $this->actingAs($usuario)
+                ->get($origen)
+                ->assertRedirect($destino)
+                ->assertStatus(301);
+        }
+    }
+
+    public function test_las_redirecciones_legacy_de_capacitacion_externa(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN);
+
+        $casos = [
+            ['/externa/formulario?x=1', '/externa/registros/create?x=1', $admin],
+            ['/externa/mis-capacitaciones', '/externa/registros/propios', $admin],
+            ['/externa/datos?q=a', '/externa/registros?q=a', $admin],
+            ['/externa/filtrar?q=a', '/externa/registros/filtrar?q=a', $admin],
+            ['/externa/constancia/123?x=1', '/externa/constancias/123?x=1', $admin],
+            ['/capacitacionesext/crear', '/externa/registros/create', $admin],
+            ['/capacitacionesext?q=a', '/externa/registros?q=a', $admin],
+            ['/capacitacionesext/filtrar?q=a', '/externa/registros/filtrar?q=a', $admin],
+            ['/capacitacionesext/constancia/123', '/externa/constancias/123', $admin],
+        ];
+
+        foreach ($casos as [$origen, $destino, $usuario]) {
+            $this->actingAs($usuario)
+                ->get($origen)
+                ->assertRedirect($destino)
+                ->assertStatus(301);
+        }
+    }
+
     public function test_la_uri_legacy_no_get_activa_un_usuario_real(): void
     {
         $admin = $this->usuarioConRol(Role::ADMIN);

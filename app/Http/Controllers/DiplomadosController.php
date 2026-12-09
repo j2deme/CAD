@@ -35,6 +35,106 @@ class DiplomadosController extends Controller
         ]);
     }
 
+    private function redirectLegacy(Request $request, string $destino, array $parametros = []): \Illuminate\Http\RedirectResponse
+    {
+        $url = route($destino, $parametros);
+
+        if ($request->getQueryString()) {
+            $url .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($url, 301);
+    }
+
+    public function redirectOfertaLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'diplomados.ofertas.index');
+    }
+
+    public function redirectGestionLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'diplomados.gestion.index');
+    }
+
+    public function redirectGestionCreateLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'diplomados.gestion.create');
+    }
+
+    public function redirectGestionEditLegacy(Request $request, $diplomado)
+    {
+        return $this->redirectLegacy($request, 'diplomados.gestion.edit', ['diplomado' => $diplomado]);
+    }
+
+    public function redirectArchivadosLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'diplomados.gestion.archivados');
+    }
+
+    public function redirectCursoDocenteLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'diplomados.docente.cursos.index');
+    }
+
+    public function redirectTerminadoDocenteLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'diplomados.docente.cursos.terminados');
+    }
+
+    public function redirectDetalleParticipanteLegacy(Request $request, $diplomado)
+    {
+        return $this->redirectLegacy($request, 'diplomados.docente.cursos.show', ['diplomado' => $diplomado]);
+    }
+
+    public function redirectDetalleLegacy(Request $request, $diplomado)
+    {
+        return $this->redirectLegacy($request, 'diplomados.cursos.show', ['diplomado' => $diplomado]);
+    }
+
+    public function redirectCursoInstructorLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'diplomados.instructor.cursos.index');
+    }
+
+    public function redirectTerminadoInstructorLegacy(Request $request)
+    {
+        return $this->redirectLegacy($request, 'diplomados.instructor.cursos.terminados');
+    }
+
+    public function redirectDetalleInstructorLegacy(Request $request, $diplomado)
+    {
+        return $this->redirectLegacy($request, 'diplomados.instructor.cursos.show', ['diplomado' => $diplomado]);
+    }
+
+    public function redirectModuloLegacy(Request $request, $modulo)
+    {
+        return $this->redirectLegacy($request, 'diplomados.modulos.show', ['modulo' => $modulo]);
+    }
+
+    public function redirectModuloCreateLegacy(Request $request, $diplomado)
+    {
+        return $this->redirectLegacy($request, 'diplomados.modulos.create', ['diplomado' => $diplomado]);
+    }
+
+    public function redirectModuloEditLegacy(Request $request, $modulo)
+    {
+        return $this->redirectLegacy($request, 'diplomados.modulos.edit', ['modulo' => $modulo]);
+    }
+
+    public function redirectDocentesLegacy(Request $request, $diplomado)
+    {
+        return $this->redirectLegacy($request, 'diplomados.cursos.docentes.index', ['diplomado' => $diplomado]);
+    }
+
+    public function redirectConstanciaLegacy(Request $request, $diplomado, $participante, $tipo)
+    {
+        return $this->redirectLegacy($request, 'diplomados.constancias.show', [
+            'diplomado' => $diplomado,
+            'participante' => $participante,
+            'tipo' => $tipo,
+        ]);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -76,29 +176,29 @@ class DiplomadosController extends Controller
     return view('diplomados.admin.diplomadosregistrados', compact('diplomados', 'user_roles'));
 }
 
-    public function detalles($id)
+    public function detalles($diplomado)
     {
-        $diplomado = Diplomado::withTrashed()->findOrFail($id);
-        $modulos = Modulo::where('diplomado_id', $id)->with('instructor', 'calificacionesModulos')->orderBy('numero')->get();
+        $diplomado = Diplomado::withTrashed()->findOrFail($diplomado);
+        $modulos = Modulo::where('diplomado_id', $diplomado->id)->with('instructor', 'calificacionesModulos')->orderBy('numero')->get();
 
         return view('diplomados.detallediplomado', compact('diplomado', 'modulos'));
     }
 
-    public function detalles_participante($id)
+    public function detalles_participante($diplomado)
     {
-        $diplomado = Diplomado::withTrashed()->findOrFail($id);
+        $diplomado = Diplomado::withTrashed()->findOrFail($diplomado);
         $user = Auth::user();
-        $modulos = Modulo::where('diplomado_id', $id)->with('instructor')->orderBy('numero')->get();
+        $modulos = Modulo::where('diplomado_id', $diplomado->id)->with('instructor')->orderBy('numero')->get();
 
         return view('diplomados.participante.detallediplomado', compact('diplomado', 'modulos', 'user'));
     }
 
-    public function detalles_instructor($id)
+    public function detalles_instructor($diplomado)
     {
-        $diplomado = Diplomado::withTrashed()->findOrFail($id);
+        $diplomado = Diplomado::withTrashed()->findOrFail($diplomado);
 
         // Obtener los módulos junto con el instructor y las calificaciones
-        $modulos = Modulo::where('diplomado_id', $id)
+        $modulos = Modulo::where('diplomado_id', $diplomado->id)
             ->with(['instructor.user.datoGeneral', 'calificacionesModulos'])
             ->orderBy('numero')
             ->get();
@@ -142,15 +242,15 @@ class DiplomadosController extends Controller
         return redirect()->route('diplomados.gestion.index')->with('success', 'Diplomado registrado con éxito');
     }
 
-    public function edit($id)
+    public function edit($diplomado)
     {
-        $diplomado = Diplomado::findOrFail($id);
+        $diplomado = Diplomado::findOrFail($diplomado);
         return view('diplomados.admin.registrodiplomado', compact('diplomado'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $diplomado)
     {
-        $diplomado = Diplomado::findOrFail($id);
+        $diplomado = Diplomado::findOrFail($diplomado);
 
         $validatedData = $request->validate([
             'nombre' => 'required|string|max:255',
@@ -343,9 +443,9 @@ class DiplomadosController extends Controller
     }
 
 
-    public function destroy($id)
+    public function destroy($diplomado)
     {
-        $diplomado = Diplomado::withCount(self::RELACIONES_DEPENDIENTES)->findOrFail($id);
+        $diplomado = Diplomado::withCount(self::RELACIONES_DEPENDIENTES)->findOrFail($diplomado);
 
         if ($this->tieneDependencias($diplomado)) {
             $diplomado->delete();
@@ -375,20 +475,20 @@ class DiplomadosController extends Controller
         return view('diplomados.admin.diplomadosarchivados', compact('diplomados', 'user_roles'));
     }
 
-    public function restaurar($id)
+    public function restaurar($diplomado)
     {
-        $diplomado = Diplomado::onlyTrashed()->findOrFail($id);
+        $diplomado = Diplomado::onlyTrashed()->findOrFail($diplomado);
         $diplomado->restore();
 
         return redirect()->route('diplomados.gestion.archivados')
             ->with('success', 'Diplomado restaurado correctamente.');
     }
 
-    public function purgar($id)
+    public function purgar($diplomado)
     {
         $diplomado = Diplomado::onlyTrashed()
             ->withCount(self::RELACIONES_DEPENDIENTES)
-            ->findOrFail($id);
+            ->findOrFail($diplomado);
 
         if ($this->tieneDependencias($diplomado)) {
             return redirect()->route('diplomados.gestion.archivados')
@@ -412,7 +512,7 @@ class DiplomadosController extends Controller
     /**
      * Mostrar los docentes inscritos de un diplomado específico
      */
-    public function docentesInscritos($id)
+    public function docentesInscritos($diplomado)
 {
     // Obtener el diplomado específico con sus solicitudes aceptadas
     $diplomado = Diplomado::withTrashed()->with([
@@ -434,7 +534,7 @@ class DiplomadosController extends Controller
                       }
                   ]);
         }
-    ])->findOrFail($id);
+    ])->findOrFail($diplomado);
 
     return view('diplomados.admin.docentes-inscritos', compact('diplomado'));
 }

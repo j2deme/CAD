@@ -56,6 +56,40 @@ class CursoController extends Controller
     }
 
     /**
+     * Compatibilidad de URIs de documentos y calificaciones de curso.
+     */
+    public function redirectPdfLegacy(Request $request, $curso)
+    {
+        return $this->redirectLegacy($request, 'cursos.pdf', ['curso' => $curso]);
+    }
+
+    public function redirectConstanciaLegacy(Request $request, $curso, $participante)
+    {
+        return $this->redirectLegacy($request, 'cursos.constancias.show', [
+            'curso' => $curso,
+            'participante' => $participante,
+        ]);
+    }
+
+    public function redirectReconocimientoLegacy(Request $request, $curso, $instructor)
+    {
+        return $this->redirectLegacy($request, 'cursos.reconocimientos.instructor', [
+            'curso' => $curso,
+            'instructor' => $instructor,
+        ]);
+    }
+
+    public function redirectEntregarLegacy(Request $request, $curso)
+    {
+        return $this->redirectLegacy($request, 'cursos.calificaciones.entregar', ['curso' => $curso]);
+    }
+
+    public function redirectDevolverLegacy(Request $request, $curso)
+    {
+        return $this->redirectLegacy($request, 'cursos.calificaciones.devolver', ['curso' => $curso]);
+    }
+
+    /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
@@ -346,11 +380,11 @@ class CursoController extends Controller
         }
     }
 
-    public function generarPDF($curso_id)
+    public function generarPDF($curso)
     {
         try {
             $curso = Curso::with(['instructores.user.datoGeneral', 'cursoParticipantes.participante.user.datoGeneral'])
-                ->findOrFail($curso_id);
+                ->findOrFail($curso);
 
             if (!$curso->created_at instanceof Carbon) {
                 $curso->created_at = Carbon::parse($curso->created_at);
@@ -449,27 +483,27 @@ class CursoController extends Controller
         return view('vistas.cursos.admin.estadisticas.show', compact('estadisticas', 'anio'));
     }
 
-    public function entregar_calificaciones($id)
+    public function entregar_calificaciones($curso)
     {
         try {
-            $curso = Curso::findOrFail($id);
+            $curso = Curso::findOrFail($curso);
             $curso->estado_calificacion = 2;
             $curso->save();
 
-            return redirect()->route('cursos.show', $id)->with('success', 'Calificaciones subidas a participantes correctamente.');
+            return redirect()->route('cursos.show', $curso->id)->with('success', 'Calificaciones subidas a participantes correctamente.');
         } catch (\Exception $e) {
             return redirect()->route('cursos.index')->with('error', 'Error al subir las calificaciones: ' . $e->getMessage());
         }
     }
 
-    public function devolver_calificaciones($id)
+    public function devolver_calificaciones($curso)
     {
         try {
-            $curso = Curso::findOrFail($id);
+            $curso = Curso::findOrFail($curso);
             $curso->estado_calificacion = 0;
             $curso->save();
 
-            return redirect()->route('cursos.show', $id)->with('success', 'Calificaciones devueltas al instructor correctamente.');
+            return redirect()->route('cursos.show', $curso->id)->with('success', 'Calificaciones devueltas al instructor correctamente.');
         } catch (\Exception $e) {
             return redirect()->route('cursos.index')->with('error', 'Error al devolver las calificaciones: ' . $e->getMessage());
         }

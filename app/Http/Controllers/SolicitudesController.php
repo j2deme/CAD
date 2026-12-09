@@ -12,12 +12,12 @@ use App\Models\DiplomadoInstructor;
 
 class SolicitudesController extends Controller
 {
-    public function index($id)
+    public function index($diplomado)
     {
         $solicitudes = Diplomado::withTrashed()->with([
             'solicitudesParticipantes',
             'solicitudesInstructores'
-        ])->findOrFail($id);
+        ])->findOrFail($diplomado);
         // Pasar las solicitudes con los datos relacionados a la vista
         return view('diplomados.admin.solicitudes', compact('solicitudes'));
     }
@@ -81,7 +81,7 @@ class SolicitudesController extends Controller
 
     public function store(Request $request) {}
 
-    public function solicitar_Docente_Oferta(Request $request, $id)
+    public function solicitar_Docente_Oferta(Request $request, $diplomado)
     {
         // Obtener el ID del usuario autenticado
         $userId = auth()->user()->id;
@@ -95,7 +95,7 @@ class SolicitudesController extends Controller
         }
 
         // Obtener el diplomado con el ID proporcionado
-        $diplomado = Diplomado::findOrFail($id);
+        $diplomado = Diplomado::findOrFail($diplomado);
 
         // Verificar si la solicitud ya existe para evitar duplicados
         $existingSolicitud = DiplomadoParticipante::where('diplomado_id', $diplomado->id)
@@ -135,10 +135,10 @@ class SolicitudesController extends Controller
 
 
     // Método para aceptar una solicitud
-    public function aceptar_docente($id)
+    public function aceptar_docente($solicitud)
     {
         // Encuentra la solicitud por su ID
-        $solicitud = DiplomadoParticipante::findOrFail($id);
+        $solicitud = DiplomadoParticipante::findOrFail($solicitud);
 
         // Cambia el estado de la solicitud a "aceptada"
         $solicitud->estatus = 2;
@@ -168,10 +168,10 @@ class SolicitudesController extends Controller
     }
 
     // Método para negar una solicitud
-    public function negar_docente($id)
+    public function negar_docente($solicitud)
     {
         // Encuentra la solicitud por su ID
-        $solicitud = DiplomadoParticipante::findOrFail($id);
+        $solicitud = DiplomadoParticipante::findOrFail($solicitud);
 
         // Cambia el estado de la solicitud a "negada"
         $solicitud->estatus = 1;
@@ -181,7 +181,7 @@ class SolicitudesController extends Controller
     }
 
 
-    public function solicitar_instructor_Oferta(Request $request, $id)
+    public function solicitar_instructor_Oferta(Request $request, $diplomado)
     {
         // Obtener el ID del usuario autenticado
         $userId = auth()->user()->id;
@@ -195,7 +195,7 @@ class SolicitudesController extends Controller
         }
 
         // Obtener el diplomado con el ID proporcionado
-        $diplomado = Diplomado::findOrFail($id);
+        $diplomado = Diplomado::findOrFail($diplomado);
 
         // Verificar si la solicitud ya existe para evitar duplicados
         $existingSolicitud = DiplomadoInstructor::where('diplomado_id', $diplomado->id)
@@ -234,10 +234,10 @@ class SolicitudesController extends Controller
 
 
     // Método para aceptar una solicitud
-    public function aceptar_instructor($id)
+    public function aceptar_instructor($solicitud)
     {
         // Encuentra la solicitud por su ID
-        $solicitud = DiplomadoInstructor::findOrFail($id);
+        $solicitud = DiplomadoInstructor::findOrFail($solicitud);
 
         // Cambia el estado de la solicitud a "aceptada"
         $solicitud->estatus = 2;
@@ -247,10 +247,10 @@ class SolicitudesController extends Controller
     }
 
     // Método para negar una solicitud
-    public function negar_instructor($id)
+    public function negar_instructor($solicitud)
     {
         // Encuentra la solicitud por su ID
-        $solicitud = DiplomadoInstructor::findOrFail($id);
+        $solicitud = DiplomadoInstructor::findOrFail($solicitud);
 
         // Cambia el estado de la solicitud a "negada"
         $solicitud->estatus = 1;

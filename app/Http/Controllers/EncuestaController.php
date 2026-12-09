@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Auth;
 class EncuestaController extends Controller
 {
     // Muestra el formulario de la encuesta
-    public function formulario($curso_id)
+    public function formulario($curso)
     {
         $user = Auth::user();
 
@@ -24,7 +24,7 @@ class EncuestaController extends Controller
             return redirect()->route('login');
         }
 
-        $curso = Curso::findOrFail($curso_id);
+        $curso = Curso::findOrFail($curso);
         $participante = $user->participante;
 
         if (!$participante) {
@@ -40,10 +40,10 @@ class EncuestaController extends Controller
 
         // Verificar si ya existe una encuesta para el participante y el curso
         $encuesta = Encuesta::where('participante_id', $participante->id)
-                            ->where('curso_id', $curso_id)
+                            ->where('curso_id', $curso->id)
                             ->first();
         if ($encuesta) {
-            return redirect()->route('cursos.terminados.show', $curso_id)->with('success', 'Encuesta ya contestada');
+            return redirect()->route('cursos.terminados.show', $curso->id)->with('success', 'Encuesta ya contestada');
         }
 
         return view('vistas.encuesta.formulario', compact('curso', 'participante'));
@@ -134,13 +134,13 @@ class EncuestaController extends Controller
         return redirect()->route('cursos.terminados.index')->with('success', 'Encuesta contestada correctamente');
     }
 
-    public function resultados($curso_id)
+    public function resultados($curso)
     {
-        $curso = Curso::findOrFail($curso_id);
+        $curso = Curso::findOrFail($curso);
         $this->autorizarConsultaResultados($curso);
 
         // Obtener las encuestas para un curso específico
-        $encuestas = Encuesta::where('curso_id', $curso_id)->get();
+        $encuestas = Encuesta::where('curso_id', $curso->id)->get();
 
         // Inicializar los resultados para cada pregunta
         $resultados = $this->inicializarResultados();
@@ -151,7 +151,7 @@ class EncuestaController extends Controller
         }
 
         // Obtener los IDs de los participantes inscritos en el curso
-        $participantesIds = CursoParticipante::where('curso_id', $curso_id)->pluck('participante_id');
+        $participantesIds = CursoParticipante::where('curso_id', $curso->id)->pluck('participante_id');
 
         // Obtener los usuarios con sus departamentos
         $usuarios = Participante::with(['user.datoGeneral.departamento'])->whereIn('id', $participantesIds)->get();
@@ -164,6 +164,33 @@ class EncuestaController extends Controller
 
         // Pasar los resultados, curso y departamentos a la vista
         return view('vistas.encuesta.resultados', compact('resultados', 'curso', 'departamentos', 'encuestas'));
+    }
+
+    /**
+     * Compatibilidad de URIs: /encuesta/{curso} → /encuestas/{curso}.
+     */
+    public function redirectFormularioLegacy(Request $request, $curso)
+    {
+        return $this->redirectLegacy($request, 'encuestas.formulario', ['curso' => $curso]);
+    }
+
+    /**
+     * Compatibilidad de URIs: /encuestas/resultados/{curso} → /encuestas/{curso}/resultados.
+     */
+    public function redirectResultadosLegacy(Request $request, $curso)
+    {
+        return $this->redirectLegacy($request, 'encuestas.resultados', ['curso' => $curso]);
+    }
+
+    private function redirectLegacy(Request $request, string $destino, array $parametros = [])
+    {
+        $url = route($destino, $parametros);
+
+        if ($request->getQueryString()) {
+            $url .= '?'.$request->getQueryString();
+        }
+
+        return redirect()->to($url, 301);
     }
 
     /**

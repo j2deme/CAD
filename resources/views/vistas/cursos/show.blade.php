@@ -326,7 +326,7 @@
                                         {{ $instructor->user->datoGeneral->departamento->nombre }}
                                     </td>
                                     <td class="text-center">
-                                        <a href="{{ route('cursos.reconocimientos.instructor', ['curso_id' => $curso->id, 'instructor_id' => $instructor->id]) }}"
+                                        <a href="{{ route('cursos.reconocimientos.instructor', ['curso' => $curso->id, 'instructor' => $instructor->id]) }}"
                                            class="btn-action btn-view" target="_blank" title="Reconocimiento">
                                             <i class="fas fa-trophy"></i>
                                         </a>
@@ -395,7 +395,7 @@
                                     <!-- Columna Constancia -->
                                     <td class="text-center">
                                         @if ($participanteInscrito->acreditado == 2)
-                                            <a href="{{ route('cursos.constancias.show', ['curso_id' => $curso->id, 'participante_id' => $participanteInscrito->id]) }}"
+                                            <a href="{{ route('cursos.constancias.show', ['curso' => $curso->id, 'participante' => $participanteInscrito->id]) }}"
                                                class="btn-action btn-edit" target="_blank" title="Constancia">
                                                 <i class="fas fa-file-alt"></i>
                                             </a>

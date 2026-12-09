@@ -89,14 +89,14 @@ class ModuloController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create($id)
+    public function create($diplomado)
     {
-        $ulitmo_modulo = Modulo::where('diplomado_id', $id)->orderBy('numero', 'desc')->first();
+        $ulitmo_modulo = Modulo::where('diplomado_id', $diplomado)->orderBy('numero', 'desc')->first();
         $modulo_numero = $ulitmo_modulo ? $ulitmo_modulo->numero + 1 : 1;
 
-        $instructores = DiplomadoInstructor::where('diplomado_id', $id)->where('estatus', 2)->with('instructor')->get();
+        $instructores = DiplomadoInstructor::where('diplomado_id', $diplomado)->where('estatus', 2)->with('instructor')->get();
 
-        return view('diplomados.modulo.admin.registrar_modulos', compact('id', 'instructores', 'modulo_numero'));
+        return view('diplomados.modulo.admin.registrar_modulos', compact('diplomado', 'instructores', 'modulo_numero'));
     }
 
     /**
@@ -188,10 +188,10 @@ class ModuloController extends Controller
      * @return \Illuminate\Http\Response
      */
     // Método para mostrar el formulario de edición
-    public function edit($id)
+    public function edit($modulo)
     {
         // Buscar el módulo a editar
-        $modulo = Modulo::findOrFail($id);
+        $modulo = Modulo::findOrFail($modulo);
 
         // Obtener todos los instructores disponibles
         $instructores = DiplomadoInstructor::where('diplomado_id', $modulo->diplomado->id)->where('estatus', 2)->with('instructor')->get();
@@ -201,7 +201,7 @@ class ModuloController extends Controller
     }
 
     // Método para actualizar el módulo
-    public function update(Request $request, $id)
+    public function update(Request $request, $modulo)
     {
         // Validación de los datos
         $request->validate([
@@ -212,7 +212,7 @@ class ModuloController extends Controller
         ]);
 
         // Buscar el módulo a actualizar
-        $modulo = Modulo::findOrFail($id);
+        $modulo = Modulo::findOrFail($modulo);
 
         // Actualizar los campos del módulo
         $modulo->update([

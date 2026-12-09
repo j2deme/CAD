@@ -145,7 +145,7 @@
                                         </div>
                                         <h5 class="card-title">Mis Solicitudes</h5>
                                         <p class="card-text">Estado de mis solicitudes</p>
-                                        <a href="{{ route('diplomados.solicitudes') }}" class="btn btn-info">
+                                        <a href="{{ route('diplomados.solicitudes.index') }}" class="btn btn-info">
                                             Ver Solicitudes
                                         </a>
                                     </div>
@@ -228,7 +228,7 @@
                                         </div>
                                         <h5 class="card-title">Mis Solicitudes</h5>
                                         <p class="card-text">Estado de mis solicitudes</p>
-                                        <a href="{{ route('diplomados.solicitudes') }}" class="btn btn-info">
+                                        <a href="{{ route('diplomados.solicitudes.index') }}" class="btn btn-info">
                                             Ver Solicitudes
                                         </a>
                                     </div>
@@ -295,7 +295,7 @@
                                         </div>
                                         <h5 class="card-title">Mis Solicitudes</h5>
                                         <p class="card-text">Estado de mis solicitudes</p>
-                                        <a href="{{ route('diplomados.solicitudes') }}" class="btn btn-info">
+                                        <a href="{{ route('diplomados.solicitudes.index') }}" class="btn btn-info">
                                             Ver Solicitudes
                                         </a>
                                     </div>
@@ -362,7 +362,7 @@
                                         </div>
                                         <h5 class="card-title">Mis Solicitudes</h5>
                                         <p class="card-text">Estado de mis solicitudes</p>
-                                        <a href="{{ route('diplomados.solicitudes') }}" class="btn btn-info">
+                                        <a href="{{ route('diplomados.solicitudes.index') }}" class="btn btn-info">
                                             Ver Solicitudes
                                         </a>
                                     </div>

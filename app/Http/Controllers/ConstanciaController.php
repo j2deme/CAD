@@ -35,10 +35,10 @@ class ConstanciaController extends Controller
             return sprintf('TNM-169-%02d-%s/%02d', $numeroCapacitacion, $año, 1);
         }
     }
-    public function generarPDF($id)
+    public function generarPDF($registro)
     {
         // Recuperar los datos de la capacitación específica
-        $capacitacion = RegistroCapacitacionesExt::findOrFail($id);
+        $capacitacion = RegistroCapacitacionesExt::findOrFail($registro);
 
         if ($capacitacion->estado === RegistroCapacitacionesExt::ESTADO_RECHAZADO) {
             return redirect()->back()->with('error', 'No se puede generar una constancia de una capacitación rechazada.');

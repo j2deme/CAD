@@ -9,7 +9,7 @@
         <div class="bg-white p-6 rounded-lg shadow-lg max-w-lg w-full">
             <form action="{{ route('diplomados.modulos.store') }}" method="POST">
                 @csrf
-                <input type="hidden" name="diplomado_id" value="{{$id}}">
+                <input type="hidden" name="diplomado_id" value="{{$diplomado}}">
                 <div class="mb-4">
                     <label for="moduleNumber" class="block text-sm font-medium text-gray-700">
                         Número del Módulo:

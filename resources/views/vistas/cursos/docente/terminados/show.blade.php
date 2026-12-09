@@ -217,7 +217,7 @@
             <!-- Botón para contestar la encuesta -->
             <div class="text-center">
                 @if (!$encuesta)
-                    <a href="{{ route('encuestas.formulario', ['curso_id' => $curso_participante->curso->id]) }}"
+                    <a href="{{ route('encuestas.formulario', ['curso' => $curso_participante->curso->id]) }}"
                        class="btn-survey">
                         Contestar Encuesta
                     </a>

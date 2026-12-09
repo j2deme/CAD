@@ -5,7 +5,7 @@
         </h2>
     </x-slot>
     <div class="min-h-screen flex flex-col items-center pt-6 bg-gray-100">
-        <form action="{{ route('instructor.calificaciones.update', ['cursos_participante' => $curso_participante]) }}" method="POST"
+        <form action="{{ route('instructor.calificaciones.update', ['inscripcion' => $curso_participante]) }}" method="POST"
             class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
             @csrf
             @method('PUT')
