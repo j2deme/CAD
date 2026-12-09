@@ -1,6 +1,6 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; quince cambios aplicados y validados, incluidos los renombres de datos en SQLite y MariaDB, la normalización de modelos del lote 2e y la unicidad de asignaciones de rol. Quedan las decisiones semánticas y la revisión de consumidores.
+**Estado:** estrategia general aprobada; dieciséis cambios aplicados y validados, incluidos los renombres de datos en SQLite y MariaDB, la normalización de modelos del lote 2e, la unicidad de asignaciones de rol y los nombres de relación en convención. Quedan las decisiones semánticas.
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -327,6 +327,29 @@ Validación realizada:
 4. Suite completa: 123 aprobadas y 19 fallos heredados de Breeze (`tests/Feature/Auth/*` y `tests/Feature/ProfileTest.php`), sin relación con este lote.
 
 **Hallazgo de validación:** la primera ejecución de la prueba usó MySQL porque el entorno del contenedor pisa `phpunit.xml`; la base local no contenía datos de negocio. Se retiraron los artefactos de prueba, se restauró el índice y se fijó el aislamiento de la suite con `force="true"`.
+
+## Decimosexto cambio de negocio (nombres de relación)
+
+Aprobado por el usuario: los métodos de relación dejan de usar nombres heredados de tablas antiguas. No cambia el esquema, las columnas, los datos ni las consultas resultantes.
+
+Renombres aplicados:
+
+1. `Curso::cursos_participantes()` → `Curso::cursoParticipantes()`.
+2. `Curso::cursos_instructores()` → `Curso::cursoInstructores()`.
+3. `User::datos_generales()` → `User::datoGeneral()` (sigue siendo `hasOne(DatoGeneral::class)` sobre `datos_generales`).
+4. `Diplomado::solicitud_instructor()` se retiró porque duplicaba `solicitudesInstructores()`; los consumidores usan la relación vigente.
+
+Se actualizaron controladores, vistas (incluidas las cadenas de carga anticipada `user.datoGeneral`), seeders y pruebas. También se corrigieron en `User` dos referencias heredadas: `departamento::class` → `Departamento::class` y el import `App\models\Curso` → `App\Models\Curso`; se retiró el import inexistente `CursoInscrito`.
+
+Validación realizada:
+
+1. `php -l` sin errores en todos los archivos modificados.
+2. Nueva prueba `RelacionesConvencionTest`: verifica que las relaciones resuelven los modelos correctos, que `User::departamento()` resuelve `Departamento` y que los nombres heredados ya no existen.
+3. Suites `tests/Feature/BaseDatos` y `tests/Feature/Rutas`: 116 pruebas y 1532 aserciones aprobadas.
+4. Suite completa: 128 aprobadas y 19 fallos heredados de Breeze (`tests/Feature/Auth/*` y `tests/Feature/ProfileTest.php`), sin relación con este lote.
+5. `view:cache` y `view:clear`: exitosos.
+
+**Fuera de alcance, documentado:** `Diplomado::solicitudDocentes()`, `Participante::solicitudDocentes()`, `Instructor::solicitudInstructores()` y `User::cursosinscritos()` conservan nombres heredados; se abordan en un lote propio si el usuario lo aprueba.
 
 ## Criterio de aceptación global
 
