@@ -349,7 +349,16 @@ Validación realizada:
 4. Suite completa: 128 aprobadas y 19 fallos heredados de Breeze (`tests/Feature/Auth/*` y `tests/Feature/ProfileTest.php`), sin relación con este lote.
 5. `view:cache` y `view:clear`: exitosos.
 
-**Fuera de alcance, documentado:** `Diplomado::solicitudDocentes()`, `Participante::solicitudDocentes()`, `Instructor::solicitudInstructores()` y `User::cursosinscritos()` conservan nombres heredados; se abordan en un lote propio si el usuario lo aprueba.
+**Cierre de la deuda menor de relaciones (mismo lote):**
+
+1. `Diplomado::solicitudDocentes()` se retiró porque duplicaba `solicitudesParticipantes()`; `ModuloController` usa la relación vigente.
+2. `Participante::solicitudDocentes()` → `participante::solicitudesDiplomado()`.
+3. `Instructor::solicitudInstructores()` → `instructor::solicitudesDiplomado()`.
+4. `User::cursosinscritos()` → `user::inscripciones()`.
+
+Con esto ningún método de relación conserva nombres heredados. `RelacionesConvencionTest` verifica las nuevas relaciones y la ausencia de las anteriores.
+
+Validación actualizada: suites `tests/Feature/BaseDatos` y `tests/Feature/Rutas` con 118 pruebas y 1544 aserciones aprobadas; suite completa con 130 aprobadas y los mismos 19 fallos heredados de Breeze; `view:cache` y `view:clear` exitosos.
 
 ## Criterio de aceptación global
 
