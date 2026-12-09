@@ -1,6 +1,6 @@
 # Auditoría de nomenclatura y diccionario de base de datos
 
-**Corte:** 2026-12-07. **Estado:** diagnóstico validado contra MariaDB; primer renombre aplicado y probado. Los demás renombres siguen pendientes de aprobación.
+**Corte:** 2026-12-08. **Estado:** diagnóstico validado contra MariaDB; renombres de datos y de modelos aplicados y probados. Quedan decisiones semánticas y el pivote `user_roles`.
 
 ## Alcance y método
 
@@ -88,7 +88,7 @@ Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas,
 | Solicitudes huérfanas y unicidad con `NULL` | **Resuelto** | `diplomado_id` y la persona son `NOT NULL`; `RESTRICT` al borrar diplomado y `CASCADE` al borrar persona. El índice único ya protege todos los pares y la migración aborta si encuentra filas huérfanas. |
 | Borrado de diplomados con historial | **Resuelto** | `diplomados.deleted_at` archiva en lugar de borrar cuando hay solicitudes, módulos o calificaciones. El borrado físico queda para diplomados sin dependencias. Los archivados conservan folios, verificación pública y constancias, y pueden restaurarse. |
 | Seeders y demostración | Media/alta | `DemoSeeder` y `CursoSeeder` usan nombres físicos actuales. Actualizar con los lotes y comprobar generación aislada. |
-| Convenciones Eloquent y PSR-4 | Media/alta | `Instructor`, `CursoParticipante`, `CursoInstructor` y `SolicitudCurso` ya respetan la convención; quedan referencias con diferentes mayúsculas en carpetas de vistas (`vistas/DNC`) que conviene revisar en Linux sensible a mayúsculas. |
+| Convenciones Eloquent y PSR-4 | **Resuelto en modelos** | `Instructor`, `CursoParticipante`, `CursoInstructor`, `SolicitudCurso`, `CalificacionModulo`, `DatoGeneral`, `Encuesta`, `HistorialUsuario`, `UserRole` y `Periodo` respetan la convención; `DatoGeneral` declara `$table = 'datos_generales'`. La carpeta `vistas/DNC` conserva el acrónimo heredado y su referencia coincide con la ruta; no se renombra en este lote. |
 | Tablas pivote e integridad | Media | **Aplicado:** `curso_participante` y `curso_instructor` tienen índice único por par (`curso_id` + participante o instructor). `user_roles` sigue solo con clave primaria e índices de clave foránea; confirmar si un usuario puede repetir rol antes de proponer una restricción. |
 | Datos personales | Alta operativa | `datos_generales` y capacitación externa incluyen identificadores y datos personales. No publicar volcados ni incluir registros reales en fixtures o logs. |
 
@@ -100,3 +100,4 @@ Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas,
 - Acordar convenciones y estrategia de migración en [plan-estandarizacion-base-datos.md](plan-estandarizacion-base-datos.md).
 - Resolver y probar la autorización de aliases de cursos; no declarar cerrado ese lote por la suite de rutas existente.
 - **Lote 2b aplicado:** la clase `Instructore` se renombró a `Instructor` (archivo, imports, relaciones Eloquent y pruebas) y declara `$table = 'instructores'`. No se reemplazaron textos de interfaz que dicen «Instructores».
+- **Lote 2e aplicado parcialmente:** las clases `CalificacionModulo`, `DatoGeneral`, `Encuesta`, `HistorialUsuario`, `UserRole` y `Periodo` siguen la convención; también los seeders `UserRoleSeeder` y `UserSeeder`. Se conservaron los métodos de relación existentes para no alterar vistas ni controladores; su renombre requiere un lote propio.

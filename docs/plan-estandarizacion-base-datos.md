@@ -1,6 +1,6 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; trece cambios de datos aplicados y validados en SQLite y MariaDB, más el renombre de la clase `Instructore` a `Instructor` (lote 2b). Los siguientes lotes siguen pendientes.
+**Estado:** estrategia general aprobada; catorce cambios aplicados y validados, incluidos los renombres de datos en SQLite y MariaDB y la normalización de modelos del lote 2e. Los siguientes lotes y las decisiones semánticas siguen pendientes.
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -63,7 +63,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 
 ### 2. Implementación por lotes
 
-Orden sugerido, ajustable por dependencias: 2a) capacitación externa; 2b) fechas de cursos; 2c) instructores y claves foráneas; 2d) DNC y diplomados; 2e) resto de modelos/relaciones. No se ejecutan sin aprobación de destinos y estrategia.
+Orden sugerido, ajustable por dependencias: 2a) capacitación externa; 2b) fechas de cursos; 2c) instructores y claves foráneas; 2d) DNC y diplomados; 2e) resto de modelos/relaciones. **2e aplicado parcialmente:** clases y archivos de modelos y seeders; los nombres de métodos de relación quedan para un lote aparte. No se ejecutan sin aprobación de destinos y estrategia.
 
 Por cada lote:
 
@@ -276,6 +276,32 @@ Validación realizada:
 2. **MariaDB aislada:** instalación completa (46 migraciones), reversión de `deleted_at`, nueva aplicación y eliminación de la base de prueba.
 3. **Base local:** respaldo en `/tmp/opencode/cad-schema-before-softdelete.sql`, migración aplicada a `cad` (46 migraciones) y comprobación de `deleted_at`; archivar, restaurar y consultar archivados se verificó dentro de una transacción revertida.
 4. **Suite enfocada:** 104 pruebas aprobadas en `tests/Feature/BaseDatos` y `tests/Feature/Rutas`.
+
+## Decimocuarto cambio de negocio (modelos en convención)
+
+Aprobado por el usuario: el lote 2e normaliza las clases y archivos que aún no seguían la convención singular PascalCase, sin migración y sin cambiar el esquema. `DatoGeneral` declara `$table = 'datos_generales'` porque el inflector no representa ese nombre de dominio; el resto infiere su tabla actual.
+
+Cambios de código:
+
+1. `Calificacion_modulo` → `CalificacionModulo`.
+2. `Datos_generale` → `DatoGeneral` con `$table = 'datos_generales'`.
+3. `encuesta` → `Encuesta`.
+4. `historial_usuario` → `HistorialUsuario`.
+5. `user_role` → `UserRole`.
+6. `periodo.php` → `Periodo.php`; la clase ya se llamaba `Periodo`.
+7. `User_RoleSeeder` → `UserRoleSeeder` y `userSeeder.php` → `UserSeeder.php`.
+
+Se actualizaron controladores, modelos, seeders y pruebas que referenciaban las clases anteriores. No se renombraron los métodos de relación (`datos_generales`, `user_roles`), las tablas, las columnas, las rutas, los folios ni las URLs de verificación. `DatabaseSeeder` invoca las clases nuevas.
+
+Validación realizada:
+
+1. `php -l` sin errores en los 27 archivos PHP tocados.
+2. `composer dump-autoload -o` en el contenedor: 6591 clases, sin referencias antiguas en el classmap.
+3. `ModelosEsquemaTest` recorre todos los modelos y exige tabla real y `$fillable` existente; se agregó la comprobación de tabla física para los seis modelos renombrados.
+4. Suites `tests/Feature/BaseDatos` y `tests/Feature/Rutas`: 106 pruebas y 1511 aserciones aprobadas.
+5. Suite completa: 118 aprobadas y 19 fallos heredados de Breeze (`tests/Feature/Auth/*` y `tests/Feature/ProfileTest.php`), sin relación con este lote. `route:cache` y `route:clear` exitosos.
+
+**Límite conocido:** `composer dump-autoload` no puede ejecutarse desde el PHP del host porque `vendor/` pertenece a `root`; se ejecutó dentro del contenedor `cad-app-1`, que es el entorno de ejecución del proyecto.
 
 ## Criterio de aceptación global
 
