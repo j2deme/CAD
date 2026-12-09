@@ -167,7 +167,6 @@ class UnicidadUserRolesTest extends TestCase
     {
         return User::forceCreate([
             'email' => 'usuario-'.uniqid().'@example.test',
-            'nombre' => 'Usuario de prueba',
             'password' => Hash::make('password'),
             'tipo' => 1,
             'estatus' => 1,

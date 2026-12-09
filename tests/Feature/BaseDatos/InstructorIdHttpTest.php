@@ -101,7 +101,6 @@ class InstructorIdHttpTest extends TestCase
 
         $usuario = User::forceCreate([
             'email' => $prefijo.'-'.uniqid().'@example.test',
-            'nombre' => 'Usuario de instructores',
             'password' => Hash::make('password'),
             'tipo' => 1,
             'estatus' => 1,

@@ -70,7 +70,6 @@ class FechasCursoHttpTest extends TestCase
 
         $usuario = User::forceCreate([
             'email' => 'fechas-'.uniqid().'@example.test',
-            'nombre' => 'Usuario de fechas',
             'password' => Hash::make('password'),
             'tipo' => 1,
             'estatus' => 1,

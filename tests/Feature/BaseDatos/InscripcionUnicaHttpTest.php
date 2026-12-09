@@ -51,7 +51,6 @@ class InscripcionUnicaHttpTest extends TestCase
     {
         $usuario = User::forceCreate([
             'email' => $email,
-            'nombre' => 'Participante HTTP',
             'password' => Hash::make('password'),
             'tipo' => 1,
             'estatus' => 1,

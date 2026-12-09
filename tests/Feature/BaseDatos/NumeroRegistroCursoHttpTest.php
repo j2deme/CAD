@@ -105,7 +105,6 @@ class NumeroRegistroCursoHttpTest extends TestCase
 
         $usuario = User::forceCreate([
             'email' => 'numero-registro-'.uniqid().'@example.test',
-            'nombre' => 'Usuario de número de registro',
             'password' => Hash::make('password'),
             'tipo' => 1,
             'estatus' => 1,

@@ -135,7 +135,6 @@ class ModelosRelacionHttpTest extends TestCase
     {
         $usuario = User::forceCreate([
             'email' => 'participante-'.uniqid().'@example.test',
-            'nombre' => $nombre,
             'password' => Hash::make('password'),
             'tipo' => 1,
             'estatus' => 1,
@@ -162,7 +161,6 @@ class ModelosRelacionHttpTest extends TestCase
 
         $usuario = User::forceCreate([
             'email' => $prefijo.'-'.uniqid().'@example.test',
-            'nombre' => 'Usuario de relación',
             'password' => Hash::make('password'),
             'tipo' => 1,
             'estatus' => 1,

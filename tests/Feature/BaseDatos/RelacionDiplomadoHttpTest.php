@@ -307,7 +307,6 @@ class RelacionDiplomadoHttpTest extends TestCase
     {
         return User::forceCreate([
             'email' => $email,
-            'nombre' => 'Usuario de diplomado',
             'password' => Hash::make('password'),
             'tipo' => 1,
             'estatus' => 1,

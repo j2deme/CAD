@@ -72,7 +72,6 @@ class HumoModulosTest extends TestCase
 
         $usuario = User::forceCreate([
             'email' => 'humo-'.uniqid().'@example.test',
-            'nombre' => 'Usuario de humo',
             'password' => Hash::make('password'),
             'tipo' => 1,
             'estatus' => 1,

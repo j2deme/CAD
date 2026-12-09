@@ -18,6 +18,21 @@
         </include>
     </source>
     <php>
+        <!--
+            El contenedor de desarrollo exporta DB_CONNECTION=mysql y APP_ENV=local
+            como variables reales del proceso, que Laravel lee desde $_SERVER antes
+            que desde $_ENV. Las entradas <server> garantizan que la suite nunca
+            toque la base de desarrollo y siempre use SQLite en memoria.
+        -->
+        <server name="APP_ENV" value="testing"/>
+        <server name="BCRYPT_ROUNDS" value="4"/>
+        <server name="CACHE_DRIVER" value="array"/>
+        <server name="DB_CONNECTION" value="sqlite"/>
+        <server name="DB_DATABASE" value=":memory:"/>
+        <server name="MAIL_MAILER" value="array"/>
+        <server name="QUEUE_CONNECTION" value="sync"/>
+        <server name="SESSION_DRIVER" value="array"/>
+        <server name="TELESCOPE_ENABLED" value="false"/>
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="BCRYPT_ROUNDS" value="4" force="true"/>
         <env name="CACHE_DRIVER" value="array" force="true"/>

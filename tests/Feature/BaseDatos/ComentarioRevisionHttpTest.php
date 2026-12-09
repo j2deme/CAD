@@ -92,7 +92,6 @@ class ComentarioRevisionHttpTest extends TestCase
 
         $usuario = User::forceCreate([
             'email' => 'comentario-'.uniqid().'@example.test',
-            'nombre' => 'Usuario de comentarios',
             'password' => Hash::make('password'),
             'tipo' => 1,
             'estatus' => 1,

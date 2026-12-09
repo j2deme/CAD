@@ -180,7 +180,6 @@ class DuracionCursoHttpTest extends TestCase
 
         $usuario = User::forceCreate([
             'email' => 'duracion-'.uniqid().'@example.test',
-            'nombre' => 'Usuario de duración',
             'password' => Hash::make('password'),
             'tipo' => 1,
             'estatus' => 1,
