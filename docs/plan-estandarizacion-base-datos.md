@@ -360,6 +360,58 @@ Con esto ningún método de relación conserva nombres heredados. `RelacionesCon
 
 Validación actualizada: suites `tests/Feature/BaseDatos` y `tests/Feature/Rutas` con 118 pruebas y 1544 aserciones aprobadas; suite completa con 130 aprobadas y los mismos 19 fallos heredados de Breeze; `view:cache` y `view:clear` exitosos.
 
+## Decimoséptimo cambio de negocio (nombre canónico de la cuenta)
+
+Aprobado por el usuario: el nombre de la persona vive en `datos_generales`; `users.nombre` era una columna duplicada y muerta. El alta (`RegisteredUserController`) ya escribía solo en `datos_generales`; la edición y las vistas leían `datoGeneral->nombre`; solo `UserFactory` llenaba `users.nombre` y tres layouts lo usaban como último recurso, por lo que el nombre del menú quedaba vacío en producción.
+
+Migración `2026_12_09_000100_remove_nombre_from_users_table.php`:
+
+1. Preflight: si una cuenta tiene `users.nombre` y no tiene fila en `datos_generales`, aborta e informa los `id` y correos afectados; no borra nada.
+2. Si `datos_generales.nombre` está vacío y `users.nombre` tiene valor, lo copia antes de retirar la columna.
+3. Retira `users.nombre`.
+4. Reversión: vuelve a crear la columna y la rellena con `datos_generales.nombre`.
+
+Cambios de aplicación: `UserFactory` deja de declarar `nombre`; los tres layouts usan `datoGeneral` y, si no existe, muestran el correo de la cuenta en lugar de una propiedad inexistente. No cambian tablas distintas, datos, rutas, folios ni URLs.
+
+Validación: `NombreCuentaTest` cubre la ausencia de la columna, la copia previa, el aborto ante cuentas sin datos generales y la reversión.
+
+## Decimoctavo cambio de negocio (capacitación externa vinculada a la cuenta)
+
+Aprobado por el usuario: cada capacitación externa pertenece a una cuenta, sin perder el correo con el que se capturó. La propiedad se determinaba comparando `correo` como cadena, por lo que un cambio de correo hacía perder los registros y dos cuentas con el mismo correo se mezclaban.
+
+Migración `2026_12_09_000200_add_user_id_to_capacitaciones_externas.php`:
+
+1. Agrega `user_id` nullable con clave foránea a `users` y `nullOnDelete` (en SQLite, columna indexada sin FK).
+2. Rellena `user_id` por coincidencia de correo.
+3. Conserva `correo` como dato histórico: los folios y constancias ya emitidos lo referencian y un registro puede sobrevivir a su cuenta.
+4. Reversión: retira la clave foránea o el índice y la columna; conserva registros y correos.
+
+Cambios de aplicación:
+
+1. `RegistroCapacitacionesExt` declara `user_id` asignable y la relación `user()`.
+2. `store` guarda el vínculo además del correo.
+3. `mis_capacitaciones` y `filtrar` usan `delUsuario()`: `user_id` para registros nuevos y correo solo para históricos sin vínculo.
+4. `destroy` compara `user_id` y conserva la comparación por correo como respaldo heredado.
+5. `ConstanciaController` resuelve la cuenta con `$capacitacion->user` y, si no existe, por correo.
+6. El formulario externo indica que la capacitación queda vinculada a la cuenta.
+
+Validación: `CapacitacionExternaUsuarioTest` cubre el alta con vínculo, la consulta propia, la exclusión de registros ajenos, el borrado autorizado y denegado, el registro heredado sin vínculo, el relleno por correo y la reversión.
+
+## Aislamiento de la suite de pruebas
+
+La corrida de validación reveló que `phpunit.xml` fijaba `DB_CONNECTION=sqlite` con `force="true"`, pero Laravel seguía usando MySQL: el contenedor exporta `DB_CONNECTION=mysql` y `APP_ENV=local` como variables reales del proceso, y el repositorio inmutable de Laravel lee `$_SERVER` antes que `$_ENV`. `force` de PHPUnit solo escribe `putenv` y `$_ENV`.
+
+Corrección: `phpunit.xml` declara las mismas variables como `<server>` además de `<env>`, de modo que `$_SERVER` también queda aislado. La prueba `EntornoPruebasTest` falla de inmediato si la suite deja de usar SQLite en memoria, para impedir que un `RefreshDatabase` vuelva a migrar la base de desarrollo.
+
+Validación final:
+
+1. `php -l` sin errores en migraciones, modelos, controladores y pruebas modificados.
+2. `EntornoPruebasTest`: la suite usa `sqlite` y `:memory:`.
+3. Suites `tests/Feature/BaseDatos` y `tests/Feature/Rutas`: 130 pruebas y 1569 aserciones aprobadas.
+4. Suite completa: 153 aprobadas y 8 fallos heredados de Breeze (`tests/Feature/Auth/*` y `tests/Feature/ProfileTest`), sin relación con estos lotes: el esquema no tiene `email_verified_at` y el registro público está deshabilitado.
+5. MariaDB local: ambas migraciones aplicadas; `users.nombre` ausente, `capacitaciones_externas.user_id` presente y sin datos de negocio afectados.
+6. `view:cache` y `view:clear`: exitosos.
+
 ## Criterio de aceptación global
 
 El esquema real y el diccionario coinciden en el motor destino; migraciones y seeders funcionan en un entorno aislado; todos los consumidores y relaciones del lote usan los nombres aprobados; no hay pérdidas ni cambios no autorizados de comportamiento, acceso, folios o URLs; las pruebas relevantes pasan o las limitaciones preexistentes quedan documentadas. El inventario actual por sí solo no satisface estos criterios.

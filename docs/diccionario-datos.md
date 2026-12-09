@@ -2,7 +2,7 @@
 
 **Fuente:** esquema real de la base `cad` en MariaDB 11.8.9-MariaDB, capturado el 2026-12-07. **Autoritativo** para tipos, nulabilidad, valores predeterminados, índices y claves foráneas; complementa [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md).
 
-**Alcance:** 24 tablas, 237 columnas, 31 claves foráneas y 38 migraciones aplicadas. Estandarizaciones aplicadas: `telefono_institucional`, `cursos.fecha_inicio`/`fecha_termino`, `instructor_id`, `comentario_revision`, tabla `capacitaciones_externas` y `cursos.numero_registro`. Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
+**Alcance:** 24 tablas, 232 columnas, 28 claves foráneas y 49 migraciones aplicadas. Estandarizaciones aplicadas: `telefono_institucional`, `cursos.fecha_inicio`/`fecha_termino`, `instructor_id`, `comentario_revision`, tabla `capacitaciones_externas`, `cursos.numero_registro`, retiro de `users.nombre` a favor de `datos_generales.nombre` y vínculo `capacitaciones_externas.user_id` con `users.id`. Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
 
 **Lectura:** `columna:tipo` indica `NOT NULL`; `columna:tipo?` indica que admite `NULL`; `=valor` es el valor predeterminado. Los tipos son los reportados por `information_schema`, no una propuesta de diseño.
 
@@ -12,8 +12,9 @@
 
 ### `users`
 
-- **Columnas:** `id:bigint(20) unsigned`, `email:varchar(255)`, `nombre:varchar(255)?`, `password:varchar(255)`, `tipo:int(11)`, `estatus:tinyint(1)`=`1`, `remember_token:varchar(100)?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Columnas:** `id:bigint(20) unsigned`, `email:varchar(255)`, `password:varchar(255)`, `tipo:int(11)`, `estatus:tinyint(1)`=`1`, `remember_token:varchar(100)?`, `created_at:timestamp?`, `updated_at:timestamp?`
 - **Índices:** UNIQUE `users_email_unique` (email)
+- **Nota:** el nombre de la persona vive en `datos_generales.nombre`; `users.nombre` se retiró para evitar la duplicación.
 
 ### `roles`
 
@@ -94,8 +95,10 @@
 
 ### `capacitaciones_externas`
 
-- **Columnas:** `id:bigint(20) unsigned`, `correo:varchar(255)`, `nombre:varchar(255)`, `apellido_paterno:varchar(255)`, `apellido_materno:varchar(255)?`, `tipo_capacitacion:varchar(255)`, `nombre_capacitacion:varchar(255)`, `anio:year(4)`, `organismo:varchar(255)`, `horas:int(11)`, `evidencia:varchar(255)`, `comentario_revision:varchar(255)?`, `fecha_inicio:date`, `fecha_termino:date`, `created_at:timestamp?`, `updated_at:timestamp?`, `folio:varchar(255)?`, `estado:varchar(20)`=`'pendiente'`
-- **Índices:** `capacitaciones_externas_estado_index` (estado)
+- **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned?`, `correo:varchar(255)`, `nombre:varchar(255)`, `apellido_paterno:varchar(255)`, `apellido_materno:varchar(255)?`, `tipo_capacitacion:varchar(255)`, `nombre_capacitacion:varchar(255)`, `anio:year(4)`, `organismo:varchar(255)`, `horas:int(11)`, `evidencia:varchar(255)`, `comentario_revision:varchar(255)?`, `fecha_inicio:date`, `fecha_termino:date`, `created_at:timestamp?`, `updated_at:timestamp?`, `folio:varchar(255)?`, `estado:varchar(20)`=`'pendiente'`
+- **Índices:** `capacitaciones_externas_estado_index` (estado); `capacitaciones_externas_user_id_foreign` (user_id)
+- **Claves foráneas:** `user_id` → `users.id` (DELETE SET NULL, UPDATE RESTRICT)
+- **Nota:** `correo` se conserva como snapshot histórico; los registros nuevos se vinculan por `user_id` y los históricos sin vínculo se resuelven por correo.
 
 
 ## Diplomados y módulos
