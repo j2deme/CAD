@@ -1,6 +1,6 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; catorce cambios aplicados y validados, incluidos los renombres de datos en SQLite y MariaDB y la normalización de modelos del lote 2e. Los siguientes lotes y las decisiones semánticas siguen pendientes.
+**Estado:** estrategia general aprobada; quince cambios aplicados y validados, incluidos los renombres de datos en SQLite y MariaDB, la normalización de modelos del lote 2e y la unicidad de asignaciones de rol. Quedan las decisiones semánticas y la revisión de consumidores.
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -302,6 +302,31 @@ Validación realizada:
 5. Suite completa: 118 aprobadas y 19 fallos heredados de Breeze (`tests/Feature/Auth/*` y `tests/Feature/ProfileTest.php`), sin relación con este lote. `route:cache` y `route:clear` exitosos.
 
 **Límite conocido:** `composer dump-autoload` no puede ejecutarse desde el PHP del host porque `vendor/` pertenece a `root`; se ejecutó dentro del contenedor `cad-app-1`, que es el entorno de ejecución del proyecto.
+
+## Decimoquinto cambio de negocio (unicidad de asignaciones de rol)
+
+Aprobado por el usuario: una cuenta no puede acumular el mismo rol dos veces. Se conserva la tabla `user_roles` y se agrega el índice único `user_roles_user_id_role_id_unique`.
+
+Migración `2026_12_09_000000_add_unique_pair_to_user_roles.php`:
+
+1. Consulta los pares (`user_id`, `role_id`) repetidos; si existen, lanza una excepción con el detalle y no borra datos.
+2. Agrega el índice único por par.
+3. Reversión: en MariaDB restituye el índice simple `user_roles_user_id_foreign` antes de retirar el único, porque el motor lo usa como soporte de la clave foránea; en SQLite solo retira el índice.
+
+Cambios de aplicación:
+
+1. `RegisteredUserController` deduplica los roles del formulario y usa `roles()->syncWithoutDetaching(...)` en lugar de `user_roles()->attach(...)`. También localiza el rol de instructor con `Role::INSTRUCTOR` y tolera su ausencia.
+2. Se elimina la relación duplicada `User::user_roles()`; sus consumidores usan `roles()` en el controlador de capacitación externa, los layouts de diplomados y externa y la ficha de usuario.
+3. `phpunit.xml` fija `APP_ENV`, `DB_CONNECTION` y `DB_DATABASE` con `force="true"` para que la suite no herede el `.env` del contenedor y no ejecute `RefreshDatabase` sobre la base MySQL local.
+
+Validación realizada:
+
+1. **SQLite aislada:** `UnicidadUserRolesTest` cubre la existencia del índice, el rechazo de un duplicado, el colapso de roles repetidos con `syncWithoutDetaching`, el registro HTTP con rol repetido y el aborto del preflight.
+2. **MariaDB local:** se aplicó la migración, se revirtió y se reaplicó; se verificaron los índices y la restitución de `user_roles_user_id_foreign` antes de retirar el único.
+3. Suites `tests/Feature/BaseDatos` y `tests/Feature/Rutas`: 111 pruebas y 1519 aserciones aprobadas.
+4. Suite completa: 123 aprobadas y 19 fallos heredados de Breeze (`tests/Feature/Auth/*` y `tests/Feature/ProfileTest.php`), sin relación con este lote.
+
+**Hallazgo de validación:** la primera ejecución de la prueba usó MySQL porque el entorno del contenedor pisa `phpunit.xml`; la base local no contenía datos de negocio. Se retiraron los artefactos de prueba, se restauró el índice y se fijó el aislamiento de la suite con `force="true"`.
 
 ## Criterio de aceptación global
 

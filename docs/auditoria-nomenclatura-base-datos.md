@@ -1,6 +1,6 @@
 # Auditoría de nomenclatura y diccionario de base de datos
 
-**Corte:** 2026-12-08. **Estado:** diagnóstico validado contra MariaDB; renombres de datos y de modelos aplicados y probados. Quedan decisiones semánticas y el pivote `user_roles`.
+**Corte:** 2026-12-09. **Estado:** diagnóstico validado contra MariaDB; renombres de datos y modelos y unicidad de asignaciones de rol aplicados y probados. Quedan decisiones semánticas y la revisión de consumidores.
 
 ## Alcance y método
 
@@ -89,7 +89,7 @@ Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas,
 | Borrado de diplomados con historial | **Resuelto** | `diplomados.deleted_at` archiva en lugar de borrar cuando hay solicitudes, módulos o calificaciones. El borrado físico queda para diplomados sin dependencias. Los archivados conservan folios, verificación pública y constancias, y pueden restaurarse. |
 | Seeders y demostración | Media/alta | `DemoSeeder` y `CursoSeeder` usan nombres físicos actuales. Actualizar con los lotes y comprobar generación aislada. |
 | Convenciones Eloquent y PSR-4 | **Resuelto en modelos** | `Instructor`, `CursoParticipante`, `CursoInstructor`, `SolicitudCurso`, `CalificacionModulo`, `DatoGeneral`, `Encuesta`, `HistorialUsuario`, `UserRole` y `Periodo` respetan la convención; `DatoGeneral` declara `$table = 'datos_generales'`. La carpeta `vistas/DNC` conserva el acrónimo heredado y su referencia coincide con la ruta; no se renombra en este lote. |
-| Tablas pivote e integridad | Media | **Aplicado:** `curso_participante` y `curso_instructor` tienen índice único por par (`curso_id` + participante o instructor). `user_roles` sigue solo con clave primaria e índices de clave foránea; confirmar si un usuario puede repetir rol antes de proponer una restricción. |
+| Tablas pivote e integridad | **Resuelto** | `curso_participante` y `curso_instructor` tienen índice único por par. `user_roles` conserva su nombre y ahora tiene `user_roles_user_id_role_id_unique`; la relación duplicada `User::user_roles()` se retiró en favor de `roles()`. |
 | Datos personales | Alta operativa | `datos_generales` y capacitación externa incluyen identificadores y datos personales. No publicar volcados ni incluir registros reales en fixtures o logs. |
 
 ## Pendientes de validación
@@ -101,3 +101,4 @@ Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas,
 - Resolver y probar la autorización de aliases de cursos; no declarar cerrado ese lote por la suite de rutas existente.
 - **Lote 2b aplicado:** la clase `Instructore` se renombró a `Instructor` (archivo, imports, relaciones Eloquent y pruebas) y declara `$table = 'instructores'`. No se reemplazaron textos de interfaz que dicen «Instructores».
 - **Lote 2e aplicado parcialmente:** las clases `CalificacionModulo`, `DatoGeneral`, `Encuesta`, `HistorialUsuario`, `UserRole` y `Periodo` siguen la convención; también los seeders `UserRoleSeeder` y `UserSeeder`. Se conservaron los métodos de relación existentes para no alterar vistas ni controladores; su renombre requiere un lote propio.
+- **Asignaciones de rol resueltas:** `user_roles` tiene índice único por (`user_id`, `role_id`), el alta deduplica roles y la relación duplicada `User::user_roles()` fue retirada. La migración aborta ante pares repetidos en lugar de borrarlos.
