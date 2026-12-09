@@ -26,7 +26,7 @@ class ModuloController extends Controller
 
     public function detalles_modulo(Modulo $modulo)
     {
-        $diplomado = Diplomado::with('solicitudDocentes.participante.user.datos_generales')->findOrFail($modulo->diplomado_id);
+        $diplomado = Diplomado::with('solicitudDocentes.participante.user.datoGeneral')->findOrFail($modulo->diplomado_id);
 
         // Obtener todos los módulos del diplomado, ordenados por el campo 'numero' (campo de orden)
         $modulos = Modulo::where('diplomado_id', $diplomado->id)
@@ -75,7 +75,7 @@ class ModuloController extends Controller
                 ->first();
 
             return [
-                'docente' => $solicitud->participante?->user?->datos_generales,
+                'docente' => $solicitud->participante?->user?->datoGeneral,
                 'calificacion' => $calificacionActual->calificacion ?? null,
                 'numero_modulo' => $modulo->numero, // Incluir el número del módulo en la respuesta si es necesario
             ];

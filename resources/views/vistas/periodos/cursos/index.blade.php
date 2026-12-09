@@ -93,16 +93,16 @@
                             <td class="text-center">
                                 @foreach ($curso->instructores as $instructor)
                                     <div>
-                                        {{ $instructor->user->datos_generales->nombre ?? '' }}
-                                        {{ $instructor->user->datos_generales->apellido_paterno ?? '' }}
-                                        {{ $instructor->user->datos_generales->apellido_materno ?? '' }}
+                                        {{ $instructor->user->datoGeneral->nombre ?? '' }}
+                                        {{ $instructor->user->datoGeneral->apellido_paterno ?? '' }}
+                                        {{ $instructor->user->datoGeneral->apellido_materno ?? '' }}
                                     </div>
                                 @endforeach
                             </td>
                             <td class="text-center">{{ $curso->departamento->nombre ?? 'Sin departamento' }}</td>
                             <td class="text-center">{{ $curso->periodo->periodo ?? 'Sin periodo' }}</td>
                             <td class="text-center">{{ $curso->modalidad }}</td>
-                            <td class="text-center">{{ $curso->cursos_participantes->count() }}/{{ $curso->limite_participantes }}</td>
+                            <td class="text-center">{{ $curso->cursoParticipantes->count() }}/{{ $curso->limite_participantes }}</td>
                             <td class="text-center">
                                 @if($curso->estatus == 1)
                                     <span class="badge bg-success">Disponible</span>

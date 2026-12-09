@@ -50,9 +50,9 @@ class UsuarioController extends Controller
     $filtroEstatus = $request->input('estatus');
     $filtroRol = $request->input('rol');
 
-    $usuarios = User::with(['datos_generales.departamento', 'roles'])
+    $usuarios = User::with(['datoGeneral.departamento', 'roles'])
         ->when($busqueda, function ($query, $busqueda) {
-            $query->whereHas('datos_generales', function ($subQuery) use ($busqueda) {
+            $query->whereHas('datoGeneral', function ($subQuery) use ($busqueda) {
                 $subQuery->where('nombre', 'like', "%{$busqueda}%")
                     ->orWhere('apellido_paterno', 'like', "%{$busqueda}%")
                     ->orWhere('apellido_materno', 'like', "%{$busqueda}%")
@@ -63,7 +63,7 @@ class UsuarioController extends Controller
             ->orWhere('email', 'like', "%{$busqueda}%");
         })
         ->when($filtroDepartamento, function ($query, $filtroDepartamento) {
-            $query->whereHas('datos_generales.departamento', function ($sub) use ($filtroDepartamento) {
+            $query->whereHas('datoGeneral.departamento', function ($sub) use ($filtroDepartamento) {
                 $sub->where('id', $filtroDepartamento);
             });
         })
@@ -75,13 +75,13 @@ class UsuarioController extends Controller
         $sub->where('roles.id', $filtroRol);
     });
 })
-        ->whereHas('datos_generales')
+        ->whereHas('datoGeneral')
         ->get()
         ->sortBy(function ($usuario) {
             return strtolower(
-                ($usuario->datos_generales->nombre ?? '') . ' ' .
-                ($usuario->datos_generales->apellido_paterno ?? '') . ' ' .
-                ($usuario->datos_generales->apellido_materno ?? '')
+                ($usuario->datoGeneral->nombre ?? '') . ' ' .
+                ($usuario->datoGeneral->apellido_paterno ?? '') . ' ' .
+                ($usuario->datoGeneral->apellido_materno ?? '')
             );
         });
 
@@ -173,7 +173,7 @@ class UsuarioController extends Controller
             'roles.*' => 'exists:roles,id', // Validación para cada rol
         ]);
 
-        $usuario = User::with(['datos_generales', 'roles'])->findOrFail($id);
+        $usuario = User::with(['datoGeneral', 'roles'])->findOrFail($id);
         $nuevoDepartamentoId = (int) $validated['departamento'];
 
         // Departamento del que el usuario es jefe actualmente (si aplica)
@@ -207,7 +207,7 @@ class UsuarioController extends Controller
         $usuario->save();
 
         // Actualizar los datos generales
-        $datosGenerales = $usuario->datos_generales ?? new \App\Models\DatoGeneral(['user_id' => $usuario->id]);
+        $datosGenerales = $usuario->datoGeneral ?? new \App\Models\DatoGeneral(['user_id' => $usuario->id]);
         $datosGenerales->nombre = $validated['nombre'];
         $datosGenerales->apellido_paterno = $validated['apellidoP'] ?? null;
         $datosGenerales->apellido_materno = $validated['apellidoM'] ?? null;

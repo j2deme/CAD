@@ -17,7 +17,7 @@ class DepartamentoController extends Controller
      */
     public function index()
     {
-        $departamentos = Departamento::with(['user.datos_generales'])->get();
+        $departamentos = Departamento::with(['user.datoGeneral'])->get();
         return view('vistas.departamentos.index', compact('departamentos'));
     }
 
@@ -31,7 +31,7 @@ class DepartamentoController extends Controller
             return redirect()->route('departamentos.index')->with('error', 'Rol "Jefe departamento" no encontrado.');
         }
 
-        $usuarios = UserRole::with('user.datos_generales')
+        $usuarios = UserRole::with('user.datoGeneral')
             ->where('role_id', $role->id)
             ->whereNotIn('user_id', Departamento::whereNotNull('user_id')->pluck('user_id'))
             ->get()
@@ -72,7 +72,7 @@ class DepartamentoController extends Controller
      */
     public function show(string $id)
     {
-        $departamento = Departamento::with('user.datos_generales')->find($id);
+        $departamento = Departamento::with('user.datoGeneral')->find($id);
         if (!$departamento) {
             return redirect()->route('departamentos.index')->with('error', 'Departamento no encontrado.');
         }
@@ -91,7 +91,7 @@ class DepartamentoController extends Controller
             return redirect()->route('departamentos.index')->with('error', 'Rol "Jefe departamento" no encontrado.');
         }
 
-        $usuarios = UserRole::with('user.datos_generales')
+        $usuarios = UserRole::with('user.datoGeneral')
             ->where('role_id', $role->id)
             ->whereNotIn('user_id', Departamento::whereNotNull('user_id')
                 ->where('id', '!=', $departamento->id)
@@ -164,14 +164,14 @@ class DepartamentoController extends Controller
      */
     private function sincronizarJefe(Departamento $departamento, int $userId): void
     {
-        $usuario = User::with(['datos_generales', 'roles'])->find($userId);
+        $usuario = User::with(['datoGeneral', 'roles'])->find($userId);
         if (!$usuario) {
             return;
         }
 
-        if ($usuario->datos_generales) {
-            $usuario->datos_generales->departamento_id = $departamento->id;
-            $usuario->datos_generales->save();
+        if ($usuario->datoGeneral) {
+            $usuario->datoGeneral->departamento_id = $departamento->id;
+            $usuario->datoGeneral->save();
         }
 
         $esJefe = $usuario->roles->contains(function ($rol) {

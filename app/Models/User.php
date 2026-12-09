@@ -7,8 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use App\models\Curso;
-use App\models\CursoInscrito;
+use App\Models\Curso;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -55,7 +54,7 @@ class User extends Authenticatable
     }
     public function departamento()
     {
-        return $this->belongsTo(departamento::class);
+        return $this->belongsTo(Departamento::class);
     }
     public function participante()
     {
@@ -69,7 +68,7 @@ class User extends Authenticatable
     {
         return $this->hasOne(Instructor::class);
     }
-    public function datos_generales()
+    public function datoGeneral()
     {
         return $this->hasOne(DatoGeneral::class);
     }

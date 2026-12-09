@@ -9,8 +9,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>
-        @if(Auth::user() && Auth::user()->datos_generales)
-            {{ Auth::user()->datos_generales->nombre }} {{ Auth::user()->datos_generales->apellido_paterno }} {{ Auth::user()->datos_generales->apellido_materno }}
+        @if(Auth::user() && Auth::user()->datoGeneral)
+            {{ Auth::user()->datoGeneral->nombre }} {{ Auth::user()->datoGeneral->apellido_paterno }} {{ Auth::user()->datoGeneral->apellido_materno }}
         @else
             {{ Auth::user()->name ?? Auth::user()->nombre ?? '' }}
         @endif

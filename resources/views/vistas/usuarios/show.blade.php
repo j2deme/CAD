@@ -2,8 +2,8 @@
 
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800">
-            {{ __('Detalles del usuario:') }} {{ $usuario->datos_generales->nombre }}
-            {{ $usuario->datos_generales->apellido_paterno }} {{ $usuario->datos_generales->apellido_materno }}
+            {{ __('Detalles del usuario:') }} {{ $usuario->datoGeneral->nombre }}
+            {{ $usuario->datoGeneral->apellido_paterno }} {{ $usuario->datoGeneral->apellido_materno }}
         </h2>
     </x-slot>
 
@@ -151,9 +151,9 @@
 
     <div class="container mt-6 mx-auto">
         <div class="user-info-card">
-            <h5>{{ $usuario->datos_generales->nombre }}
-                {{ $usuario->datos_generales->apellido_paterno }}
-                {{ $usuario->datos_generales->apellido_materno }}</h5>
+            <h5>{{ $usuario->datoGeneral->nombre }}
+                {{ $usuario->datoGeneral->apellido_paterno }}
+                {{ $usuario->datoGeneral->apellido_materno }}</h5>
 
             <div class="info-item">
                 <span class="info-label">Email:</span>
@@ -193,45 +193,45 @@
                 </span>
             </div>
 
-            @if ($usuario->datos_generales->departamento->nombre)
+            @if ($usuario->datoGeneral->departamento->nombre)
             <div class="info-item">
                 <span class="info-label">Departamento:</span>
-                <span class="info-value">{{ $usuario->datos_generales->departamento->nombre }}</span>
+                <span class="info-value">{{ $usuario->datoGeneral->departamento->nombre }}</span>
             </div>
             @endif
 
-            @if ($usuario->datos_generales->fecha_nacimiento)
+            @if ($usuario->datoGeneral->fecha_nacimiento)
             <div class="info-item">
                 <span class="info-label">Fecha nacimiento:</span>
-                <span class="info-value">{{ $usuario->datos_generales->fecha_nacimiento }}</span>
+                <span class="info-value">{{ $usuario->datoGeneral->fecha_nacimiento }}</span>
             </div>
             @endif
 
-            @if ($usuario->datos_generales->curp)
+            @if ($usuario->datoGeneral->curp)
             <div class="info-item">
                 <span class="info-label">CURP:</span>
-                <span class="info-value">{{ $usuario->datos_generales->curp }}</span>
+                <span class="info-value">{{ $usuario->datoGeneral->curp }}</span>
             </div>
             @endif
 
-            @if ($usuario->datos_generales->rfc)
+            @if ($usuario->datoGeneral->rfc)
             <div class="info-item">
                 <span class="info-label">RFC:</span>
-                <span class="info-value">{{ $usuario->datos_generales->rfc }}</span>
+                <span class="info-value">{{ $usuario->datoGeneral->rfc }}</span>
             </div>
             @endif
 
-            @if ($usuario->datos_generales->telefono)
+            @if ($usuario->datoGeneral->telefono)
             <div class="info-item">
                 <span class="info-label">Teléfono:</span>
-                <span class="info-value">{{ $usuario->datos_generales->telefono }}</span>
+                <span class="info-value">{{ $usuario->datoGeneral->telefono }}</span>
             </div>
             @endif
 
-            @if ($usuario->datos_generales->sexo)
+            @if ($usuario->datoGeneral->sexo)
             <div class="info-item">
                 <span class="info-label">Sexo:</span>
-                <span class="info-value">{{ $usuario->datos_generales->sexo }}</span>
+                <span class="info-value">{{ $usuario->datoGeneral->sexo }}</span>
             </div>
             @endif
 
@@ -317,10 +317,10 @@
                                 @endif
                             </td>
                             <td class="text-center">
-                                @foreach ($curso->curso->cursos_instructores as $instructor)
-                                    {{ $instructor->instructor->user->datos_generales->nombre }}
-                                    {{ $instructor->instructor->user->datos_generales->apellido_paterno }}
-                                    {{ $instructor->instructor->user->datos_generales->apellido_materno }}<br>
+                                @foreach ($curso->curso->cursoInstructores as $instructor)
+                                    {{ $instructor->instructor->user->datoGeneral->nombre }}
+                                    {{ $instructor->instructor->user->datoGeneral->apellido_paterno }}
+                                    {{ $instructor->instructor->user->datoGeneral->apellido_materno }}<br>
                                 @endforeach
                             </td>
                         </tr>

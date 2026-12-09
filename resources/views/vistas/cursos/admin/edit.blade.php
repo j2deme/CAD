@@ -30,9 +30,9 @@
                             @foreach ($curso->instructores as $asignado)
                                 {{$asignado->id == $instructor->instructor->id ? 'selected' : ''}}
                             @endforeach>
-                            {{ $instructor->datos_generales->nombre}}
-                            {{ $instructor->datos_generales->apellido_paterno}}
-                            {{ $instructor->datos_generales->apellido_materno}}
+                            {{ $instructor->datoGeneral->nombre}}
+                            {{ $instructor->datoGeneral->apellido_paterno}}
+                            {{ $instructor->datoGeneral->apellido_materno}}
                         </option>
                     @endforeach
                 </select>

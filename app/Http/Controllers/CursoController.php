@@ -75,9 +75,9 @@ class CursoController extends Controller
     // Query principal
     $query = Curso::with([
         'periodo',
-        'instructores.user.datos_generales',
+        'instructores.user.datoGeneral',
         'departamento',
-        'cursos_participantes'
+        'cursoParticipantes'
     ]);
 
     // Filtro por texto (nombre, modalidad, instructor)
@@ -87,7 +87,7 @@ class CursoController extends Controller
                 ->orWhere('numero_registro', 'like', "%{$search}%")
                 ->orWhere('modalidad', 'like', "%{$search}%")
                 ->orWhere('lugar', 'like', "%{$search}%")
-                ->orWhereHas('instructores.user.datos_generales', function ($iq) use ($search) {
+                ->orWhereHas('instructores.user.datoGeneral', function ($iq) use ($search) {
                     $iq->where('nombre', 'like', "%{$search}%")
                        ->orWhere('apellido_paterno', 'like', "%{$search}%")
                        ->orWhere('apellido_materno', 'like', "%{$search}%");
@@ -132,7 +132,7 @@ class CursoController extends Controller
         }
 
         // Obtener cursos donde el docente no está inscrito, que estén activos y tengan cupo disponible
-        $cursos = Curso::whereDoesntHave('cursos_participantes', function ($query) use ($participante) {
+        $cursos = Curso::whereDoesntHave('cursoParticipantes', function ($query) use ($participante) {
             $query->where('participante_id', $participante->id);
         })
         ->where('estatus', 1) // Solo cursos activos
@@ -228,7 +228,7 @@ class CursoController extends Controller
     {
         $ParticipantesInscritos = CursoParticipante::where('curso_id', $curso->id)->with(['participante'])->get();
         $ParticipantesOrdenados = $ParticipantesInscritos->sortBy(function ($cursoParticipante) {
-            return $cursoParticipante->participante->user->datos_generales->apellido_paterno;
+            return $cursoParticipante->participante->user->datoGeneral->apellido_paterno;
         });
         return view('vistas.cursos.show', compact('curso', 'ParticipantesOrdenados'));
     }
@@ -349,7 +349,7 @@ class CursoController extends Controller
     public function generarPDF($curso_id)
     {
         try {
-            $curso = Curso::with(['instructores.user.datos_generales', 'cursos_participantes.participante.user.datos_generales'])
+            $curso = Curso::with(['instructores.user.datoGeneral', 'cursoParticipantes.participante.user.datoGeneral'])
                 ->findOrFail($curso_id);
 
             if (!$curso->created_at instanceof Carbon) {
@@ -373,7 +373,7 @@ class CursoController extends Controller
             $data = [
                 'curso' => $curso,
                 'instructores' => $curso->instructores,
-                'participantes' => $curso->cursos_participantes,
+                'participantes' => $curso->cursoParticipantes,
                 'numeroDelCurso' => $numeroDelCurso,
             ];
 

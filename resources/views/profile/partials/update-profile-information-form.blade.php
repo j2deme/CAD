@@ -19,21 +19,21 @@
 
         <div>
             <x-input-label for="nombre" :value="__('Nombre')" />
-            <x-text-input id="nombre" name="nombre" type="text" class="mt-1 block w-full" :value="old('nombre', $user->datos_generales->nombre)"
+            <x-text-input id="nombre" name="nombre" type="text" class="mt-1 block w-full" :value="old('nombre', $user->datoGeneral->nombre)"
                 required autofocus autocomplete="nombre" />
             <x-input-error class="mt-2" :messages="$errors->get('nombre')" />
         </div>
 
         <div>
             <x-input-label for="apellidoP" :value="__('Apellido Paterno')" />
-            <x-text-input id="apellidoP" name="apellidoP" type="text" class="mt-1 block w-full" :value="old('apellidoP', $user->datos_generales->apellido_paterno)"
+            <x-text-input id="apellidoP" name="apellidoP" type="text" class="mt-1 block w-full" :value="old('apellidoP', $user->datoGeneral->apellido_paterno)"
                 autocomplete="apellidoP" />
             <x-input-error class="mt-2" :messages="$errors->get('apellidoP')" />
         </div>
 
         <div>
             <x-input-label for="apellidoM" :value="__('Apellido Materno')" />
-            <x-text-input id="apellidoM" name="apellidoM" type="text" class="mt-1 block w-full" :value="old('apellidoM', $user->datos_generales->apellido_materno)"
+            <x-text-input id="apellidoM" name="apellidoM" type="text" class="mt-1 block w-full" :value="old('apellidoM', $user->datoGeneral->apellido_materno)"
                 autocomplete="apellidoM" />
             <x-input-error class="mt-2" :messages="$errors->get('apellidoM')" />
         </div>
@@ -67,25 +67,25 @@
         <div>
             <x-input-label for="fecha_nacimiento" :value="__('Fecha de Nacimiento')" />
             <x-text-input id="fecha_nacimiento" name="fecha_nacimiento" type="date" class="mt-1 block w-full"
-                :value="old('fecha_nacimiento', $user->datos_generales->fecha_nacimiento)" />
+                :value="old('fecha_nacimiento', $user->datoGeneral->fecha_nacimiento)" />
             <x-input-error class="mt-2" :messages="$errors->get('fecha_nacimiento')" />
         </div>
 
         <div>
             <x-input-label for="curp" :value="__('CURP')" />
-            <x-text-input id="curp" name="curp" type="text" class="mt-1 block w-full" :value="old('curp', $user->datos_generales->curp)" />
+            <x-text-input id="curp" name="curp" type="text" class="mt-1 block w-full" :value="old('curp', $user->datoGeneral->curp)" />
             <x-input-error class="mt-2" :messages="$errors->get('curp')" />
         </div>
 
         <div>
             <x-input-label for="rfc" :value="__('RFC')" />
-            <x-text-input id="rfc" name="rfc" type="text" class="mt-1 block w-full" :value="old('rfc', $user->datos_generales->rfc)" />
+            <x-text-input id="rfc" name="rfc" type="text" class="mt-1 block w-full" :value="old('rfc', $user->datoGeneral->rfc)" />
             <x-input-error class="mt-2" :messages="$errors->get('rfc')" />
         </div>
 
         <div>
             <x-input-label for="telefono" :value="__('Teléfono')" />
-            <x-text-input id="telefono" name="telefono" type="tel" class="mt-1 block w-full" :value="old('telefono', $user->datos_generales->telefono)" />
+            <x-text-input id="telefono" name="telefono" type="tel" class="mt-1 block w-full" :value="old('telefono', $user->datoGeneral->telefono)" />
             <x-input-error class="mt-2" :messages="$errors->get('telefono')" />
         </div>
 

@@ -153,8 +153,8 @@
                             if (!$user) {
                                 continue;
                             }
-                            $nombre = $user->datos_generales ?
-                                "{$user->datos_generales->nombre} {$user->datos_generales->apellido_paterno} {$user->datos_generales->apellido_materno}" :
+                            $nombre = $user->datoGeneral ?
+                                "{$user->datoGeneral->nombre} {$user->datoGeneral->apellido_paterno} {$user->datoGeneral->apellido_materno}" :
                                 'Sin datos generales';
 
                             $inscritos->push([
@@ -174,8 +174,8 @@
                             if (!$user) {
                                 continue;
                             }
-                            $nombre = $user->datos_generales ?
-                                "{$user->datos_generales->nombre} {$user->datos_generales->apellido_paterno} {$user->datos_generales->apellido_materno}" :
+                            $nombre = $user->datoGeneral ?
+                                "{$user->datoGeneral->nombre} {$user->datoGeneral->apellido_paterno} {$user->datoGeneral->apellido_materno}" :
                                 'Sin datos generales';
 
                             $inscritos->push([

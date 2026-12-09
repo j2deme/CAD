@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800">
-            {{ __('Editar usuario: ') }} {{ $usuario->datos_generales->nombre }} {{ $usuario->datos_generales->apellido_paterno }} {{ $usuario->datos_generales->apellido_materno }}
+            {{ __('Editar usuario: ') }} {{ $usuario->datoGeneral->nombre }} {{ $usuario->datoGeneral->apellido_paterno }} {{ $usuario->datoGeneral->apellido_materno }}
         </h2>
     </x-slot>
 
@@ -48,21 +48,21 @@
                 <div>
                     <x-input-label for="nombre" :value="__('Nombre')" />
                     <x-text-input id="nombre" class="block mt-1 w-full" type="text" name="nombre"
-                        :value="old('nombre', $usuario->datos_generales->nombre)" required autofocus autocomplete="nombre" />
+                        :value="old('nombre', $usuario->datoGeneral->nombre)" required autofocus autocomplete="nombre" />
                     <x-input-error :messages="$errors->get('nombre')" class="mt-2" />
                 </div>
 
                 <div class="mt-4">
                     <x-input-label for="apellidoP" :value="__('Apellido paterno')" />
                     <x-text-input id="apellidoP" class="block mt-1 w-full" type="text" name="apellidoP"
-                        :value="old('apellidoP', $usuario->datos_generales->apellido_paterno)" autofocus autocomplete="apellidoP" />
+                        :value="old('apellidoP', $usuario->datoGeneral->apellido_paterno)" autofocus autocomplete="apellidoP" />
                     <x-input-error :messages="$errors->get('apellidoP')" class="mt-2" />
                 </div>
 
                 <div class="mt-4">
                     <x-input-label for="apellidoM" :value="__('Apellido materno')" />
                     <x-text-input id="apellidoM" class="block mt-1 w-full" type="text" name="apellidoM"
-                        :value="old('apellidoM', $usuario->datos_generales->apellido_materno)" autofocus autocomplete="apellidoM" />
+                        :value="old('apellidoM', $usuario->datoGeneral->apellido_materno)" autofocus autocomplete="apellidoM" />
                     <x-input-error :messages="$errors->get('apellidoM')" class="mt-2" />
                 </div>
 
@@ -72,7 +72,7 @@
                         class="block mt-1 w-full border-black focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
                         @foreach ($departamentos as $departamento)
                             <option value="{{ $departamento->id }}"
-                                {{ $departamento->id ==  $usuario->datos_generales->departamento->id ? 'selected' : '' }}>
+                                {{ $departamento->id ==  $usuario->datoGeneral->departamento->id ? 'selected' : '' }}>
                                 {{ $departamento->nombre }}
                             </option>
                         @endforeach
@@ -124,34 +124,34 @@
 
                 <div class="mt-4">
                     <x-input-label for="fecha_nacimiento" :value="__('Fecha de Nacimiento')" />
-                    <x-text-input id="fecha_nacimiento" class="block mt-1 w-full" type="date" name="fecha_nacimiento" value="{{ old('fecha_nacimiento', $usuario->datos_generales->fecha_nacimiento) }}" />
+                    <x-text-input id="fecha_nacimiento" class="block mt-1 w-full" type="date" name="fecha_nacimiento" value="{{ old('fecha_nacimiento', $usuario->datoGeneral->fecha_nacimiento) }}" />
                     <x-input-error :messages="$errors->get('fecha_nacimiento')" class="mt-2" />
                 </div>
 
                 <div class="mt-4">
                     <x-input-label for="curp" :value="__('CURP')" />
-                    <x-text-input id="curp" class="block mt-1 w-full" type="text" name="curp" value="{{ old('curp', $usuario->datos_generales->curp) }}" />
+                    <x-text-input id="curp" class="block mt-1 w-full" type="text" name="curp" value="{{ old('curp', $usuario->datoGeneral->curp) }}" />
                     <x-input-error :messages="$errors->get('curp')" class="mt-2" />
                 </div>
 
                 <div class="mt-4">
                     <x-input-label for="rfc" :value="__('RFC')" />
-                    <x-text-input id="rfc" class="block mt-1 w-full" type="text" name="rfc" value="{{ old('rfc', $usuario->datos_generales->rfc) }}" />
+                    <x-text-input id="rfc" class="block mt-1 w-full" type="text" name="rfc" value="{{ old('rfc', $usuario->datoGeneral->rfc) }}" />
                     <x-input-error :messages="$errors->get('rfc')" class="mt-2" />
                 </div>
 
                 <div class="mt-4">
                     <x-input-label for="telefono" :value="__('Teléfono')" />
-                    <x-text-input id="telefono" class="block mt-1 w-full" type="text" name="telefono" value="{{ old('telefono', $usuario->datos_generales->telefono) }}" />
+                    <x-text-input id="telefono" class="block mt-1 w-full" type="text" name="telefono" value="{{ old('telefono', $usuario->datoGeneral->telefono) }}" />
                     <x-input-error :messages="$errors->get('telefono')" class="mt-2" />
                 </div>
 
                 <div class="mt-4">
                     <x-input-label for="sexo" :value="__('Sexo')" />
                     <select id="sexo" name="sexo" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
-                        <option value="masculino" {{ old('sexo', $usuario->datos_generales->sexo) == 'masculino' ? 'selected' : '' }}>Masculino</option>
-                        <option value="femenino" {{ old('sexo', $usuario->datos_generales->sexo) == 'femenino' ? 'selected' : '' }}>Femenino</option>
-                        <option value="otro" {{ old('sexo', $usuario->datos_generales->sexo) == 'otro' ? 'selected' : '' }}>Otro</option>
+                        <option value="masculino" {{ old('sexo', $usuario->datoGeneral->sexo) == 'masculino' ? 'selected' : '' }}>Masculino</option>
+                        <option value="femenino" {{ old('sexo', $usuario->datoGeneral->sexo) == 'femenino' ? 'selected' : '' }}>Femenino</option>
+                        <option value="otro" {{ old('sexo', $usuario->datoGeneral->sexo) == 'otro' ? 'selected' : '' }}>Otro</option>
                     </select>
                     <x-input-error :messages="$errors->get('sexo')" class="mt-2" />
                 </div>

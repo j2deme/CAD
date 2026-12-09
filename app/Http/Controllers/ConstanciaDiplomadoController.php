@@ -87,7 +87,7 @@ class ConstanciaDiplomadoController extends Controller
 
         // Determinar si es participante o instructor y obtener los datos
         if ($tipo === 'participante') {
-            $solicitud = DiplomadoParticipante::with(['participante.user.datos_generales'])
+            $solicitud = DiplomadoParticipante::with(['participante.user.datoGeneral'])
                 ->where('diplomado_id', $diplomado_id)
                 ->where('id', $participante_id)
                 ->where('estatus', 2)
@@ -97,7 +97,7 @@ class ConstanciaDiplomadoController extends Controller
             $usuario = $solicitud->participante->user;
             $tipoRegistro = 'Participante';
         } elseif ($tipo === 'instructor') {
-            $solicitud = DiplomadoInstructor::with(['instructor.user.datos_generales'])
+            $solicitud = DiplomadoInstructor::with(['instructor.user.datoGeneral'])
                 ->where('diplomado_id', $diplomado_id)
                 ->where('id', $participante_id)
                 ->where('estatus', 2)
@@ -170,7 +170,7 @@ class ConstanciaDiplomadoController extends Controller
 
         // Preparar datos para la vista
         $tipoUsuario = $tipoRegistro; // Para compatibilidad con la plantilla
-        $participante = $usuario->datos_generales; // Los datos del participante
+        $participante = $usuario->datoGeneral; // Los datos del participante
 
         if (!$participante) {
             return back()->with('error', 'El usuario no tiene datos generales capturados; no es posible generar la constancia.');
@@ -191,8 +191,8 @@ class ConstanciaDiplomadoController extends Controller
 
         // Nombre del archivo
         $nombreArchivo = 'Constancia_Diplomado_' . str_replace(' ', '_', $diplomado->nombre) . '_' .
-                        str_replace(' ', '_', $usuario->datos_generales->nombre . '_' .
-                        $usuario->datos_generales->apellido_paterno) . '.pdf';
+                        str_replace(' ', '_', $usuario->datoGeneral->nombre . '_' .
+                        $usuario->datoGeneral->apellido_paterno) . '.pdf';
 
         return $pdf->stream($nombreArchivo);
     }

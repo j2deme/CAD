@@ -33,11 +33,11 @@ class Curso extends Model
     ];
 
 
-    public function cursos_participantes()
+    public function cursoParticipantes()
     {
         return $this->hasMany(CursoParticipante::class, 'curso_id');
     }
-    public function cursos_instructores()
+    public function cursoInstructores()
     {
         return $this->hasMany(CursoInstructor::class, 'curso_id');
     }

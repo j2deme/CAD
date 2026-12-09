@@ -38,9 +38,9 @@
                             <td class="py-2 px-4 border-b border-gray-200 text-sm font-semibold text-blue-600">{{ $cursoTerminado->curso->nombre }}</td>
                             <td class="py-2 px-4 border-b border-gray-200 text-sm">
                                 @foreach ($cursoTerminado->curso->instructores as $instructor)
-                                    {{ $instructor->user->datos_generales->nombre }}
-                                    {{ $instructor->user->datos_generales->apellido_paterno }}
-                                    {{ $instructor->user->datos_generales->apellido_materno }}<br>
+                                    {{ $instructor->user->datoGeneral->nombre }}
+                                    {{ $instructor->user->datoGeneral->apellido_paterno }}
+                                    {{ $instructor->user->datoGeneral->apellido_materno }}<br>
                                 @endforeach
                             </td>
                             <td class="py-2 px-4 border-b border-gray-200 text-sm text-center">{{ $cursoTerminado->curso->departamento->nombre }}</td>

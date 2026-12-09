@@ -87,7 +87,7 @@
                         <td class="text-center">{{ $departamento->id }}</td>
                         <td class="text-center">{{ $departamento->nombre }}</td>
                         @php
-                            $datosJefe = $departamento->user?->datos_generales;
+                            $datosJefe = $departamento->user?->datoGeneral;
                             $nombreJefe = trim(
                                 ($datosJefe->nombre ?? '') . ' ' .
                                 ($datosJefe->apellido_paterno ?? '') . ' ' .

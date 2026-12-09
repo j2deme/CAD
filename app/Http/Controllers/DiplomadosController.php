@@ -99,7 +99,7 @@ class DiplomadosController extends Controller
 
         // Obtener los módulos junto con el instructor y las calificaciones
         $modulos = Modulo::where('diplomado_id', $id)
-            ->with(['instructor.user.datos_generales', 'calificacionesModulos'])
+            ->with(['instructor.user.datoGeneral', 'calificacionesModulos'])
             ->orderBy('numero')
             ->get();
 
@@ -419,7 +419,7 @@ class DiplomadosController extends Controller
         'solicitudesParticipantes' => function ($query) {
             $query->where('estatus', 2)
                   ->with([
-                      'participante.user.datos_generales',
+                      'participante.user.datoGeneral',
                       'participante.user' => function ($q) {
                           $q->select('id', 'email');
                       }
@@ -428,7 +428,7 @@ class DiplomadosController extends Controller
         'solicitudesInstructores' => function ($query) {
             $query->where('estatus', 2)
                   ->with([
-                      'instructor.user.datos_generales',
+                      'instructor.user.datoGeneral',
                       'instructor.user' => function ($q) {
                           $q->select('id', 'email');
                       }

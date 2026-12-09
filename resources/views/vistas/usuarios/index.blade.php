@@ -197,13 +197,13 @@
                     @forelse ($usuarios as $usuario)
                         <tr class="align-middle">
                             <td class="text-center">
-                                {{ $usuario->datos_generales->nombre }}
-                                {{ $usuario->datos_generales->apellido_paterno }}
-                                {{ $usuario->datos_generales->apellido_materno }}
+                                {{ $usuario->datoGeneral->nombre }}
+                                {{ $usuario->datoGeneral->apellido_paterno }}
+                                {{ $usuario->datoGeneral->apellido_materno }}
                             </td>
                             <td class="text-center">{{ $usuario->email }}</td>
                             <td class="text-center">
-                                {{ $usuario->datos_generales->departamento->nombre ?? '—' }}
+                                {{ $usuario->datoGeneral->departamento->nombre ?? '—' }}
                             </td>
                             <td class="text-center">
                                 @if($usuario->roles->count() > 0)

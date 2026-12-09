@@ -101,7 +101,7 @@
             <div class="info-item">
                 <span class="info-label">Solicitante:</span>
                 <span class="info-value">
-                    {{ trim(($solicitarcurso->user?->datos_generales?->nombre ?? '') . ' ' . ($solicitarcurso->user?->datos_generales?->apellido_paterno ?? '')) ?: ($solicitarcurso->user?->email ?? 'Sin datos') }}
+                    {{ trim(($solicitarcurso->user?->datoGeneral?->nombre ?? '') . ' ' . ($solicitarcurso->user?->datoGeneral?->apellido_paterno ?? '')) ?: ($solicitarcurso->user?->email ?? 'Sin datos') }}
                 </span>
             </div>
 

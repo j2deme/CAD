@@ -152,7 +152,7 @@ class SyncJefesDepartamento extends Command
             return 0;
         }
 
-        foreach (Departamento::with('user.datos_generales')->get() as $departamento) {
+        foreach (Departamento::with('user.datoGeneral')->get() as $departamento) {
             if (!$departamento->user_id) {
                 continue;
             }
@@ -185,7 +185,7 @@ class SyncJefesDepartamento extends Command
                 $cambios++;
             }
 
-            $datos = $usuario->datos_generales;
+            $datos = $usuario->datoGeneral;
             if ($datos && $datos->departamento_id !== $departamento->id) {
                 $this->line("Usuario {$usuario->email}: adscripción {$datos->departamento_id} → {$departamento->id} (\"{$departamento->nombre}\").");
 

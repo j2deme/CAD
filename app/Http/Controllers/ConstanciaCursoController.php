@@ -91,14 +91,14 @@ class ConstanciaCursoController extends Controller
     {
         // Recuperar los datos del curso
         $curso = Curso::with([
-            'instructores.user.datos_generales',
+            'instructores.user.datoGeneral',
             'departamento',
             'periodo'
         ])->findOrFail($curso_id);
 
         // Recuperar los datos del participante inscrito
         $participanteInscrito = CursoParticipante::with([
-            'participante.user.datos_generales'
+            'participante.user.datoGeneral'
         ])->where('curso_id', $curso_id)
           ->where('id', $participante_id)
           ->where('acreditado', 2) // Solo participantes acreditados
@@ -111,7 +111,7 @@ class ConstanciaCursoController extends Controller
         if (!$participanteInscrito->participante->user) {
             throw new \Exception('No se encontraron datos del usuario del participante.');
         }
-        if (!$participanteInscrito->participante->user->datos_generales) {
+        if (!$participanteInscrito->participante->user->datoGeneral) {
             throw new \Exception('No se encontraron datos generales del participante.');
         }
 
@@ -147,7 +147,7 @@ class ConstanciaCursoController extends Controller
         $pdf = Pdf::loadView('vistas.cursos.pdf.constancia', $datos);
 
         // Nombre del archivo con verificación segura
-        $nombreParticipante = $participanteInscrito->participante->user->datos_generales->nombre ?? 'Participante';
+        $nombreParticipante = $participanteInscrito->participante->user->datoGeneral->nombre ?? 'Participante';
         $nombreArchivo = 'Constancia_' .
             str_replace(' ', '_', $curso->nombre) . '_' .
             str_replace(' ', '_', $nombreParticipante) . '.pdf';
@@ -160,7 +160,7 @@ class ConstanciaCursoController extends Controller
     {
         // Recuperar los datos del curso
         $curso = Curso::with([
-            'instructores.user.datos_generales',
+            'instructores.user.datoGeneral',
             'departamento',
             'periodo'
         ])->findOrFail($curso_id);
@@ -176,7 +176,7 @@ class ConstanciaCursoController extends Controller
         if (!$instructorCurso->user) {
             throw new \Exception('No se encontraron datos del usuario del instructor.');
         }
-        if (!$instructorCurso->user->datos_generales) {
+        if (!$instructorCurso->user->datoGeneral) {
             throw new \Exception('No se encontraron datos generales del instructor.');
         }
 
@@ -217,7 +217,7 @@ class ConstanciaCursoController extends Controller
         $pdf = Pdf::loadView('vistas.cursos.pdf.constancia', $datos);
 
         // Nombre del archivo con verificación segura
-        $nombreInstructor = $instructorCurso->user->datos_generales->nombre ?? 'Instructor';
+        $nombreInstructor = $instructorCurso->user->datoGeneral->nombre ?? 'Instructor';
         $nombreArchivo = 'Reconocimiento_' .
             str_replace(' ', '_', $curso->nombre) . '_' .
             str_replace(' ', '_', $nombreInstructor) . '.pdf';

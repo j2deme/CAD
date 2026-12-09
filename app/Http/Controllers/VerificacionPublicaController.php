@@ -553,7 +553,7 @@ class VerificacionPublicaController extends Controller
         // Buscar directamente por número de registro exacto
         $participante = CursoParticipante::with([
             'curso.departamento',
-            'participante.user.datos_generales'
+            'participante.user.datoGeneral'
         ])->where('numero_registro', $numeroRegistro)
           ->where('acreditado', 2)
           ->first();
@@ -562,7 +562,7 @@ class VerificacionPublicaController extends Controller
         if (!$participante) {
             $participante = CursoParticipante::with([
                 'curso.departamento',
-                'participante.user.datos_generales'
+                'participante.user.datoGeneral'
             ])->where('numero_registro', 'LIKE', "%{$numeroRegistro}%")
               ->where('acreditado', 2)
               ->first();
@@ -586,7 +586,7 @@ class VerificacionPublicaController extends Controller
             foreach ($variaciones as $variacion) {
                 $participante = CursoParticipante::with([
                     'curso.departamento',
-                    'participante.user.datos_generales'
+                    'participante.user.datoGeneral'
                 ])->where('numero_registro', $variacion)
                   ->where('acreditado', 2)
                   ->first();

@@ -110,17 +110,17 @@
                 <div class="info-value">
                     @if ($curso_participante->curso->instructores->count() == 1)
                         @foreach ($curso_participante->curso->instructores as $instructor)
-                            {{ $instructor->user->datos_generales->nombre }}
-                            {{ $instructor->user->datos_generales->apellido_paterno }}
-                            {{ $instructor->user->datos_generales->apellido_materno }}
+                            {{ $instructor->user->datoGeneral->nombre }}
+                            {{ $instructor->user->datoGeneral->apellido_paterno }}
+                            {{ $instructor->user->datoGeneral->apellido_materno }}
                         @endforeach
                     @else
                         <div class="instructor-chips">
                             @foreach ($curso_participante->curso->instructores as $instructor)
                                 <span class="instructor-chip">
-                                    {{ $instructor->user->datos_generales->nombre }}
-                                    {{ $instructor->user->datos_generales->apellido_paterno }}
-                                    {{ $instructor->user->datos_generales->apellido_materno }}
+                                    {{ $instructor->user->datoGeneral->nombre }}
+                                    {{ $instructor->user->datoGeneral->apellido_paterno }}
+                                    {{ $instructor->user->datoGeneral->apellido_materno }}
                                 </span>
                             @endforeach
                         </div>
@@ -171,7 +171,7 @@
             <div class="info-item">
                 <span class="info-label">Inscritos:</span>
                 <span class="info-value">
-                    {{ $curso_participante->curso->cursos_participantes->count() }}/{{ $curso_participante->curso->limite_participantes }}
+                    {{ $curso_participante->curso->cursoParticipantes->count() }}/{{ $curso_participante->curso->limite_participantes }}
                 </span>
             </div>
 

@@ -211,7 +211,7 @@ class SolicitarCursoController extends Controller
      */
     public function show($solicitud)
     {
-        $solicitarcurso = SolicitudCurso::with(['user.datos_generales', 'departamento'])->findOrFail($solicitud);
+        $solicitarcurso = SolicitudCurso::with(['user.datoGeneral', 'departamento'])->findOrFail($solicitud);
         $usuario = auth()->user();
 
         if (!$this->esAdmin($usuario) && $solicitarcurso->user_id !== $usuario->id) {
@@ -261,7 +261,7 @@ class SolicitarCursoController extends Controller
             return (int) $jefatura;
         }
 
-        return $usuario->datos_generales?->departamento_id;
+        return $usuario->datoGeneral?->departamento_id;
     }
 
     /**

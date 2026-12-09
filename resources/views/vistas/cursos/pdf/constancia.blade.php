@@ -236,9 +236,9 @@
 
         <!-- Nombre completo -->
         @if($tipoUsuario === 'Instructor')
-            <p class="recipient-name">{{ $participante->user->datos_generales->nombre ?? 'Sin nombre' }} {{ $participante->user->datos_generales->apellido_paterno ?? '' }} {{ $participante->user->datos_generales->apellido_materno ?? '' }}</p>
+            <p class="recipient-name">{{ $participante->user->datoGeneral->nombre ?? 'Sin nombre' }} {{ $participante->user->datoGeneral->apellido_paterno ?? '' }} {{ $participante->user->datoGeneral->apellido_materno ?? '' }}</p>
         @else
-            <p class="recipient-name">{{ $participante->participante->user->datos_generales->nombre ?? 'Sin nombre' }} {{ $participante->participante->user->datos_generales->apellido_paterno ?? '' }} {{ $participante->participante->user->datos_generales->apellido_materno ?? '' }}</p>
+            <p class="recipient-name">{{ $participante->participante->user->datoGeneral->nombre ?? 'Sin nombre' }} {{ $participante->participante->user->datoGeneral->apellido_paterno ?? '' }} {{ $participante->participante->user->datoGeneral->apellido_materno ?? '' }}</p>
         @endif
 
         <!-- Detalles del curso -->
@@ -247,9 +247,9 @@
             <strong>"{{ strtoupper($curso->nombre) }}"</strong>
             impartido por
             @foreach($curso->instructores as $instructorCurso)
-                {{ $instructorCurso->user->datos_generales->nombre ?? 'Sin nombre' }}
-                {{ $instructorCurso->user->datos_generales->apellido_paterno ?? '' }}
-                {{ $instructorCurso->user->datos_generales->apellido_materno ?? '' }}@if(!$loop->last), @endif
+                {{ $instructorCurso->user->datoGeneral->nombre ?? 'Sin nombre' }}
+                {{ $instructorCurso->user->datoGeneral->apellido_paterno ?? '' }}
+                {{ $instructorCurso->user->datoGeneral->apellido_materno ?? '' }}@if(!$loop->last), @endif
             @endforeach
             del {{ \Carbon\Carbon::parse($curso->fecha_inicio)->format('d') }} de {{ \Carbon\Carbon::parse($curso->fecha_inicio)->translatedFormat('F') }}
             al {{ \Carbon\Carbon::parse($curso->fecha_termino)->format('d') }} de {{ \Carbon\Carbon::parse($curso->fecha_termino)->translatedFormat('F') }}

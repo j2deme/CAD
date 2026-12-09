@@ -14,7 +14,7 @@
             <div class="mt-4">
                 <x-input-label for="nombre_participante" value="Nombre del Participante" />
                 <x-text-input id="nombre_participante" name="nombre_participante" type="text"
-                    class="mt-1 block w-full" value="{{ $curso_participante->participante->user->datos_generales->nombre }} {{ $curso_participante->participante->user->datos_generales->apellido_paterno }} {{ $curso_participante->participante->user->datos_generales->apellido_materno }}" readonly />
+                    class="mt-1 block w-full" value="{{ $curso_participante->participante->user->datoGeneral->nombre }} {{ $curso_participante->participante->user->datoGeneral->apellido_paterno }} {{ $curso_participante->participante->user->datoGeneral->apellido_materno }}" readonly />
             </div>
 
             <!-- Nombre del curso -->

@@ -149,9 +149,9 @@
                             <td class="text-center">{{ $curso->nombre }}</td>
                             <td class="text-center">
                                 @foreach ($curso->instructores as $instructor)
-                                    {{ optional($instructor->user->datos_generales)->nombre }}
-                                    {{ optional($instructor->user->datos_generales)->apellido_paterno }}
-                                    {{ optional($instructor->user->datos_generales)->apellido_materno }}<br>
+                                    {{ optional($instructor->user->datoGeneral)->nombre }}
+                                    {{ optional($instructor->user->datoGeneral)->apellido_paterno }}
+                                    {{ optional($instructor->user->datoGeneral)->apellido_materno }}<br>
                                 @endforeach
                             </td>
                             <td class="text-center">

@@ -88,7 +88,7 @@
                             <td class="text-center">{{ $curso->nombre }}</td>
                             <td class="text-center">
                                 @foreach ($curso->instructores as $instructor)
-                                    {{$instructor->user->datos_generales->nombre}} {{$instructor->user->datos_generales->apellido_paterno}} {{$instructor->user->datos_generales->apellido_materno}}
+                                    {{$instructor->user->datoGeneral->nombre}} {{$instructor->user->datoGeneral->apellido_paterno}} {{$instructor->user->datoGeneral->apellido_materno}}
                                     @if (!$loop->last)<br>@endif
                                 @endforeach
                             </td>
@@ -96,7 +96,7 @@
                             <td class="text-center">{{ $curso->periodo->periodo }}</td>
                             <td class="text-center">{{ $curso->modalidad }}</td>
                             <td class="text-center">{{ $curso->lugar }}</td>
-                            <td class="text-center">{{$curso->cursos_participantes->count()}}/{{ $curso->limite_participantes }}</td>
+                            <td class="text-center">{{$curso->cursoParticipantes->count()}}/{{ $curso->limite_participantes }}</td>
                             <td class="text-center">
                                 <a href="{{ route('cursos.show', $curso->id) }}"
                                    class="btn-action btn-view"

@@ -30,9 +30,9 @@
                         class="block mt-1 w-full border-black focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
                     @foreach ($instructores as $instructor)
                         <option value="{{ $instructor->instructor->id }}">
-                            {{ $instructor->datos_generales->nombre }}
-                            {{ $instructor->datos_generales->apellido_paterno }}
-                            {{ $instructor->datos_generales->apellido_materno }}
+                            {{ $instructor->datoGeneral->nombre }}
+                            {{ $instructor->datoGeneral->apellido_paterno }}
+                            {{ $instructor->datoGeneral->apellido_materno }}
                         </option>
                     @endforeach
                 </select>

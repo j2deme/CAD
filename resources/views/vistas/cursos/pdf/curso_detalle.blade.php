@@ -59,9 +59,9 @@
             @foreach ($instructores as $instructor)
                 <tr>
                     <td>{{ $numero++ }}</td>
-                    <td>{{ $instructor->user->datos_generales->nombre }}
-                        {{ $instructor->user->datos_generales->apellido_paterno }}
-                        {{ $instructor->user->datos_generales->apellido_materno }}</td>
+                    <td>{{ $instructor->user->datoGeneral->nombre }}
+                        {{ $instructor->user->datoGeneral->apellido_paterno }}
+                        {{ $instructor->user->datoGeneral->apellido_materno }}</td>
                     <td>INSTRUCTOR</td>
                     <td>TNM-169-{{ sprintf('%02d', $numeroDelCurso) }}-{{$curso->periodo->anio}}/I-{{ sprintf('%02d', $numeroInstructor++)}}</td>
                 </tr>
@@ -70,9 +70,9 @@
             @if ($participanteInscrito->acreditado == 2)
             <tr>
                 <td>{{ $numero++ }}</td>
-                <td>{{ $participanteInscrito->participante->user->datos_generales->nombre }}
-                    {{ $participanteInscrito->participante->user->datos_generales->apellido_paterno }}
-                    {{ $participanteInscrito->participante->user->datos_generales->apellido_materno }}</td>
+                <td>{{ $participanteInscrito->participante->user->datoGeneral->nombre }}
+                    {{ $participanteInscrito->participante->user->datoGeneral->apellido_paterno }}
+                    {{ $participanteInscrito->participante->user->datoGeneral->apellido_materno }}</td>
                 <td>PARTICIPANTE</td>
                 <td>TNM-169-{{ sprintf('%02d', $numeroDelCurso) }}-{{$curso->periodo->anio}}/{{ sprintf('%02d', $numeroParticipante++)}}</td>
             </tr>

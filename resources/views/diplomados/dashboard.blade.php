@@ -3,8 +3,8 @@
         <div class="flex justify-between items-center w-full">
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 {{ __('Bienvenido') }}
-                @if(Auth::user() && Auth::user()->datos_generales)
-                    {{ Auth::user()->datos_generales->nombre }} {{ Auth::user()->datos_generales->apellido_paterno }}
+                @if(Auth::user() && Auth::user()->datoGeneral)
+                    {{ Auth::user()->datoGeneral->nombre }} {{ Auth::user()->datoGeneral->apellido_paterno }}
                 @else
                     {{ Auth::user()->name }}
                 @endif

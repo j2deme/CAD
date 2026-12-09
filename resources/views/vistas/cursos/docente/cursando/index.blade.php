@@ -123,17 +123,17 @@
                                 <div class="info-value">
                                     @if ($cursoCursando->curso->instructores->count() == 1)
                                         @foreach ($cursoCursando->curso->instructores as $instructor)
-                                            {{ $instructor->user->datos_generales->nombre }}
-                                            {{ $instructor->user->datos_generales->apellido_paterno }}
-                                            {{ $instructor->user->datos_generales->apellido_materno }}
+                                            {{ $instructor->user->datoGeneral->nombre }}
+                                            {{ $instructor->user->datoGeneral->apellido_paterno }}
+                                            {{ $instructor->user->datoGeneral->apellido_materno }}
                                         @endforeach
                                     @else
                                         <div class="instructor-chips">
                                             @foreach ($cursoCursando->curso->instructores as $instructor)
                                                 <span class="instructor-chip">
-                                                    {{ $instructor->user->datos_generales->nombre }}
-                                                    {{ $instructor->user->datos_generales->apellido_paterno }}
-                                                    {{ $instructor->user->datos_generales->apellido_materno }}
+                                                    {{ $instructor->user->datoGeneral->nombre }}
+                                                    {{ $instructor->user->datoGeneral->apellido_paterno }}
+                                                    {{ $instructor->user->datoGeneral->apellido_materno }}
                                                 </span>
                                             @endforeach
                                         </div>

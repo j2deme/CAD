@@ -24,7 +24,7 @@
                         class="block mt-1 w-full border-black focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
                         @forelse ($usuarios as $usuario)
                         @php
-                            $datos = $usuario->user?->datos_generales;
+                            $datos = $usuario->user?->datoGeneral;
                             $nombre = trim(
                                 ($datos->nombre ?? '') . ' ' .
                                 ($datos->apellido_paterno ?? '') . ' ' .

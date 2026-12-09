@@ -87,7 +87,7 @@ public function index(Request $request)
         $curso = Curso::findOrFail($id);
         $ParticipantesInscritos = CursoParticipante::where('curso_id', $id)->with(['participante'])->get();
         $ParticipantesOrdenados = $ParticipantesInscritos->sortBy(function ($cursoParticipante) {
-            return $cursoParticipante->participante?->user?->datos_generales?->apellido_paterno ?? '';
+            return $cursoParticipante->participante?->user?->datoGeneral?->apellido_paterno ?? '';
         });
         return view('vistas.cursos.instructor.show', compact('curso', 'ParticipantesOrdenados'));
     }

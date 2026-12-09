@@ -37,7 +37,7 @@ class ProfileController extends Controller
         $user->save();
 
         // Actualizar datos generales
-        $datos_generales = $user->datos_generales;
+        $datos_generales = $user->datoGeneral;
         $datos_generales->nombre = $request->input('nombre');
         $datos_generales->apellido_paterno = $request->input('apellidoP');
         $datos_generales->apellido_materno = $request->input('apellidoM');

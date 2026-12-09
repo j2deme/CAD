@@ -29,10 +29,6 @@ class Diplomado extends Model
     {
         return $this->hasMany(DiplomadoParticipante::class);
     }
-    public function solicitud_instructor()
-    {
-        return $this->hasMany(DiplomadoInstructor::class, 'diplomado_id');
-    }
 
     public function participante()
     {

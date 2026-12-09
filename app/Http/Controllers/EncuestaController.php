@@ -154,10 +154,10 @@ class EncuestaController extends Controller
         $participantesIds = CursoParticipante::where('curso_id', $curso_id)->pluck('participante_id');
 
         // Obtener los usuarios con sus departamentos
-        $usuarios = Participante::with(['user.datos_generales.departamento'])->whereIn('id', $participantesIds)->get();
+        $usuarios = Participante::with(['user.datoGeneral.departamento'])->whereIn('id', $participantesIds)->get();
 
         $departamentos = $usuarios->groupBy(function ($usuario) {
-            return $usuario->user?->datos_generales?->departamento?->nombre ?? 'Sin departamento';
+            return $usuario->user?->datoGeneral?->departamento?->nombre ?? 'Sin departamento';
         })->map(function ($group) {
             return $group->count();
         });

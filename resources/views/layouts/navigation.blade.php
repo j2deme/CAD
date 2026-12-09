@@ -276,10 +276,10 @@
                         <button
                             class="inline-flex items-center px-1 py-4 text-sm leading-5 font-medium rounded-md text-gray-100 hover:text-gray-300 focus:outline-none transition ease-in-out duration-150">
                             <div>
-                                @if(Auth::user() && Auth::user()->datos_generales)
-                                    {{ Auth::user()->datos_generales->nombre }}
-                                    {{ Auth::user()->datos_generales->apellido_paterno }}
-                                    {{ Auth::user()->datos_generales->apellido_materno }}
+                                @if(Auth::user() && Auth::user()->datoGeneral)
+                                    {{ Auth::user()->datoGeneral->nombre }}
+                                    {{ Auth::user()->datoGeneral->apellido_paterno }}
+                                    {{ Auth::user()->datoGeneral->apellido_materno }}
                                 @else
                                     {{ Auth::user()->name ?? Auth::user()->nombre ?? '' }}
                                 @endif

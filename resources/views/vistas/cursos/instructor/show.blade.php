@@ -166,17 +166,17 @@
                 <div class="info-value">
                     @if ($curso->instructores->count() == 1)
                         @foreach ($curso->instructores as $instructor)
-                            {{ $instructor->user->datos_generales->nombre }}
-                            {{ $instructor->user->datos_generales->apellido_paterno }}
-                            {{ $instructor->user->datos_generales->apellido_materno }}
+                            {{ $instructor->user->datoGeneral->nombre }}
+                            {{ $instructor->user->datoGeneral->apellido_paterno }}
+                            {{ $instructor->user->datoGeneral->apellido_materno }}
                         @endforeach
                     @else
                         <div class="instructor-chips">
                             @foreach ($curso->instructores as $instructor)
                                 <span class="instructor-chip">
-                                    {{ $instructor->user->datos_generales->nombre }}
-                                    {{ $instructor->user->datos_generales->apellido_paterno }}
-                                    {{ $instructor->user->datos_generales->apellido_materno }}
+                                    {{ $instructor->user->datoGeneral->nombre }}
+                                    {{ $instructor->user->datoGeneral->apellido_paterno }}
+                                    {{ $instructor->user->datoGeneral->apellido_materno }}
                                 </span>
                             @endforeach
                         </div>
@@ -216,7 +216,7 @@
 
             <div class="info-item">
                 <span class="info-label">Inscritos:</span>
-                <span class="info-value">{{ $curso->cursos_participantes->count() }}/{{ $curso->limite_participantes }}</span>
+                <span class="info-value">{{ $curso->cursoParticipantes->count() }}/{{ $curso->limite_participantes }}</span>
             </div>
 
             <div class="info-item">
@@ -287,12 +287,12 @@
                             <tr>
                                 <td class="text-center">{{ $participanteInscrito->participante->user->email }}</td>
                                 <td class="text-center">
-                                    {{ $participanteInscrito->participante->user->datos_generales->apellido_paterno }}
-                                    {{ $participanteInscrito->participante->user->datos_generales->apellido_materno }}
-                                    {{ $participanteInscrito->participante->user->datos_generales->nombre }}
+                                    {{ $participanteInscrito->participante->user->datoGeneral->apellido_paterno }}
+                                    {{ $participanteInscrito->participante->user->datoGeneral->apellido_materno }}
+                                    {{ $participanteInscrito->participante->user->datoGeneral->nombre }}
                                 </td>
                                 <td class="text-center">
-                                    {{ $participanteInscrito->participante->user->datos_generales->departamento->nombre }}
+                                    {{ $participanteInscrito->participante->user->datoGeneral->departamento->nombre }}
                                 </td>
                                 <td class="text-center">
                                     @if ($participanteInscrito->calificacion)
