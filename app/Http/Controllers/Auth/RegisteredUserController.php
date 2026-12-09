@@ -67,17 +67,13 @@ class RegisteredUserController extends Controller
             'apellido_materno' => $request->apellidoM,
         ]);
 
-        // Adjuntar múltiples roles en la tabla pivote
-        $user->user_roles()->attach($request->roles, [
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        // Asignar roles sin duplicar pares (user_id, role_id)
+        $roles = array_values(array_unique(array_map('intval', (array) $request->roles)));
+        $user->roles()->syncWithoutDetaching($roles);
 
-        $instructorRoleId = Role::where('nombre', 'instructor')->first()->id;
+        $instructorRoleId = Role::where('nombre', Role::INSTRUCTOR)->value('id');
 
-        $roleIds = $request->roles ?? [];
-
-        if (in_array($instructorRoleId, $roleIds)) {
+        if ($instructorRoleId && in_array($instructorRoleId, $roles)) {
             Instructor::create([
                 'user_id' => $user->id,
             ]);

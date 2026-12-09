@@ -78,7 +78,7 @@ class RegistroCapacitacionesExtController extends Controller
         $capacitaciones = $query->paginate(10);
 
         // Variables necesarias para la vista
-        $user_roles = auth()->user()->user_roles->pluck('nombre')->toArray();
+        $user_roles = auth()->user()->roles->pluck('nombre')->toArray();
         $tipo_usuario = auth()->user()->tipo_usuario;
 
         return view('externa.datos', [
@@ -120,7 +120,7 @@ class RegistroCapacitacionesExtController extends Controller
     $capacitaciones = $query->paginate(10);
 
     // Variables necesarias para la vista
-    $user_roles = $user->user_roles->pluck('nombre')->toArray();
+    $user_roles = $user->roles->pluck('nombre')->toArray();
     $tipo_usuario = $user->tipo_usuario;
 
     return view('externa.datos', [
@@ -144,7 +144,7 @@ class RegistroCapacitacionesExtController extends Controller
         }
 
         $user = $request->user();
-        $esCoordinador = $user->user_roles
+        $esCoordinador = $user->roles
             ->pluck('nombre')
             ->map(fn ($nombre) => Role::normalizar($nombre))
             ->contains(fn ($nombre) => in_array($nombre, [
@@ -211,7 +211,7 @@ class RegistroCapacitacionesExtController extends Controller
     $capacitaciones = $query->paginate(10);
 
     // Variables necesarias para la vista
-    $user_roles = auth()->user()->user_roles->pluck('nombre')->toArray();
+    $user_roles = auth()->user()->roles->pluck('nombre')->toArray();
     $tipo_usuario = auth()->user()->tipo_usuario;
 
     return view('externa.datos', [

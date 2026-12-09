@@ -65,10 +65,6 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Role::class, 'user_roles', 'user_id', 'role_id')->withTimestamps();
     }
-    public function user_roles()
-    {
-        return $this->belongsToMany(Role::class, 'user_roles');
-    }
     public function instructor()
     {
         return $this->hasOne(Instructor::class);

@@ -163,7 +163,7 @@
             <div class="info-item">
                 <span class="info-label">Roles:</span>
                 <span class="info-value">
-                    @foreach ($usuario->user_roles as $userRole)
+                    @foreach ($usuario->roles as $userRole)
                         {{ $userRole->nombre }}{{ !$loop->last ? ',' : '' }}
                     @endforeach
                 </span>
