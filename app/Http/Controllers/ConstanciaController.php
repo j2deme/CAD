@@ -45,7 +45,7 @@ class ConstanciaController extends Controller
         }
 
         // Determinar tipo de usuario basado en el rol del usuario que registró la capacitación
-        $user = User::where('email', $capacitacion->correo)->first();
+        $user = $capacitacion->user ?? User::where('email', $capacitacion->correo)->first();
         $esInstructor = false;
 
         if ($user && $user->roles) {

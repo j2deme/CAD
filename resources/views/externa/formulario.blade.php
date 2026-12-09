@@ -132,7 +132,7 @@
         <div class="form-group">
             <label for="correo">Correo <span class="text-danger">*</span></label>
             <input type="email" class="form-control" id="correo" name="correo" value="{{ auth()->user()->email }}" readonly>
-            <small class="form-text">Este correo se usará para identificar su capacitación.</small>
+            <small class="form-text">La capacitación quedará vinculada a su cuenta ({{ auth()->user()->email }}).</small>
         </div>
 
         <!-- Nombre Completo -->

@@ -13,6 +13,7 @@ class RegistroCapacitacionesExt extends Model
     protected $table = 'capacitaciones_externas';
 
     protected $fillable = [
+        'user_id',
         'correo',
         'nombre',
         'apellido_paterno',
@@ -29,6 +30,15 @@ class RegistroCapacitacionesExt extends Model
         'folio',
         'estado',
     ];
+
+    /**
+     * Cuenta que capturó la capacitación. Puede ser nula en registros
+     * históricos que solo conservan el correo.
+     */
+    public function user()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'user_id');
+    }
 
     /**
      * Capacitaciones que pueden verificarse y generar constancia.

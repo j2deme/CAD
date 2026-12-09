@@ -38,8 +38,10 @@ class RegistroCapacitacionesExtController extends Controller
             'fecha_termino' => 'required|date',
         ]);
 
-        // El correo siempre corresponde al usuario que captura
+        // El correo siempre corresponde al usuario que captura; además se
+        // conserva el vínculo con la cuenta para no depender del correo.
         $validatedData['correo'] = $request->user()->email;
+        $validatedData['user_id'] = $request->user()->id;
 
         // Manejo del archivo
         if ($request->hasFile('evidencia')) {
@@ -92,7 +94,7 @@ class RegistroCapacitacionesExtController extends Controller
     public function mis_capacitaciones()
 {
     $user = auth()->user();
-    $query = RegistroCapacitacionesExt::where('correo', $user->email);
+    $query = $this->delUsuario(RegistroCapacitacionesExt::query(), $user);
 
     // Aplicar búsqueda si existe
     if (request()->has('q')) {
@@ -152,7 +154,9 @@ class RegistroCapacitacionesExtController extends Controller
                 Role::normalizar(Role::CAD),
             ], true));
 
-        $esPropietario = strcasecmp((string) $capacitacion->correo, (string) $user->email) === 0;
+        $esPropietario = $capacitacion->user_id
+            ? (int) $capacitacion->user_id === (int) $user->id
+            : strcasecmp((string) $capacitacion->correo, (string) $user->email) === 0;
 
         if (!$esCoordinador && !$esPropietario) {
             abort(403, 'No puedes eliminar una capacitación que no te pertenece.');
@@ -181,7 +185,7 @@ class RegistroCapacitacionesExtController extends Controller
     // Si es "Mis Capacitaciones", filtrar por el usuario actual
     if ($isMisCapacitaciones) {
         $user = auth()->user();
-        $query->where('correo', $user->email);
+        $query = $this->delUsuario($query, $user);
     }
 
     // Aplicar búsqueda si existe
@@ -357,5 +361,22 @@ class RegistroCapacitacionesExtController extends Controller
         $capacitacion->save();
 
         return redirect()->back()->with('success', 'El comentario se ha actualizado correctamente.');
+    }
+
+    /**
+     * Restringe la consulta a los registros de la cuenta.
+     *
+     * Los registros nuevos se identifican por user_id. Los históricos sin
+     * vínculo siguen resolviéndose por correo para no perder acceso.
+     */
+    private function delUsuario($query, $user)
+    {
+        return $query->where(function ($consulta) use ($user) {
+            $consulta->where('user_id', $user->id)
+                ->orWhere(function ($heredado) use ($user) {
+                    $heredado->whereNull('user_id')
+                        ->where('correo', $user->email);
+                });
+        });
     }
 }

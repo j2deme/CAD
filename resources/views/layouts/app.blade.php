@@ -12,7 +12,7 @@
         @if(Auth::user() && Auth::user()->datoGeneral)
             {{ Auth::user()->datoGeneral->nombre }} {{ Auth::user()->datoGeneral->apellido_paterno }} {{ Auth::user()->datoGeneral->apellido_materno }}
         @else
-            {{ Auth::user()->name ?? Auth::user()->nombre ?? '' }}
+            {{ Auth::user()->email }}
         @endif
     </title>
     <!-- Fonts -->

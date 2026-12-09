@@ -281,7 +281,7 @@
                                     {{ Auth::user()->datoGeneral->apellido_paterno }}
                                     {{ Auth::user()->datoGeneral->apellido_materno }}
                                 @else
-                                    {{ Auth::user()->name ?? Auth::user()->nombre ?? '' }}
+                                    {{ Auth::user()->email }}
                                 @endif
                             </div>
 
