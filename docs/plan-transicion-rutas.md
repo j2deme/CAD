@@ -43,7 +43,7 @@ La transición propuesta separa dos contratos:
 |---|---|---|
 | 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y `8e00a7a` |
 | 1. Nombres canónicos | Cerrada. Lotes 1 (usuarios), 2 (cursos, instructor y encuestas), 3 (solicitudes), 4 (diplomados), 5 (capacitación externa) y 6 (autenticación y verificación pública) aplicados o congelados. | `9258271`, `cc4ea0b`, `ffff030`, `ecffd14`, `8d49c14`, lote 5 externo y lote 6 de contratos |
-| 2. Normalización de URIs | En curso. Lotes 1 (usuarios y DNC) y 2 (cursos) aplicados con compatibilidad; autorización de los aliases legacy alineada con su ruta vigente. | `e4fef72`, `8c6145a`, `88afe77`, `8423419`, `3c865e8`, `460e61f` |
+| 2. Normalización de URIs | Cerrada. Lotes 1 (usuarios y DNC), 2 (cursos), 3 (encuestas, instructor y documentos), 4 (diplomados) y 5 (capacitación externa) aplicados con compatibilidad; la autorización de los aliases legacy quedó alineada con su ruta vigente. | `e4fef72`, `8c6145a`, `88afe77`, `8423419`, `3c865e8`, `460e61f` |
 | 3. Retiro de aliases | Pendiente | — |
 | 4. Guardarraíles | Pendiente | — |
 
@@ -65,6 +65,7 @@ La transición propuesta separa dos contratos:
 | 2026-12-06 | Fase 2, lote 1: normalización de URIs de usuarios y DNC con compatibilidad legacy | `e4fef72`, `8c6145a`, `88afe77` |
 | 2026-12-06 | Fase 2, lote 2: normalización de URIs de cursos con compatibilidad legacy | `8423419`, `3c865e8` |
 | 2026-12-08 | Fase 2: alineación de autorización de los 26 alias legacy con su ruta vigente, sin cambiar URIs ni métodos | `460e61f`, `5b06cf8` |
+| 2026-12-09 | Fase 2, lotes 3 a 5: normalización de URIs de encuestas, instructor, documentos de curso, diplomados y capacitación externa con compatibilidad legacy | `c60f33b` |
 
 ## 2. Principios de la transición
 
@@ -255,6 +256,8 @@ Las rutas no listadas conservan su nombre actual. La columna “compatibilidad�
 | `externa.actualizarDatos` | `externa.registros.actualizar_datos` | Alias temporal. |
 | `externa.constancia` | `externa.constancias.show` | Alias temporal. |
 | `capacitacionesext.*` | Aliases legacy de `externa.*` | Se conservan hasta actualizar consumidores y confirmar ausencia de enlaces externos. |
+
+**Aplicado en el lote 5 de URIs:** las rutas vigentes usan `/externa/registros/...` y `/externa/constancias/{registro}`; las URIs `/externa/formulario`, `/externa/datos`, `/externa/filtrar`, `/externa/constancia/{registro}`, `/externa/actualizar-*` y todo `/capacitacionesext/...` quedan como aliases legacy con redirección 301 o con la misma acción.
 
 ### 4.6 Cuenta, sesión, periodos, departamentos y verificación
 
