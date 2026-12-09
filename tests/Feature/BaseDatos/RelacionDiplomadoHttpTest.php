@@ -250,7 +250,7 @@ class RelacionDiplomadoHttpTest extends TestCase
         $admin = $this->usuarioConRol(Role::ADMIN, 'admin-constancia-archivada');
         $usuario = $this->usuario('constancia-archivada@example.test');
 
-        \App\Models\Datos_generale::create([
+        \App\Models\DatoGeneral::create([
             'user_id' => $usuario->id,
             'nombre' => 'Ana',
             'apellido_paterno' => 'Pérez',

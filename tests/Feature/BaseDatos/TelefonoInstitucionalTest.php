@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\BaseDatos;
 
-use App\Models\Datos_generale;
+use App\Models\DatoGeneral;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -63,7 +63,7 @@ class TelefonoInstitucionalTest extends TestCase
         DB::table('datos_generales')->insert(['id' => 3, 'telefono_institucional' => null]);
         $this->assertNull(DB::table('datos_generales')->where('id', 3)->value('telefono_institucional'));
 
-        $datos = Datos_generale::findOrFail(1);
+        $datos = DatoGeneral::findOrFail(1);
         $this->assertSame('555-0101', $datos->telefono_institucional);
         $this->assertContains('telefono_institucional', $datos->getFillable());
         $this->assertNotContains('tel_institucional', $datos->getFillable());

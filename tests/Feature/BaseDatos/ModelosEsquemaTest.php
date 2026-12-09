@@ -2,8 +2,14 @@
 
 namespace Tests\Feature\BaseDatos;
 
-use App\Models\Participante;
+use App\Models\CalificacionModulo;
 use App\Models\CursoInstructor;
+use App\Models\DatoGeneral;
+use App\Models\Encuesta;
+use App\Models\HistorialUsuario;
+use App\Models\Participante;
+use App\Models\Periodo;
+use App\Models\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -47,6 +53,22 @@ class ModelosEsquemaTest extends TestCase
         }
 
         $this->assertSame([], $problemas, implode("\n", $problemas));
+    }
+
+    public function test_los_modelos_renombrados_conservan_su_tabla_fisica(): void
+    {
+        $esperadas = [
+            CalificacionModulo::class => 'calificacion_modulos',
+            DatoGeneral::class => 'datos_generales',
+            Encuesta::class => 'encuestas',
+            HistorialUsuario::class => 'historial_usuarios',
+            UserRole::class => 'user_roles',
+            Periodo::class => 'periodos',
+        ];
+
+        foreach ($esperadas as $clase => $tabla) {
+            $this->assertSame($tabla, (new $clase())->getTable(), $clase);
+        }
     }
 
     public function test_los_modelos_no_declaran_columnas_que_la_base_no_tiene(): void

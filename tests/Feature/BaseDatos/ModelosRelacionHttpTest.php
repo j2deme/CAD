@@ -6,7 +6,7 @@ use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Curso;
 use App\Models\CursoInstructor;
 use App\Models\CursoParticipante;
-use App\Models\Datos_generale;
+use App\Models\DatoGeneral;
 use App\Models\Departamento;
 use App\Models\Instructor;
 use App\Models\Participante;
@@ -141,7 +141,7 @@ class ModelosRelacionHttpTest extends TestCase
             'estatus' => 1,
         ]);
 
-        Datos_generale::create([
+        DatoGeneral::create([
             'user_id' => $usuario->id,
             'nombre' => $nombre,
             'apellido_paterno' => 'Prueba',
