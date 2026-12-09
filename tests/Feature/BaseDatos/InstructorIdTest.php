@@ -99,7 +99,7 @@ class InstructorIdTest extends TestCase
         $this->assertSame('instructores', (new Instructor())->getTable());
         $this->assertSame('instructor_id', (new Modulo())->instructor()->getForeignKeyName());
         $this->assertSame('instructor_id', (new Instructor())->modulos()->getForeignKeyName());
-        $this->assertSame('instructor_id', (new Instructor())->solicitudInstructores()->getForeignKeyName());
+        $this->assertSame('instructor_id', (new Instructor())->solicitudesDiplomado()->getForeignKeyName());
         $this->assertSame('instructor_id', (new Curso())->instructores()->getRelatedPivotKeyName());
         $this->assertSame('instructor_id', (new Diplomado())->instructor()->getRelatedPivotKeyName());
         $this->assertSame('instructor_id', (new DiplomadoInstructor())->instructor()->getForeignKeyName());

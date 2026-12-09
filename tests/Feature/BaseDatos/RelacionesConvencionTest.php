@@ -9,6 +9,9 @@ use App\Models\DatoGeneral;
 use App\Models\Departamento;
 use App\Models\Diplomado;
 use App\Models\DiplomadoInstructor;
+use App\Models\DiplomadoParticipante;
+use App\Models\Instructor;
+use App\Models\Participante;
 use App\Models\User;
 use Tests\TestCase;
 
@@ -50,6 +53,25 @@ class RelacionesConvencionTest extends TestCase
 
         $this->assertInstanceOf(DiplomadoInstructor::class, $diplomado->solicitudesInstructores()->getRelated());
         $this->assertSame('diplomado_instructor', $diplomado->solicitudesInstructores()->getRelated()->getTable());
+        $this->assertInstanceOf(DiplomadoParticipante::class, $diplomado->solicitudesParticipantes()->getRelated());
+        $this->assertSame('diplomado_participante', $diplomado->solicitudesParticipantes()->getRelated()->getTable());
+    }
+
+    public function test_las_solicitudes_desde_la_persona_usan_la_convencion(): void
+    {
+        $this->assertInstanceOf(DiplomadoParticipante::class, (new Participante())->solicitudesDiplomado()->getRelated());
+        $this->assertSame('diplomado_participante', (new Participante())->solicitudesDiplomado()->getRelated()->getTable());
+
+        $this->assertInstanceOf(DiplomadoInstructor::class, (new Instructor())->solicitudesDiplomado()->getRelated());
+        $this->assertSame('diplomado_instructor', (new Instructor())->solicitudesDiplomado()->getRelated()->getTable());
+    }
+
+    public function test_las_inscripciones_de_la_cuenta_usan_la_convencion(): void
+    {
+        $user = new User();
+
+        $this->assertInstanceOf(CursoParticipante::class, $user->inscripciones()->getRelated());
+        $this->assertSame('curso_participante', $user->inscripciones()->getRelated()->getTable());
     }
 
     public function test_los_nombres_de_relacion_heredados_ya_no_existen(): void
@@ -57,6 +79,10 @@ class RelacionesConvencionTest extends TestCase
         $this->assertFalse(method_exists(Curso::class, 'cursos_participantes'));
         $this->assertFalse(method_exists(Curso::class, 'cursos_instructores'));
         $this->assertFalse(method_exists(User::class, 'datos_generales'));
+        $this->assertFalse(method_exists(User::class, 'cursosinscritos'));
         $this->assertFalse(method_exists(Diplomado::class, 'solicitud_instructor'));
+        $this->assertFalse(method_exists(Diplomado::class, 'solicitudDocentes'));
+        $this->assertFalse(method_exists(Participante::class, 'solicitudDocentes'));
+        $this->assertFalse(method_exists(Instructor::class, 'solicitudInstructores'));
     }
 }
