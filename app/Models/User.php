@@ -48,7 +48,7 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
-    public function cursosinscritos()
+    public function inscripciones()
     {
         return $this->hasMany(CursoParticipante::class);
     }

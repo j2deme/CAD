@@ -30,7 +30,7 @@ class Instructor extends Model
         return $this->hasMany(Modulo::class, 'instructor_id');
     }
 
-    public function solicitudInstructores()
+    public function solicitudesDiplomado()
     {
         return $this->hasMany(DiplomadoInstructor::class, 'instructor_id');
     }

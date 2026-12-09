@@ -33,7 +33,7 @@ class Participante extends Model
         return $this->belongsToMany(Diplomado::class, 'diplomado_participante', 'participante_id', 'diplomado_id');
     }
 
-    public function solicitudDocentes()
+    public function solicitudesDiplomado()
     {
         return $this->hasMany(DiplomadoParticipante::class);
     }
