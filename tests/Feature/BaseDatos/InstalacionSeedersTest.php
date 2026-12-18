@@ -14,6 +14,7 @@ use Database\Seeders\DemoSeeder;
 use Database\Seeders\PruebasSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 use Tests\TestCase;
@@ -79,9 +80,28 @@ class InstalacionSeedersTest extends TestCase
         $this->assertTrue($usuario->roles()->where('nombre', Role::ADMIN)->exists());
         $this->assertTrue($usuario->datoGeneral()->exists());
         $this->assertTrue($usuario->participante()->exists());
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseHas('cursos', [
+            'nombre' => 'Estrategias Innovadoras para la Enseñanza de la Ingeniería en el TecNM',
+            'estatus' => 0,
+        ]);
+        $this->assertDatabaseHas('solicitudes_curso', [
+            'nombre' => 'Inducción a la práctica docente',
+            'estatus' => 0,
+        ]);
+        $this->assertDatabaseHas('solicitudes_curso', [
+            'nombre' => 'Coaching Docente',
+            'estatus' => 1,
+        ]);
+        $this->assertDatabaseHas('capacitaciones_externas', [
+            'nombre_capacitacion' => 'Protege tu Identidad Digital',
+            'estado' => 'validado',
+            'folio' => 'TNM-169-09-2025/903',
+        ]);
         $this->assertSame(0, User::where('email', 'like', '%demo%')->count());
-        $this->assertDatabaseCount('cursos', 0);
+        $this->assertSame(6, User::count());
+        $this->assertSame(2, DB::table('cursos')->where('numero_registro', 'like', '09-20%')->count());
+        $jefatura = User::where('email', 'jefatura.pruebas@example.test')->firstOrFail();
+        $this->assertSame(4, DB::table('solicitudes_curso')->where('user_id', $jefatura->id)->count());
 
         $conteos = $this->conteosInstalacion();
         $this->seed(PruebasSeeder::class);
@@ -103,6 +123,47 @@ class InstalacionSeedersTest extends TestCase
         }
 
         $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_escenario_demo_es_coherente_idempotente_y_usa_cuentas_ficticias(): void
+    {
+        $ambienteOriginal = app()->environment();
+        app()->detectEnvironment(fn () => 'local');
+
+        try {
+            $this->seed(DemoSeeder::class);
+            $conteos = $this->conteosInstalacion();
+
+            $this->assertDatabaseHas('cursos', [
+                'nombre' => 'Diseño de actividades para el pensamiento crítico en entornos mixtos',
+                'estatus' => 0,
+            ]);
+            $this->assertDatabaseHas('solicitudes_curso', [
+                'nombre' => 'Inducción a la práctica docente',
+                'estatus' => 0,
+            ]);
+            $this->assertDatabaseHas('capacitaciones_externas', [
+                'nombre_capacitacion' => 'Protege tu Identidad Digital',
+                'estado' => 'validado',
+            ]);
+            $this->assertDatabaseHas('capacitaciones_externas', [
+                'nombre_capacitacion' => 'Cadena de Valor de Litio',
+                'tipo_capacitacion' => 'diplomado',
+                'folio' => 'TNM-169-09-2025/904',
+            ]);
+            $this->assertDatabaseHas('diplomados', [
+                'nombre' => 'Formación en Economía Social y Solidaria (ejemplo)',
+                'tipo' => 'Interno',
+                'clase' => 'Docente',
+            ]);
+            $this->assertSame(5, User::count());
+            $this->assertSame(5, User::where('email', 'like', '%@example.test')->count());
+
+            $this->seed(DemoSeeder::class);
+            $this->assertSame($conteos, $this->conteosInstalacion());
+        } finally {
+            app()->detectEnvironment(fn () => $ambienteOriginal);
+        }
     }
 
     public function test_seeder_demo_solo_se_ejecuta_en_local(): void
@@ -127,6 +188,13 @@ class InstalacionSeedersTest extends TestCase
             'datos_generales' => DatoGeneral::count(),
             'participantes' => Participante::count(),
             'user_roles' => UserRole::count(),
+            'cursos' => DB::table('cursos')->count(),
+            'curso_participante' => DB::table('curso_participante')->count(),
+            'solicitudes_curso' => DB::table('solicitudes_curso')->count(),
+            'capacitaciones_externas' => DB::table('capacitaciones_externas')->count(),
+            'diplomados' => DB::table('diplomados')->count(),
+            'modulos' => DB::table('modulos')->count(),
+            'diplomado_participante' => DB::table('diplomado_participante')->count(),
         ];
     }
 }

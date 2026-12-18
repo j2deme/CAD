@@ -5,11 +5,11 @@ namespace Database\Seeders;
 use App\Models\DatoGeneral;
 use App\Models\Departamento;
 use App\Models\Participante;
-use App\Models\Periodo;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Database\Seeders\Support\CapacitacionDeEjemplo;
 use RuntimeException;
 
 class PruebasSeeder extends Seeder
@@ -19,8 +19,8 @@ class PruebasSeeder extends Seeder
     public const PASSWORD = 'password';
 
     /**
-     * Datos mínimos y deterministas para pruebas. Nunca se mezcla con
-     * DemoSeeder y requiere explícitamente APP_ENV=testing.
+     * Instala la cuenta técnica de pruebas y el escenario operativo determinista.
+     * Se mantiene separado de DemoSeeder y requiere APP_ENV=testing.
      */
     public function run(): void
     {
@@ -35,11 +35,6 @@ class PruebasSeeder extends Seeder
         ]);
 
         $departamento = Departamento::where('nombre', 'Ciencias Basicas')->firstOrFail();
-        Periodo::firstOrCreate(
-            ['periodo' => 'PERIODO DE PRUEBAS 2026'],
-            ['anio' => 2026, 'trimestre' => 1]
-        );
-
         $usuario = User::firstOrCreate(
             ['email' => self::EMAIL],
             [
@@ -66,10 +61,12 @@ class PruebasSeeder extends Seeder
             [
                 'plantel' => 'TecNM - Pruebas',
                 'horas' => '0',
-                'puesto' => 'Pruebas',
+                'puesto' => 'Administración de pruebas',
             ]
         );
 
-        $this->command?->info('Datos mínimos de pruebas verificados.');
+        CapacitacionDeEjemplo::sembrar('pruebas', self::PASSWORD);
+
+        $this->command?->info('Escenario determinista de capacitación creado para pruebas.');
     }
 }
