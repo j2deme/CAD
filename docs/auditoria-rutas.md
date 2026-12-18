@@ -1,33 +1,35 @@
 # Auditoría del inventario de rutas
 
-**Corte del inventario:** 5 de diciembre de 2026  
+**Corte final:** 18 de diciembre de 2026 (cierre de la fase 3)  
+**Línea base original:** 5 de diciembre de 2026 (`4089c4b`)  
 **CSV completo:** [inventario-rutas.csv](inventario-rutas.csv)
 
-Este documento registra las rutas tal como las resuelve Laravel hoy. Sirve de base para proponer una convención; **no cambia nombres ni URLs, y todavía no propone nombres nuevos**.
+Este documento registra las rutas tal como las resuelve Laravel tras cerrar la fase 3 del [plan de transición](plan-transicion-rutas.md). El inventario CSV se regeneró el 18 de diciembre sobre el listado ejecutable de rutas: ya no contiene aliases legacy ni URIs anteriores.
 
 ## Alcance y conteo
 
-La captura se obtuvo del listado ejecutable de rutas, no solo contando declaraciones en los archivos fuente:
+La captura se obtuvo de `php artisan route:list --json`, no solo contando declaraciones en los archivos fuente:
 
 | Grupo | Definiciones |
 |---|---:|
-| Rutas web de la aplicación | **137** |
+| Rutas web propias de la aplicación | **129** |
 | Ruta API de cuenta de la aplicación | **1** |
 | Rutas de infraestructura (Ignition y Sanctum) | **4** |
-| Total que muestra `route:list` | **142** |
+| Total que muestra `route:list` | **134** |
 
 Las cuatro de infraestructura son tres rutas de diagnóstico de Ignition y la ruta CSRF de Sanctum. La ruta base `/api/user` sí se incluye en el CSV, separada del inventario web operativo.
 
-De las 138 rutas propias de la aplicación, **134 tienen nombre y 4 no**: la entrada `/`, el envío de inicio de sesión, el envío de confirmación de contraseña y `/api/user`. El listado cuenta `GET|HEAD` como una definición; en el resumen por verbo se expresa como GET.
+De las 130 rutas propias, **127 tienen nombre y 3 no**: `POST /login`, `POST /confirm-password` y `GET /api/user`. La raíz `/` ya tiene el nombre `home`. El listado cuenta `GET|HEAD` como una definición.
 
 | Método | Rutas propias |
 |---|---:|
-| GET (incluye HEAD) | 82 |
-| POST | 25 |
-| PUT | 21 |
+| GET (incluye HEAD) | 78 |
+| POST | 22 |
+| PUT | 18 |
+| PUT\|PATCH | 2 |
 | PATCH | 1 |
 | DELETE | 9 |
-| **Total** | **138** |
+| **Total** | **130** |
 
 ## Qué contiene el CSV
 
@@ -39,76 +41,51 @@ Cada fila representa una ruta propia (web o API) resuelta por Laravel e incluye:
 - propósito aproximado, inferido de la acción asociada;
 - middleware de sesión, middleware de rol y otras condiciones de entrada declaradas en la ruta;
 - controlador y acción que atienden la solicitud;
-- referencias literales encontradas a `route()` y `routeIs()` en vistas, controladores y pruebas, con archivo y línea.
+- referencias literales encontradas a `route()` y `routeIs()` en vistas, controladores, rutas y pruebas, con archivo y línea.
 
-La columna de referencias es una búsqueda estática. **“Ninguna referencia literal encontrada” no demuestra que la ruta esté muerta**: puede existir una referencia dinámica o un flujo externo no incluido en esos archivos. Asimismo, el middleware de la tabla refleja la protección de la ruta; no resume todas las condiciones que el controlador puede comprobar después.
+La columna de referencias es una búsqueda estática: expande comodines como `routeIs('diplomados.*')`. **“Ninguna referencia literal encontrada” no demuestra que la ruta esté muerta**: puede existir una referencia dinámica o un flujo externo. Asimismo, el middleware de la tabla refleja la protección de la ruta; no resume todas las condiciones que el controlador puede comprobar después.
 
-## Organización actual
+## Estado final del inventario
 
-- `routes/web.php` concentra inicio, perfil, cursos, DNC, administración, capacitación externa, diplomados y verificación pública. Los grupos suelen organizarse por sesión y rol; capacitación externa y diplomados también usan prefijos de módulo.
-- `routes/auth.php` agrupa inicio/cierre de sesión, verificación de correo, recuperación de contraseña y confirmación de contraseña.
-- `routes/api.php` contiene el flujo base de usuario autenticado de la API; se separa del inventario web operativo.
-- Periodos y departamentos usan rutas de recurso; gran parte del resto se define operación por operación.
+- **URIs con mayúsculas:** 0. Todas usan minúsculas y `kebab-case`; los parámetros son singulares y basados en el modelo (`{curso}`, `{solicitud}`, `{diplomado}`, `{modulo}`, `{participante}`, `{instructor}`, `{usuario}`…), salvo los contratos de framework (`{id}`, `{token}`, `{hash}`).
+- **Nombres legacy:** 0. Los 88 nombres `legacy.*` y sus 81 URIs únicas se retiraron en la fase 3 junto con 51 métodos públicos `*Legacy` y 5 helpers privados `redirectLegacy`.
+- **Duplicados por método + URI:** 0. La declaración duplicada de `GET /Cursos`, detectada en la auditoría original, se eliminó en la fase 0.
+- **Parámetros distintos:** 17 (`anio`, `curso`, `departamento`, `diplomado`, `hash`, `id`, `inscripcion`, `instructor`, `modulo`, `numero`, `participante`, `periodo`, `registro`, `solicitud`, `tipo`, `token`, `usuario`).
+- **Referencias internas:** la navegación usa nombres de ruta; se encontraron 415 llamadas literales únicas a `route()`/`routeIs()` (382 `route()`, 33 `routeIs()`) en 96 archivos. Al expandir los comodines `routeIs('área.*')`, el CSV asocia 464 referencias ruta→llamada.
+- **Rutas con nombre sin referencia literal:** solo `password.reset`, `verification.notice` y `verification.verify`. Son flujos de framework/correo y se conservan congelados. También quedan sin referencia literal los tres nombres ausentes (`POST /login`, `POST /confirm-password` y `GET /api/user`) por ser contratos de framework o fuera de alcance.
 
-La estructura, por tanto, mezcla organización **por módulo, por rol y por tipo de operación**. Algunas funciones relacionadas quedan en grupos distintos, por lo que la lectura del archivo no siempre refleja un flujo de principio a fin.
+### Convenciones de nombres y URIs
 
-## Referencias desde menús, vistas y lógica interna
+- `routes/web.php` agrupa las rutas por sesión, rol y módulo; capacitación externa y diplomados usan prefijos de módulo.
+- `routes/auth.php` conserva los nombres y URIs de Laravel para autenticación, verificación y recuperación de contraseña.
+- `routes/api.php` contiene el flujo base de usuario autenticado de la API; queda separado del inventario web operativo.
+- Las URLs públicas de verificación `/verificar-*` conservan nombre y URI porque son contratos impresos en constancias, reconocimientos y diplomas.
 
-La navegación normalmente consume **nombres de ruta**, no URLs escritas directamente. En la revisión estática de las vistas Blade se encontraron 147 atributos `href` y 70 `action` con el helper `route()`. En los layouts principales de navegación también se generan los destinos con nombres de ruta.
+## Hallazgos resueltos durante la transición
 
-En todo `resources/views` solo se encontró una URL interna escrita directamente en un atributo de enlace: `/`, en la vista de folio inválido. Además, existen referencias de redirección literal que conviene incluir en una migración:
+1. **Higiene previa (fase 0):** se eliminó la declaración duplicada de `/Cursos`; se corrigieron las siete comparaciones `routeIs('dashboard')` sin ruta registrada; se reemplazaron redirecciones literales por rutas nombradas; se corrigió el enlace fijo de `folio-invalido.blade.php`; y se convirtieron los closures de `/`, `/externa` y `/diplomados` (más la base de API) a acciones de controlador para habilitar `route:cache`.
+2. **Nombres canónicos y normalización (fases 1 y 2):** los consumidores internos se actualizaron en el mismo cambio que cada renombre; las URIs antiguas quedaron como aliases temporales con autorización alineada a su ruta vigente. Ese historial está en `config/rutas-compatibilidad.php` (`renamed` y `uris`) y en `tests/Feature/Rutas/RenombresRutasTest.php`.
+3. **Retiro de aliases (fase 3):** se retiraron los 88 aliases `legacy.*` y sus redirecciones. No hubo ventana de 60 días ni telemetría porque la plataforma nunca estuvo en producción y no existen QR ni enlaces públicos apuntando a las URIs retiradas (notas del 9 de diciembre en [aclaraciones-vocabulario.md](aclaraciones-vocabulario.md)). Las rutas públicas de verificación y los contratos de autenticación se conservaron congelados.
+4. **Hallazgo sobre `DELETE /solicitudes/{solicitud}` (`solicitudes.destroy`):** la ruta canónica y la acción `SolicitarCursoController@destroy` se conservaron y quedan cubiertas por `RutasCanonicasTest`. Es una capacidad de negocio para que un jefe de departamento elimine una solicitud propia; el controlador además comprueba la propiedad de la solicitud. La vista histórica `vistas/DNC/jefe_departamento/index.blade.php` tenía un botón que llamaba a `solicitarcursos.destroy`, pero ese formulario se perdió en el commit `ce81364` al añadir el buscador, y hoy ninguna vista ni script invoca la ruta. No es un alias pendiente: si se decide retirar como deuda funcional, debe hacerse en un cambio de negocio aparte tras confirmar que no hay uso manual o externo.
 
-| Referencia actual | Ubicación | Uso |
-|---|---|---|
-| `/inicio` | `routes/web.php` | Redirección de la entrada raíz cuando hay sesión |
-| `RouteServiceProvider::HOME = '/inicio'` | `app/Providers/RouteServiceProvider.php` | Destino central de flujos de autenticación |
-| `/` | `app/Http/Controllers/Auth/AuthenticatedSessionController.php` | Destino después de cerrar sesión |
-| `/` | `app/Http/Controllers/ProfileController.php` | Destino después de eliminar la cuenta |
-| `/` | `resources/views/validacion/folio-invalido.blade.php` | Enlace de regreso |
+## Guardarraíles vigentes
 
-La búsqueda encontró **276 llamadas literales** a `route()`/`routeIs()` en 71 archivos fuente (243 llamadas a `route()`, 33 a `routeIs()`). Estas incluyen enlaces, formularios, redirecciones y comparaciones para el estado activo del menú; se excluyeron llamadas al método `$request->route()` que consulta parámetros de una solicitud, no nombres de rutas, y enlaces comentados. El CSV conecta las referencias de cada nombre con su ruta registrada.
+La suite `tests/Feature/Rutas` queda como red de seguridad de la transición:
 
-**Referencia activa sin ruta correspondiente:** no se encontraron llamadas literales a `route()` cuyo nombre no exista en el inventario. Sí aparecen siete comparaciones `routeIs('dashboard')` en el menú principal y su versión móvil, pero no hay una ruta registrada con ese nombre. Esto no cambia el destino del enlace, aunque puede impedir que se marque como sección activa.
+- `InvariantesRutasTest`: nombres únicos, sin duplicados método+URI, cero URIs con mayúsculas, rutas públicas/de autenticación presentes y ninguna ruta `dashboard`.
+- `ReferenciasRutasTest`: toda referencia literal a `route()`/`routeIs()` apunta a una ruta o patrón existente y el código no usa los nombres renombrados.
+- `RenombresRutasTest`: los nombres canónicos conservan método y URI esperados; los nombres anteriores siguen sin estar registrados y el mapa histórico apunta a rutas existentes.
+- `RutasRetiradasTest`: no existe ningún nombre `legacy.*`, ninguna URI retirada reaparece y las URLs antiguas de muestra responden 404.
+- `RutasCanonicasTest`: las acciones canónicas de activar/desactivar usuarios y de negar/eliminar solicitudes funcionan con sus roles.
+- `HumoModulosTest`: las páginas públicas y los módulos principales responden con sesión administrativa.
+- `route:cache` y `route:clear` se validan dentro del contenedor.
 
-## Convenciones y divergencias observadas
+## Deuda externa a las rutas
 
-### URIs
+La suite completa queda en **147 pruebas aprobadas y 8 fallos heredados de Breeze** (`EmailVerificationTest`, `RegistrationTest` y `ProfileTest`): asumen el esquema original (`name`, `email_verified_at`) y rutas o registro público que esta aplicación ya no conserva. No pertenecen a la transición de rutas; requieren su propia tarea de actualización o retiro. La suite de rutas y la de base de datos pasan completas.
 
-- **23 de 138 URIs propias contienen mayúsculas**, por ejemplo `/CursosDisponibles`, `/CursoTerminado/{id}` y `/MisSolicitudes`; el resto usa principalmente minúsculas.
-- Se mezclan rutas centradas en recursos (`/periodos/{periodo}`) con rutas de acción (`/CursoTerminar/{curso}`, `/SolicitarCursos`).
-- Los 18 nombres de parámetros incluyen formas genéricas (`{id}`), snake_case (`{curso_id}`) y camelCase (`{participanteInscrito}`).
+## Lectura final
 
-### Nombres de ruta
-
-- Predomina el punto para separar áreas o acciones (`profile.edit`, `diplomados.oferta`), pero también hay guiones bajos (`cursos_cursando.index`) y nombres con mayúsculas/camelCase (`capacitacionesext.actualizarStatus`, `diplomados.guardarRegistro`).
-- En los **134 nombres de ruta**, 129 contienen puntos, 36 guiones bajos y 5 mayúsculas; estas formas se superponen. Hay una base de nombres por área, pero no una convención única para sus segmentos.
-- El prefijo del módulo no es consistente: la capacitación externa existe con nombres bajo `externa.*` y `capacitacionesext.*`; diplomados tiende a usar `diplomados.*`, aunque conserva un alias global para asignación de registros.
-- El nombre no siempre expresa el mismo sustantivo que el URI o la acción. Por ejemplo, `terminar_cursos.update` apunta a una acción cuya URI comienza `CursoTerminar`.
-
-Las categorías de estilo se superponen: una ruta puede contener puntos y guiones bajos a la vez. No deben sumarse como categorías exclusivas.
-
-## Duplicados y aliases a revisar
-
-1. `GET /Cursos` está declarado dos veces, en `routes/web.php:137` y `routes/web.php:138`, con el mismo controlador y nombre. El registro ejecutable de Laravel solo muestra una ruta resultante.
-2. `/CursosDocente` y `/CursosDisponibles` apuntan a la misma acción de listado del participante. Confirmar si ambos nombres/URIs son necesarios o si uno es compatibilidad histórica.
-3. Capacitación externa tiene **nueve pares de operaciones equivalentes**: rutas actuales bajo `/externa/...` y rutas compatibles bajo `/capacitacionesext/...`. El código marca el segundo conjunto como compatibilidad; algunas vistas todavía lo usan. La migración no debería retirarlo sin verificar cada consumidor y los enlaces externos ya distribuidos.
-4. La asignación de número de registro en diplomados aparece como `/diplomados/guardar-registro` y como `/guardar-numero-registro`, con nombres diferentes y una acción que delega en la otra.
-5. **Autorización más débil en los alias (corregido el 2026-12-08):** los 26 alias legacy de usuarios, solicitudes DNC y cursos se declararon solo bajo `auth`, mientras sus rutas vigentes exigen rol. Se alinearon uno a uno con el middleware de su destino sin cambiar URIs ni métodos; ver `docs/plan-transicion-rutas.md`, sección 6.6.
-
-Las declaraciones con el mismo path pero distintos verbos —por ejemplo, `/profile` GET/PATCH/DELETE— son operaciones distintas, no duplicados.
-
-## Nombres sin referencia literal detectada
-
-El CSV señala diez rutas con nombre para las que el escaneo no encontró `route()` o `routeIs()` literal en vistas, controladores o pruebas: `solicitarcursos.destroy`, `capacitacionesext.index`, `capacitacionesext.actualizarFolio`, `capacitacionesext.actualizarStatus`, `capacitacionesext.create`, `guardar.numero.registro`, `password.reset`, `verificacion.diploma`, `verification.notice` y `verification.verify`.
-
-Entre ellas hay aliases de compatibilidad y flujos generados por Laravel (verificación/restablecimiento); otras requieren confirmar si todavía forman parte del recorrido, si se invocan dinámicamente o si simplemente no se usan. No se clasifican automáticamente como rutas obsoletas: antes habría que comprobar los menús, formularios, enlaces enviados a usuarios e integraciones externas.
-
-## Lectura para la propuesta de convención
-
-La evidencia apunta a tres conclusiones:
-
-1. **Los menús ya usan mayormente nombres de ruta**; el mayor problema no parece ser que tengan URLs estáticas, sino que los nombres y los patrones han cambiado con el tiempo.
-2. **Los consumidores están desacoplados de la URI cuando usan `route()`**, pero siguen acoplados al nombre actual. Al cambiar una URI puede bastar con modificar la definición; al cambiar un nombre hay que actualizar cada consumidor incluido en el CSV.
-3. **Los aliases deben tratarse como compatibilidad hasta probar lo contrario**. Una migración segura debería proponer nombres y URIs canónicos, actualizar referencias internas por etapa y conservar temporalmente las rutas antiguas con una estrategia aprobada.
-
-El inventario es la línea base. La convención nueva y la decisión de retirar aliases quedan para la siguiente etapa de revisión; no se han aplicado cambios de rutas en esta auditoría.
+1. Los consumidores internos usan nombres de ruta; las URIs ya son canónicas y no hay aliases legacy activos.
+2. Los contratos públicos (verificación, autenticación, perfil) permanecen congelados y con pruebas de presencia/contrato.
+3. La compatibilidad histórica se conserva solo como registro declarativo en `config/rutas-compatibilidad.php`, sin resolución en runtime, y los guardarraíles impiden reintroducir la deuda retirada.

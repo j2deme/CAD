@@ -1,7 +1,7 @@
 # Plan de transición de rutas
 
-**Estado:** fase 0 aplicada y validada (`fc7a4ae` + cierre posterior); fases 1 a 4 pendientes. La fase 0 no cambió nombres ni URLs visibles.  
-**Línea base:** [`auditoria-rutas.md`](auditoria-rutas.md) e [`inventario-rutas.csv`](inventario-rutas.csv), corte del 5 de diciembre de 2026.  
+**Estado:** fases 0 a 3 cerradas y fase 4 en vigor como revisión continua. La fase 0 no cambió nombres ni URLs visibles; la fase 3 retiró los aliases legacy tras confirmar que la plataforma nunca estuvo en producción.  
+**Línea base:** [`auditoria-rutas.md`](auditoria-rutas.md) e [`inventario-rutas.csv`](inventario-rutas.csv), corte final del 18 de diciembre de 2026 (línea base original del 5 de diciembre de 2026).  
 **Alcance:** rutas web y API propias de la aplicación. Quedan fuera las rutas de infraestructura de Ignition y Sanctum.
 
 ## 1. Resumen ejecutivo
@@ -23,19 +23,23 @@ La transición propuesta separa dos contratos:
 
 ### 1.1 Línea base en cifras
 
+La auditoría original del 5 de diciembre registró 138 rutas propias, 142 en `route:list`, 23 URIs con mayúsculas y 134 rutas con nombre. Tras cerrar la fase 3, el estado del inventario es:
+
 | Indicador | Valor |
 |---|---:|
-| Rutas propias (web + API) | 138 |
+| Rutas propias (web + API) | 130 |
 | Rutas de infraestructura (Ignition + Sanctum) | 4 |
-| Total en `route:list` | 142 |
-| Rutas propias con nombre | 134 |
-| Rutas propias sin nombre | 4 |
-| URIs propias con mayúsculas | 23 entradas de ruta (20 URIs únicas) |
-| Nombres de parámetro distintos | 18 |
-| Llamadas literales a `route()` / `routeIs()` | 276 en 71 archivos |
-| Pares de alias `externa.*` / `capacitacionesext.*` | 9 |
-| Rutas con nombre sin referencia literal | 10 |
-| Comparaciones `routeIs('dashboard')` sin ruta | 7 |
+| Total en `route:list` | 134 |
+| Rutas propias con nombre | 127 |
+| Rutas propias sin nombre | 3 |
+| URIs propias con mayúsculas | 0 |
+| Nombres `legacy.*` activos | 0 |
+| Aliases de URI retirados | 81 URIs únicas (88 nombres) |
+| Pares de alias `externa.*` / `capacitacionesext.*` | 0 (retirados) |
+| Nombres de parámetro distintos | 17 |
+| Llamadas literales a `route()` / `routeIs()` | 415 en 96 archivos |
+| Rutas con nombre sin referencia literal | 3 (`password.reset`, `verification.notice`, `verification.verify`) |
+| Comparaciones `routeIs('dashboard')` sin ruta | 0 |
 
 ### 1.2 Estado de ejecución
 
@@ -44,8 +48,8 @@ La transición propuesta separa dos contratos:
 | 0. Preparación e higiene | Cerrada. Suite de rutas en verde y `route:cache` validado en contenedor. Deuda externa: pruebas legacy de Auth/Profile. | Commits `fc7a4ae` y `8e00a7a` |
 | 1. Nombres canónicos | Cerrada. Lotes 1 (usuarios), 2 (cursos, instructor y encuestas), 3 (solicitudes), 4 (diplomados), 5 (capacitación externa) y 6 (autenticación y verificación pública) aplicados o congelados. | `9258271`, `cc4ea0b`, `ffff030`, `ecffd14`, `8d49c14`, lote 5 externo y lote 6 de contratos |
 | 2. Normalización de URIs | Cerrada. Lotes 1 (usuarios y DNC), 2 (cursos), 3 (encuestas, instructor y documentos), 4 (diplomados) y 5 (capacitación externa) aplicados con compatibilidad; la autorización de los aliases legacy quedó alineada con su ruta vigente. | `e4fef72`, `8c6145a`, `88afe77`, `8423419`, `3c865e8`, `460e61f` |
-| 3. Retiro de aliases | Pendiente | — |
-| 4. Guardarraíles | Pendiente | — |
+| 3. Retiro de aliases | Cerrada. Retirados 88 aliases `legacy.*`, 81 URIs únicas y 56 métodos/helpers de compatibilidad; guardarraíles en `RutasRetiradasTest` y `RutasCanonicasTest`. | `0c553aa`, `76efc54` |
+| 4. Guardarraíles | En vigor (base aplicada). Suite `tests/Feature/Rutas` y validación de `route:cache` en contenedor; revisión continua. | `76efc54` y commits posteriores |
 
 **Bitácora:**
 
@@ -66,6 +70,8 @@ La transición propuesta separa dos contratos:
 | 2026-12-06 | Fase 2, lote 2: normalización de URIs de cursos con compatibilidad legacy | `8423419`, `3c865e8` |
 | 2026-12-08 | Fase 2: alineación de autorización de los 26 alias legacy con su ruta vigente, sin cambiar URIs ni métodos | `460e61f`, `5b06cf8` |
 | 2026-12-09 | Fase 2, lotes 3 a 5: normalización de URIs de encuestas, instructor, documentos de curso, diplomados y capacitación externa con compatibilidad legacy | `c60f33b` |
+| 2026-12-18 | Fase 3: retiro de aliases legacy, métodos de compatibilidad y guardarraíles de rutas retiradas | `0c553aa`, `76efc54` |
+| 2026-12-18 | Cierre documental: auditoría, inventario CSV y plan actualizados al estado final | commit de cierre `docs(rutas)` |
 
 ## 2. Principios de la transición
 
@@ -133,7 +139,7 @@ Esta separación evita que una limpieza de rutas se convierta en un rediseño de
 
 ## 4. Mapa de nombres por módulo
 
-Las rutas no listadas conservan su nombre actual. La columna “compatibilidad” indica si el nombre anterior debe sobrevivir temporalmente.
+Las rutas no listadas conservan su nombre actual. La columna “compatibilidad” describe cómo se ejecutó cada lote durante la transición; **tras la fase 3 ya no queda ningún alias activo** y las referencias a compatibilidad temporal deben leerse como registro histórico.
 
 ### 4.1 Usuarios y roles
 
@@ -163,7 +169,7 @@ Las rutas no listadas conservan su nombre actual. La columna “compatibilidad�
 | `cursos_terminados.index` | `cursos.terminados.index` | Alias temporal. |
 | `cursos_terminados.show` | `cursos.terminados.show` | Alias temporal. |
 | `cursos_disponibles.index` | `cursos.disponibles.index` | Alias temporal. |
-| `docente_cursos.index` | Alias de `cursos.disponibles.index` | Se conserva como alias y `/CursosDocente` redirige. |
+| `docente_cursos.index` | Alias de `cursos.disponibles.index` | Alias retirado en fase 3. |
 | `cursos_estadisticas.index` | `cursos.estadisticas.index` | Alias temporal. |
 | `cursos_estadisticas.show` | `cursos.estadisticas.show` | Alias temporal. |
 | `admin.entregar_calificacion` | `cursos.calificaciones.entregar` | Alias temporal. |
@@ -197,9 +203,11 @@ Las rutas no listadas conservan su nombre actual. La columna “compatibilidad�
 | `solicitarcursos.create` | `solicitudes.create` | Alias temporal. |
 | `solicitarcursos.store` | `solicitudes.store` | Alias temporal. |
 | `jefe_solicitarcursos.index` | `solicitudes.propias.index` | Alias temporal. |
-| `solicitarcursos.destroy` | `solicitudes.destroy` | Alias temporal; verificar uso real antes de retirar. |
+| `solicitarcursos.destroy` | `solicitudes.destroy` | Alias retirado en fase 3; la ruta canónica se conserva. |
 
-**Aplicado en el lote 3:** se renombraron `admin_solicitarcursos.index`, `negar_solicitud.update`, `solicitarcursos.show`, `solicitarcursos.create`, `solicitarcursos.store`, `jefe_solicitarcursos.index` y `solicitarcursos.destroy`, conservando URIs y métodos. `solicitarcursos.destroy` sigue sin referencias literales; solo se renombró, su retiro se decide en fase 3 con telemetría.
+**Aplicado en el lote 3:** se renombraron `admin_solicitarcursos.index`, `negar_solicitud.update`, `solicitarcursos.show`, `solicitarcursos.create`, `solicitarcursos.store`, `jefe_solicitarcursos.index` y `solicitarcursos.destroy`, conservando URIs y métodos.
+
+**Cierre de fase 3 para `solicitudes.destroy`:** se retiró únicamente el alias `legacy.solicitudes.destroy`. La ruta canónica `DELETE /solicitudes/{solicitud}` (`SolicitarCursoController@destroy`) se conserva y está probada en `Tests\Feature\Rutas\RutasCanonicasTest`: sirve para que un jefe de departamento elimine una solicitud propia y el controlador valida la propiedad. El botón histórico de la vista `vistas/DNC/jefe_departamento/index.blade.php` desapareció en `ce81364` al añadirse el buscador y hoy ninguna vista o script invoca la ruta; si se decide retirar como deuda funcional, debe hacerse en un cambio de negocio aparte tras confirmar que no hay uso manual o externo.
 
 ### 4.4 Diplomados
 
@@ -255,9 +263,9 @@ Las rutas no listadas conservan su nombre actual. La columna “compatibilidad�
 | `externa.actualizar.folio` | `externa.registros.actualizar_folio` | Alias temporal. |
 | `externa.actualizarDatos` | `externa.registros.actualizar_datos` | Alias temporal. |
 | `externa.constancia` | `externa.constancias.show` | Alias temporal. |
-| `capacitacionesext.*` | Aliases legacy de `externa.*` | Se conservan hasta actualizar consumidores y confirmar ausencia de enlaces externos. |
+| `capacitacionesext.*` | Aliases legacy de `externa.*` | Retirados en fase 3 al confirmar ausencia de enlaces externos. |
 
-**Aplicado en el lote 5 de URIs:** las rutas vigentes usan `/externa/registros/...` y `/externa/constancias/{registro}`; las URIs `/externa/formulario`, `/externa/datos`, `/externa/filtrar`, `/externa/constancia/{registro}`, `/externa/actualizar-*` y todo `/capacitacionesext/...` quedan como aliases legacy con redirección 301 o con la misma acción.
+**Aplicado en el lote 5 de URIs:** las rutas vigentes usan `/externa/registros/...` y `/externa/constancias/{registro}`; durante la fase 2 las URIs `/externa/formulario`, `/externa/datos`, `/externa/filtrar`, `/externa/constancia/{registro}`, `/externa/actualizar-*` y todo `/capacitacionesext/...` quedaron como aliases legacy con redirección 301 o con la misma acción. **Cierre fase 3:** todos esos aliases se retiraron; el inventario final solo conserva `externa.*`.
 
 ### 4.6 Cuenta, sesión, periodos, departamentos y verificación
 
@@ -273,7 +281,7 @@ Las rutas no listadas conservan su nombre actual. La columna “compatibilidad�
 
 ## 5. Normalización de URIs (Nivel A)
 
-Estas son las URIs que cambian en la normalización Nivel A. Las rutas que solo cambian de nombre conservan su URI actual. Todas las URIs antiguas listadas deben seguir resolviendo durante la ventana de compatibilidad.
+Estas son las URIs que cambiaron en la normalización Nivel A. Las rutas que solo cambian de nombre conservaron su URI original. Todas las URIs antiguas listadas se mantuvieron como compatibilidad durante la fase 2 y **se retiraron en la fase 3**; la columna “URI propuesta” es la URI canónica vigente. Los contratos públicos, de framework o de infraestructura no se normalizaron.
 
 | URI actual | URI propuesta | Estrategia |
 |---|---|---|
@@ -354,29 +362,31 @@ Estas son las URIs que cambian en la normalización Nivel A. Las rutas que solo 
 
 ### 6.1 Duplicados y aliases
 
-| Caso | Decisión |
+| Caso | Decisión y cierre |
 |---|---|
-| `GET /Cursos` declarado dos veces | Eliminar la segunda declaración (`routes/web.php:138`). Es higiene de código; `route:list` ya muestra una sola. |
-| `/CursosDocente` y `/CursosDisponibles` | Canonizar `/cursos/disponibles`; conservar `/CursosDocente` como redirección 301. Confirmar antes si algún enlace externo lo usa. |
-| Nueve pares `externa.*` / `capacitacionesext.*` | Canonizar `externa.*`; conservar `capacitacionesext.*` como alias con telemetría. Actualizar las vistas que aún usan el nombre legacy (`externa/datos.blade.php` y `externa/formulario.blade.php`). |
-| `/diplomados/guardar-registro` y `/guardar-numero-registro` | Canonizar `diplomados.registros.store`; conservar ambos nombres y URIs como aliases hasta actualizar el JS y confirmar ausencia de enlaces externos. |
+| `GET /Cursos` declarado dos veces | Eliminada la segunda declaración en la fase 0; `route:list` muestra una sola. |
+| `/CursosDocente` y `/CursosDisponibles` | Se canonizó `/cursos/disponibles` y `/CursosDocente` se conservó como redirección 301 durante la fase 2; retirado en la fase 3 al no haber enlaces externos. |
+| Nueve pares `externa.*` / `capacitacionesext.*` | Se canonizó `externa.*` y se actualizaron las vistas; los aliases `capacitacionesext.*` y las URIs antiguas se retiraron en la fase 3. |
+| `/diplomados/guardar-registro` y `/guardar-numero-registro` | Se canonizó `diplomados.registros.store` y se actualizó el JS; `/guardar-numero-registro` y `guardar.numero.registro` se retiraron en la fase 3. |
 
 ### 6.2 Rutas sin referencia literal detectada
 
-No se eliminan en esta transición. Se clasifican así:
+La tabla registra la clasificación de la auditoría inicial y su resolución al cierre de la fase 3:
 
-| Ruta | Nombre | Acción recomendada |
+| Ruta | Nombre | Resolución |
 |---|---|---|
-| `DELETE /SolicitarCursos/{id}` | `solicitarcursos.destroy` | Verificar si existe un flujo de cancelación no visible; si no, retirar tras telemetría. |
-| `GET /capacitacionesext` | `capacitacionesext.index` | Alias legacy; conservar hasta confirmar enlaces externos. |
-| `PUT /capacitacionesext/actualizar-folio/{id}` | `capacitacionesext.actualizarFolio` | Alias legacy; conservar con telemetría. |
-| `PUT /capacitacionesext/actualizar-status/{id}` | `capacitacionesext.actualizarStatus` | Alias legacy; conservar con telemetría. |
-| `GET /capacitacionesext/crear` | `capacitacionesext.create` | Alias legacy; conservar con telemetría. |
-| `POST /guardar-numero-registro` | `guardar.numero.registro` | Alias de compatibilidad; conservar. |
-| `GET /reset-password/{token}` | `password.reset` | Framework/correo; no tocar. |
-| `GET /verificar-diploma/{numero}` | `verificacion.diploma` | QR/impresos; congelar. |
-| `GET /verify-email` | `verification.notice` | Framework; no tocar. |
-| `GET /verify-email/{id}/{hash}` | `verification.verify` | Framework/correo; no tocar. |
+| `DELETE /SolicitarCursos/{id}` | `solicitarcursos.destroy` | El alias se retiró en la fase 3. La ruta canónica `DELETE /solicitudes/{solicitud}` (`solicitudes.destroy`) se conserva para que un jefe de departamento elimine una solicitud propia; el botón histórico se perdió en `ce81364` y hoy no hay UI que la invoque. Su retiro, si se decide, es deuda funcional aparte. |
+| `GET /capacitacionesext` | `capacitacionesext.index` | Alias retirado en fase 3. |
+| `PUT /capacitacionesext/actualizar-folio/{id}` | `capacitacionesext.actualizarFolio` | Alias retirado en fase 3. |
+| `PUT /capacitacionesext/actualizar-status/{id}` | `capacitacionesext.actualizarStatus` | Alias retirado en fase 3. |
+| `GET /capacitacionesext/crear` | `capacitacionesext.create` | Alias retirado en fase 3. |
+| `POST /guardar-numero-registro` | `guardar.numero.registro` | Alias retirado en fase 3. |
+| `GET /reset-password/{token}` | `password.reset` | Framework/correo; conservado y congelado. |
+| `GET /verificar-diploma/{numero}` | `verificacion.diploma` | QR/impresos; conservado y congelado. |
+| `GET /verify-email` | `verification.notice` | Framework; conservado y congelado. |
+| `GET /verify-email/{id}/{hash}` | `verification.verify` | Framework/correo; conservado y congelado. |
+
+Tras la fase 3, las únicas rutas con nombre sin referencia literal son `password.reset`, `verification.notice` y `verification.verify`; también carecen de nombre y referencia `POST /login`, `POST /confirm-password` y `GET /api/user`.
 
 ### 6.3 URLs públicas de verificación
 
@@ -430,7 +440,7 @@ Corregido el 2026-12-08 sin cambiar URIs, métodos ni nombres de ruta. Cada bloq
 
 **Consecuencia observable:** `GET /SolicitarCursos` y `GET /MisSolicitudes` pasan a exigir `Jefe departamento`. Antes iniciaban la redirección para cualquier sesión, pero el destino ya negaba al resto de los roles; no se pierde una acción real.
 
-**Regla adoptada:** un alias nunca puede ser más permisivo que su ruta vigente. La prueba `Tests\Feature\Rutas\AutorizacionAliasLegacyTest` compara ambos middleware y recorre una denegación por alias restringido.
+**Regla adoptada:** un alias nunca puede ser más permisivo que su ruta vigente. La prueba `Tests\Feature\Rutas\AutorizacionAliasLegacyTest` comparó ambos middleware y recorrió una denegación por alias restringido durante la fase 2; se retiró junto con los aliases en la fase 3 y los guardarraíles actuales viven en `tests/Feature/Rutas`.
 
 ## 7. Estrategia de compatibilidad
 
@@ -471,7 +481,9 @@ Para URIs no-GET: no redirigir; mantener una definición alias con el mismo mét
 
 ### 7.3 Telemetría de rutas legacy
 
-Agregar un middleware global que registre el nombre y la URI de las rutas marcadas como legacy en `config/rutas-compatibilidad.php`.
+**No implementada en esta transición:** la fase 3 se ejecutó sin telemetría ni ventana de 60 días porque la plataforma nunca estuvo en producción y no había QR ni enlaces públicos apuntando a aliases. El siguiente diseño quedó como referencia para futuras compatibilidades.
+
+Diseño previsto: agregar un middleware global que registre el nombre y la URI de las rutas marcadas como legacy en `config/rutas-compatibilidad.php`.
 
 ```php
 // config/rutas-compatibilidad.php
@@ -506,6 +518,8 @@ Un alias se retira cuando se cumplen estas condiciones:
 
 Si alguna condición no se cumple, el alias se conserva y se documenta.
 
+**Excepción aplicada en la fase 3:** al confirmar que la plataforma nunca estuvo en producción y que no había QR ni enlaces publicados (notas del 9 de diciembre en `docs/aclaraciones-vocabulario.md`), se retiraron los aliases sin ventana de 60 días ni telemetría. Se verificó la ausencia de referencias en `app/` y `resources/`, se actualizaron pruebas y documentación, y los guardarraíles impiden que las URIs retiradas reaparezcan.
+
 ## 8. Fases de ejecución
 
 ### Fase 0 — Preparación e higiene (1 semana)
@@ -514,7 +528,7 @@ Si alguna condición no se cumple, el alias se conserva y se documenta.
 
 **Nota de aislamiento:** `phpunit.xml` usa ahora `DB_CONNECTION=sqlite` y `DB_DATABASE=:memory:`. Antes, como esas líneas estaban comentadas, `RefreshDatabase` ejecutaba `migrate:fresh` sobre la base MySQL de desarrollo y la vaciaba. Los datos de demo se restauraron con `migrate:fresh --seed` y `DemoSeeder`.
 
-**Deuda externa detectada:** diecinueve pruebas heredadas de Breeze (`tests/Feature/Auth/*`, `tests/Feature/ProfileTest.php`) siguen fallando porque asumen el esquema original (`name`, `email_verified_at`) y rutas que esta aplicación no conserva. No pertenecen a la transición de rutas; requieren su propia tarea de actualización o retiro. El criterio de cierre de fase 0 se valida con `php artisan test tests/Feature/Rutas`.
+**Deuda externa detectada:** ocho pruebas heredadas de Breeze (`EmailVerificationTest`, `RegistrationTest` y `ProfileTest`) siguen fallando porque asumen el esquema original (`name`, `email_verified_at`) y rutas o registro público que esta aplicación no conserva. No pertenecen a la transición de rutas; requieren su propia tarea de actualización o retiro. El criterio de fase 0 se valida con `php artisan test tests/Feature/Rutas`.
 
 **Objetivo:** dejar una base confiable y corregir defectos que no cambian contratos.
 
@@ -582,20 +596,26 @@ Por cada lote:
 
 ### Fase 3 — Retiro de aliases y limpieza (1 semana + ventana de 60 días)
 
+**Estado:** cerrada el 2026-12-18 (`0c553aa`, `76efc54`). No se requirió ventana de observación ni telemetría por la excepción documentada en la sección 7.4.
+
 **Objetivo:** retirar la deuda temporal con evidencia.
 
 Tareas:
 
-- Revisar la telemetría de aliases.
+- Revisar la telemetría de aliases (sustituida por la evidencia de no-producción y ausencia de enlaces públicos).
 - Retirar los que cumplan el criterio de la sección 7.4.
 - Eliminar las declaraciones duplicadas que ya no tengan consumidores.
 - Confirmar el estado de las diez rutas sin referencia literal.
 - Actualizar `docs/auditoria-rutas.md` y `docs/inventario-rutas.csv`.
 - Actualizar la documentación operativa y los escenarios BDD afectados.
 
+**Ejecutado:** se retiraron los 88 aliases `legacy.*` (81 URIs únicas), los 51 métodos públicos `*Legacy` y los 5 helpers privados `redirectLegacy`; se eliminó `AutorizacionAliasLegacyTest` y se sustituyó `CompatibilidadFaseDosTest` por `RutasCanonicasTest` y `RutasRetiradasTest`; `InvariantesRutasTest` pasó a exigir cero URIs con mayúsculas y se retiró la fixture de línea base. El inventario final tiene 130 rutas propias (134 con infraestructura), 0 nombres `legacy.*`, 0 URIs con mayúsculas y 0 duplicados. `php artisan route:cache` y `route:clear` funcionan en el contenedor; la suite de rutas pasa completa y la suite general queda en 147 pruebas aprobadas con los 8 fallos heredados de Breeze fuera de alcance.
+
 **Criterio de cierre:** no quedan aliases sin justificación; el inventario refleja el estado final; las pruebas pasan.
 
 ### Fase 4 — Guardarraíles (continuo)
+
+**Estado:** base en vigor. Los guardarraíles de rutas ya están en `tests/Feature/Rutas` (`InvariantesRutasTest`, `ReferenciasRutasTest`, `RenombresRutasTest`, `RutasRetiradasTest`, `RutasCanonicasTest` y `HumoModulosTest`), junto con `route:cache` validado en contenedor.
 
 - Regla de revisión: toda ruta nueva debe seguir la convención.
 - Prueba de convención de nombres (regex) y de parámetros.
@@ -612,7 +632,7 @@ Tareas:
 |---|---|
 | Invariantes de rutas | Nombres únicos, sin mayúsculas en URIs, sin duplicados método+URI. |
 | Referencias estáticas | Todo `route('x')` y `routeIs('x')` literal apunta a una ruta o patrón existente. |
-| Aliases | Cada alias declarado existe y genera la misma URI/acción que su canónico. |
+| Aliases / compatibilidad histórica | No existe ningún nombre `legacy.*`; las URIs retiradas no reaparecen y los mapas históricos apuntan a rutas existentes. |
 | Rutas públicas | `/verificar-*`, `/inicio`, `/login`, `/password/*` siguen resolviendo. |
 | Humo por módulo | Un GET autenticado por área devuelve 200/302 y no 500. |
 | Autorización | Los roles siguen restringiendo las mismas rutas que antes. |
@@ -656,10 +676,11 @@ Característica: Transición de rutas sin romper consumidores
     Y no se devuelve un error 404
 
   Escenario: Un alias legacy se retira con evidencia
-    Dado que un alias no registró accesos durante la ventana de observación
-    Y no tiene referencias literales en el repositorio
+    Dado que la plataforma no está en producción
+    Y no existen enlaces públicos ni referencias literales al alias
     Cuando se elimina
     Entonces las pruebas de invariantes y de referencias pasan
+    Y la URI retirada deja de resolver
 
   Escenario: Un formulario no-GET no pierde su cuerpo
     Dado que un formulario envía una operación POST, PUT o DELETE a una URI anterior
@@ -675,8 +696,8 @@ Característica: Transición de rutas sin romper consumidores
 | Romper QR o enlaces impresos | Media | Alto | Congelar verificación; redirecciones permanentes; pruebas de QR. |
 | Romper correos de verificación o reset | Baja | Alto | No renombrar rutas de Laravel; pruebas de correo existentes. |
 | Perder cuerpo en POST/PUT/DELETE | Media | Alto | No redirigir no-GET; usar alias de misma acción. |
-| Referencias dinámicas no detectadas | Media | Medio | Telemetría de aliases; ventana de 60 días; no borrar por ausencia de grep. |
-| Alterar autorización sin querer | Media | Alto | Cambios de autorización en PR propio; paridad alias↔ruta vigente y pruebas por rol en `AutorizacionAliasLegacyTest`. |
+| Referencias dinámicas no detectadas | Media | Medio | Telemetría de aliases (no aplicada por no haber producción); no borrar por ausencia de grep sin verificación funcional. |
+| Alterar autorización sin querer | Media | Alto | Cambios de autorización en PR propio; pruebas por rol en `RutasCanonicasTest` y guardarraíles de rutas. |
 | Romper route model binding | Media | Medio | Cambiar parámetros por ruta, con prueba de la acción. |
 | Duplicar rutas y ensuciar `route:list` | Media | Bajo | Limitar aliases a casos justificados; retirarlos en fase 3. |
 | Pruebas insuficientes | Alta | Alto | Fase 0 agrega humo por módulo antes de renombrar. |
@@ -685,20 +706,22 @@ Característica: Transición de rutas sin romper consumidores
 
 ## 11. Decisiones que requieren aprobación
 
+Las decisiones 1 a 9 se aprobaron y ejecutaron en las fases 0 a 3. La decisión 10 (telemetría) no se implementó porque la plataforma nunca estuvo en producción y no existían enlaces públicos que observar; queda como práctica para futuras compatibilidades.
+
 1. **Convención de nombres:** `área.recurso.acción`, minúsculas y `snake_case` en segmentos. Recomendado.
 2. **Convención de URIs:** minúsculas, `kebab-case`, recursos en plural. Recomendado.
 3. **Alcance:** solo Nivel A en esta transición; Nivel B como backlog. Recomendado.
-4. **Ventana de compatibilidad:** 60 días o una release completa. Recomendado.
-5. **Duplicado de cursos:** conservar `/cursos/disponibles` como canónico y `/CursosDocente` como redirección. Recomendado.
-6. **Aliases de capacitación externa:** conservar `capacitacionesext.*` hasta actualizar vistas y confirmar enlaces externos. Recomendado.
+4. **Ventana de compatibilidad:** 60 días o una release completa. Recomendado (excepción documentada en la fase 3).
+5. **Duplicado de cursos:** conservar `/cursos/disponibles` como canónico y `/CursosDocente` como redirección. Recomendado (redirección retirada en fase 3).
+6. **Aliases de capacitación externa:** conservar `capacitacionesext.*` hasta actualizar vistas y confirmar enlaces externos. Recomendado (retirados en fase 3).
 7. **Autenticación:** no renombrar rutas de Laravel. Recomendado.
 8. **Verificación pública:** congelar nombres y URIs; solo pruebas y redirecciones si alguna vez cambian. Recomendado.
 9. **Closures:** convertir los tres closures a controladores para habilitar `route:cache`. Recomendado.
-10. **Telemetría:** registrar nombre, URI y fecha; no almacenar datos personales. Recomendado.
+10. **Telemetría:** registrar nombre, URI y fecha; no almacenar datos personales. Recomendado (no aplicado en esta transición).
 
 ## 12. Primer paso concreto
 
-El primer PR debe ser solo la fase 0:
+El primer PR corresponde a la fase 0 y **ya fue ejecutado** (`fc7a4ae`, `8e00a7a`):
 
 - eliminar la declaración duplicada de `/Cursos`;
 - corregir las siete comparaciones `routeIs('dashboard')`;
