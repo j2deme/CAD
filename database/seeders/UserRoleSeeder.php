@@ -2,25 +2,33 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
+use App\Models\Role;
+use App\Models\User;
 use App\Models\UserRole;
+use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class UserRoleSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Asigna el rol administrativo a la cuenta inicial sin usar IDs fijos.
      */
     public function run(): void
     {
-        $user_roles = [
-            ['user_id'=> '1','role_id' => '1'],
-        ];
+        $usuario = User::where('email', UserSeeder::ADMIN_EMAIL)->first();
+        $rol = Role::where('nombre', Role::ADMIN)->first();
 
-        foreach($user_roles as $user_role){
-            UserRole::create($user_role);
+        if (! $usuario || ! $rol) {
+            throw new RuntimeException(
+                'Ejecuta RoleSeeder y UserSeeder antes de UserRoleSeeder.'
+            );
         }
 
-        $this->command->info('Usuarios con roles creados');
+        UserRole::firstOrCreate([
+            'user_id' => $usuario->id,
+            'role_id' => $rol->id,
+        ]);
+
+        $this->command?->info('Rol administrativo verificado.');
     }
 }

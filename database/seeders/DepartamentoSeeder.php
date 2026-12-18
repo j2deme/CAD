@@ -2,43 +2,29 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Departamento;
+use Illuminate\Database\Seeder;
 
 class DepartamentoSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Catálogo base de departamentos. Es idempotente por nombre.
      */
     public function run(): void
     {
         $departamentos = [
-            ['nombre' => 'Ciencias Basicas'],
-            ['nombre' => 'Ciencias Economico - Administrativas'],
-            ['nombre' => 'Sistema y computacion'],
-            ['nombre' => 'Industrial'],
-            ['nombre' => 'Ingenierias'],
-            ['nombre' => 'Agronomia']
+            'Ciencias Basicas',
+            'Ciencias Economico - Administrativas',
+            'Sistema y computacion',
+            'Industrial',
+            'Ingenierias',
+            'Agronomia',
         ];
 
-        foreach($departamentos as $departamento){
-            Departamento::create($departamento);
+        foreach ($departamentos as $nombre) {
+            Departamento::firstOrCreate(['nombre' => $nombre]);
         }
 
-        $this->command->info('Departamentos creados');
+        $this->command?->info('Departamentos verificados.');
     }
 }
-/*DEPARTAMENTOS
-Ciencias Basicas
-Ciencias Economico - Administrativas
-Sistema y computacion
-Industrial
-Ingenierias
-Agronomia
-*/
-/*ROLES
-admin
-jefedepartamento
-docente
-*/

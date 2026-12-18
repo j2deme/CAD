@@ -1,0 +1,132 @@
+<?php
+
+namespace Tests\Feature\BaseDatos;
+
+use App\Models\DatoGeneral;
+use App\Models\Departamento;
+use App\Models\Participante;
+use App\Models\Periodo;
+use App\Models\Role;
+use App\Models\User;
+use App\Models\UserRole;
+use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoSeeder;
+use Database\Seeders\PruebasSeeder;
+use Database\Seeders\UserSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use RuntimeException;
+use Tests\TestCase;
+
+class InstalacionSeedersTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_instalacion_limpia_crea_cuenta_administrativa_y_datos_generales(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $admin = User::where('email', UserSeeder::ADMIN_EMAIL)->firstOrFail();
+
+        $this->assertTrue(Hash::check(UserSeeder::ADMIN_PASSWORD, $admin->password));
+        $this->assertTrue($admin->roles()->where('nombre', Role::ADMIN)->exists());
+        $this->assertTrue($admin->datoGeneral()->exists());
+        $this->assertSame('admin', $admin->datoGeneral->nombre);
+        $this->assertNotNull($admin->datoGeneral->departamento_id);
+        $this->assertSame('Ciencias Basicas', $admin->datoGeneral->departamento->nombre);
+        $this->assertTrue($admin->participante()->exists());
+    }
+
+    public function test_seeder_principal_es_idempotente(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $conteos = $this->conteosInstalacion();
+
+        $this->assertGreaterThan(0, $conteos['users']);
+        $this->assertGreaterThan(0, $conteos['roles']);
+        $this->assertGreaterThan(0, $conteos['departamentos']);
+        $this->assertGreaterThan(0, $conteos['periodos']);
+        $this->assertGreaterThan(0, $conteos['datos_generales']);
+        $this->assertGreaterThan(0, $conteos['participantes']);
+        $this->assertGreaterThan(0, $conteos['user_roles']);
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame($conteos, $this->conteosInstalacion());
+    }
+
+    public function test_seeder_principal_no_carga_datos_demostrativos(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertDatabaseMissing('users', ['email' => 'participante.demo@tecvalles.mx']);
+        $this->assertDatabaseMissing('users', ['email' => 'instructor.demo@tecvalles.mx']);
+        $this->assertSame(0, User::where('email', 'like', '%demo%')->count());
+        $this->assertSame(0, DatoGeneral::where('nombre', 'like', '%demo%')->count());
+        $this->assertDatabaseCount('cursos', 0);
+        $this->assertDatabaseCount('diplomados', 0);
+        $this->assertDatabaseCount('capacitaciones_externas', 0);
+    }
+
+    public function test_seeder_de_pruebas_crea_datos_deterministas_y_no_es_demo(): void
+    {
+        $this->seed(PruebasSeeder::class);
+
+        $usuario = User::where('email', PruebasSeeder::EMAIL)->firstOrFail();
+
+        $this->assertTrue(Hash::check(PruebasSeeder::PASSWORD, $usuario->password));
+        $this->assertTrue($usuario->roles()->where('nombre', Role::ADMIN)->exists());
+        $this->assertTrue($usuario->datoGeneral()->exists());
+        $this->assertTrue($usuario->participante()->exists());
+        $this->assertDatabaseCount('users', 1);
+        $this->assertSame(0, User::where('email', 'like', '%demo%')->count());
+        $this->assertDatabaseCount('cursos', 0);
+
+        $conteos = $this->conteosInstalacion();
+        $this->seed(PruebasSeeder::class);
+        $this->assertSame($conteos, $this->conteosInstalacion());
+    }
+
+    public function test_seeder_de_pruebas_rechaza_ejecucion_fuera_de_testing(): void
+    {
+        $ambienteOriginal = app()->environment();
+        app()->detectEnvironment(fn () => 'local');
+
+        try {
+            $this->seed(PruebasSeeder::class);
+            $this->fail('PruebasSeeder debió rechazar un entorno distinto de testing.');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('APP_ENV=testing', $e->getMessage());
+        } finally {
+            app()->detectEnvironment(fn () => $ambienteOriginal);
+        }
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_seeder_demo_solo_se_ejecuta_en_local(): void
+    {
+        try {
+            $this->seed(DemoSeeder::class);
+            $this->fail('DemoSeeder debió rechazar el entorno de pruebas.');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('APP_ENV=local', $e->getMessage());
+        }
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    private function conteosInstalacion(): array
+    {
+        return [
+            'users' => User::count(),
+            'roles' => Role::count(),
+            'departamentos' => Departamento::count(),
+            'periodos' => Periodo::count(),
+            'datos_generales' => DatoGeneral::count(),
+            'participantes' => Participante::count(),
+            'user_roles' => UserRole::count(),
+        ];
+    }
+}

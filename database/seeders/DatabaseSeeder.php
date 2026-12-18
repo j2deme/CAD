@@ -2,13 +2,15 @@
 
 namespace Database\Seeders;
 
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database.
+     * Datos mínimos para que una instalación desde cero quede operativa.
+     *
+     * Los datos de demostración se ejecutan aparte con DemoSeeder (solo local)
+     * y los datos deterministas de pruebas con PruebasSeeder (solo testing).
      */
     public function run(): void
     {
@@ -17,13 +19,8 @@ class DatabaseSeeder extends Seeder
             PeriodoSeeder::class,
             RoleSeeder::class,
             UserSeeder::class,
-                // CursoSeeder::class, // datos de ejemplo — omitido en producción
             InitialSeeder::class,
-                // SugeridoSeeder::class, // datos de ejemplo — omitido en producción
             UserRoleSeeder::class,
-            // Agrega aquí otros seeders, por ejemplo:
-            // UserSeeder::class,
-            // RoleSeeder::class,
         ]);
     }
 }

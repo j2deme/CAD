@@ -2,50 +2,31 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
 class UserSeeder extends Seeder
 {
+    public const ADMIN_EMAIL = 'admin@tecvalles.mx';
+
+    public const ADMIN_PASSWORD = '12345678';
+
     /**
-     * Run the database seeds.
+     * Crea la cuenta administrativa inicial sin escribir columnas retiradas.
+     * El nombre de la persona vive en `datos_generales` (ver InitialSeeder).
      */
     public function run(): void
     {
-        $users = [
+        User::firstOrCreate(
+            ['email' => self::ADMIN_EMAIL],
             [
-                'email' => 'admin@tecvalles.mx',
-                'nombre' => 'admin',
-                'password' => bcrypt('12345678'),
+                'password' => Hash::make(self::ADMIN_PASSWORD),
                 'tipo' => 1,
+                'estatus' => true,
             ]
-        ];
+        );
 
-        foreach ($users as $user) {
-            User::firstOrCreate(
-                ['email' => $user['email']],
-                [
-                    'nombre' => $user['nombre'] ?? null,
-                    'password' => $user['password'],
-                    'tipo' => $user['tipo'] ?? 1,
-                ]
-            );
-        }
-
-        $this->command->info('Usuarios creados');
+        $this->command?->info('Cuenta administrativa verificada.');
     }
-
 }
-/*DEPARTAMENTOS
-Ciencias Basicas
-Ciencias Economico - Administrativas
-Sistema y computacion
-Industrial
-Ingenierias
-Agronomia
-*/
-/*ROLES
-admin
-jefedepartamento
-docente
-*/

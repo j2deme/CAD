@@ -107,7 +107,9 @@ class DemoSeeder extends Seeder
                 ]);
             }
 
-            $adminParticipanteId = DB::table('participantes')->where('user_id', 1)->value('id');
+            $adminParticipanteId = DB::table('participantes')
+                ->where('user_id', DB::table('users')->where('email', UserSeeder::ADMIN_EMAIL)->value('id'))
+                ->value('id');
             $instructorId = DB::table('instructores')->where('user_id', $instructorUser->id)->value('id');
             if (!$instructorId) {
                 $instructorId = DB::table('instructores')->insertGetId([
