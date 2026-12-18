@@ -63,42 +63,6 @@ public function index(Request $request)
 }
 
     /**
-     * Compatibilidad de URIs: /instructor/curso/{curso} → /instructor/cursos/{curso}.
-     */
-    public function redirectShowLegacy(Request $request, $curso)
-    {
-        return $this->redirectLegacy($request, 'instructor.cursos.show', ['curso' => $curso]);
-    }
-
-    /**
-     * Compatibilidad de URIs: /instructor/calificar/{inscripcion} → /instructor/calificaciones/{inscripcion}/edit.
-     */
-    public function redirectEditLegacy(Request $request, $inscripcion)
-    {
-        return $this->redirectLegacy($request, 'instructor.calificaciones.edit', ['inscripcion' => $inscripcion]);
-    }
-
-    /**
-     * Compatibilidad de URIs: /instructor/subir-calificacion/{curso} → /instructor/cursos/{curso}/calificaciones/subir.
-     */
-    public function redirectSubirLegacy(Request $request, $curso)
-    {
-        return $this->redirectLegacy($request, 'instructor.calificaciones.subir', ['curso' => $curso]);
-    }
-
-    private function redirectLegacy(Request $request, string $destino, array $parametros = [])
-    {
-        $url = route($destino, $parametros);
-
-        if ($request->getQueryString()) {
-            $url .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($url, 301);
-    }
-
-
-    /**
      * Show the form for creating a new resource.
      */
     public function create()

@@ -16,26 +16,6 @@ use Illuminate\Support\Facades\Redirect;
 
 class UsuarioController extends Controller
 {
-    public function redirectEditLegacy(string $id, \Illuminate\Http\Request $request)
-    {
-        $destino = route('usuarios.edit', ['usuario' => $id]);
-        if ($request->getQueryString()) {
-            $destino .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($destino, 301);
-    }
-
-    public function redirectShowLegacy(string $id, \Illuminate\Http\Request $request)
-    {
-        $destino = route('usuarios.show', ['usuario' => $id]);
-        if ($request->getQueryString()) {
-            $destino .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($destino, 301);
-    }
-
     /**
      * Display a listing of the resource.
      */

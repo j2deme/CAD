@@ -167,33 +167,6 @@ class EncuestaController extends Controller
     }
 
     /**
-     * Compatibilidad de URIs: /encuesta/{curso} → /encuestas/{curso}.
-     */
-    public function redirectFormularioLegacy(Request $request, $curso)
-    {
-        return $this->redirectLegacy($request, 'encuestas.formulario', ['curso' => $curso]);
-    }
-
-    /**
-     * Compatibilidad de URIs: /encuestas/resultados/{curso} → /encuestas/{curso}/resultados.
-     */
-    public function redirectResultadosLegacy(Request $request, $curso)
-    {
-        return $this->redirectLegacy($request, 'encuestas.resultados', ['curso' => $curso]);
-    }
-
-    private function redirectLegacy(Request $request, string $destino, array $parametros = [])
-    {
-        $url = route($destino, $parametros);
-
-        if ($request->getQueryString()) {
-            $url .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($url, 301);
-    }
-
-    /**
      * Verifica que el usuario pueda consultar los resultados de un curso.
      *
      * Pueden consultarlos la coordinación (admin/CAD/subdirector), el jefe

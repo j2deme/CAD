@@ -4,19 +4,14 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Renombres aplicados
+    | Renombres aplicados (registro histórico)
     |--------------------------------------------------------------------------
     |
-    | Mapa de nombre legacy => nombre canónico, solo como registro de la
-    | transición. Laravel conserva una sola ruta por método + URI y
-    | refreshNameLookups() descarta los nombres previos, así que dos
-    | definiciones con la misma URI no pueden conservar ambos nombres.
-    |
-    | Para estos renombres todos los consumidores eran internos y las URIs no
-    | cambiaron: se actualizaron las referencias en el mismo cambio. Si en el
-    | futuro un nombre legacy necesita seguir resolviendo para consumidores
-    | externos o dinámicos, se implementará un resolvedor explícito y se
-    | declarará en `route_names`.
+    | Mapa de nombre anterior => nombre canónico. Ya no existe ningún alias
+    | activo: los consumidores internos se actualizaron en su momento y los
+    | nombres anteriores se retiraron en la fase 3. Este mapa se conserva como
+    | guardarraíl para que el código no vuelva a usarlos y para fijar que
+    | apuntan a rutas existentes.
     |
     */
 
@@ -117,8 +112,7 @@ return [
     | Aliases de nombre con resolvedor explícito
     |--------------------------------------------------------------------------
     |
-    | Vacío por ahora. Se usará solo si un consumidor externo o dinámico
-    | obliga a conservar un nombre anterior.
+    | Vacío: no hay aliases de nombre activos tras la fase 3.
     |
     */
 
@@ -126,11 +120,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Aliases de URI
+    | URIs retiradas
     |--------------------------------------------------------------------------
     |
-    | Mapa de URI antigua => URI canónica. Se poblará en la fase 2
-    | (normalización de URIs) y alimentará la telemetría de rutas legacy.
+    | Mapa de URI anterior => URI canónica. Las rutas antiguas ya no están
+    | registradas; este registro lo consume la prueba de guardarraíl para
+    | impedir que reaparezcan.
     |
     */
 

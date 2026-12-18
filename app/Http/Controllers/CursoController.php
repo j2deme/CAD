@@ -20,75 +20,6 @@ use Illuminate\Support\Facades\DB;
 
 class CursoController extends Controller
 {
-    private function redirectLegacy(Request $request, string $destino, array $parameters = []): \Illuminate\Http\RedirectResponse
-    {
-        $url = route($destino, $parameters);
-        if ($request->getQueryString()) {
-            $url .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($url, 301);
-    }
-
-    public function redirectIndexLegacy(Request $request)
-    {
-        return $this->redirectLegacy($request, 'cursos.index');
-    }
-
-    public function redirectShowLegacy(Request $request, $id)
-    {
-        return $this->redirectLegacy($request, 'cursos.show', ['curso' => $id]);
-    }
-
-    public function redirectDisponiblesLegacy(Request $request)
-    {
-        return $this->redirectLegacy($request, 'cursos.disponibles.index');
-    }
-
-    public function redirectEditLegacy(Request $request, $id)
-    {
-        return $this->redirectLegacy($request, 'cursos.edit', ['curso' => $id]);
-    }
-
-    public function redirectCreateLegacy(Request $request, $id)
-    {
-        return $this->redirectLegacy($request, 'cursos.create', ['solicitud' => $id]);
-    }
-
-    /**
-     * Compatibilidad de URIs de documentos y calificaciones de curso.
-     */
-    public function redirectPdfLegacy(Request $request, $curso)
-    {
-        return $this->redirectLegacy($request, 'cursos.pdf', ['curso' => $curso]);
-    }
-
-    public function redirectConstanciaLegacy(Request $request, $curso, $participante)
-    {
-        return $this->redirectLegacy($request, 'cursos.constancias.show', [
-            'curso' => $curso,
-            'participante' => $participante,
-        ]);
-    }
-
-    public function redirectReconocimientoLegacy(Request $request, $curso, $instructor)
-    {
-        return $this->redirectLegacy($request, 'cursos.reconocimientos.instructor', [
-            'curso' => $curso,
-            'instructor' => $instructor,
-        ]);
-    }
-
-    public function redirectEntregarLegacy(Request $request, $curso)
-    {
-        return $this->redirectLegacy($request, 'cursos.calificaciones.entregar', ['curso' => $curso]);
-    }
-
-    public function redirectDevolverLegacy(Request $request, $curso)
-    {
-        return $this->redirectLegacy($request, 'cursos.calificaciones.devolver', ['curso' => $curso]);
-    }
-
     /**
      * Display a listing of the resource.
      */
@@ -283,16 +214,6 @@ class CursoController extends Controller
         return view('vistas.cursos.admin.edit', compact('curso', 'periodos', 'instructores', 'departamentos'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function updateLegacy(Request $request, $id)
-    {
-        $curso = Curso::findOrFail($id);
-
-        return $this->update($request, $curso);
-    }
-
     public function update(Request $request, Curso $curso)
     {
         // Validación de la solicitud
@@ -344,13 +265,6 @@ class CursoController extends Controller
         return redirect(route('cursos.show', $curso->id))->with('success', 'Curso actualizado correctamente.');
     }
 
-    public function terminarCursoLegacy($id)
-    {
-        $curso = Curso::findOrFail($id);
-
-        return $this->terminar_curso($curso);
-    }
-
     public function terminar_curso(Curso $curso)
     {
         try {
@@ -360,13 +274,6 @@ class CursoController extends Controller
         } catch (\Exception $e) {
             return redirect()->route('inicio')->with('error', 'Ocurrió un error al terminar el curso.');
         }
-    }
-
-    public function iniciarCursoLegacy($id)
-    {
-        $curso = Curso::findOrFail($id);
-
-        return $this->iniciar_curso($curso);
     }
 
     public function iniciar_curso(Curso $curso)
@@ -507,16 +414,6 @@ class CursoController extends Controller
         } catch (\Exception $e) {
             return redirect()->route('cursos.index')->with('error', 'Error al devolver las calificaciones: ' . $e->getMessage());
         }
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroyLegacy($id)
-    {
-        $curso = Curso::findOrFail($id);
-
-        return $this->destroy($curso);
     }
 
     public function destroy(Curso $curso)

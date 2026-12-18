@@ -10,36 +10,6 @@ use Illuminate\Support\Facades\Auth;
 
 class CursoParticipanteController extends Controller
 {
-    public function redirectCursandoLegacy(Request $request)
-    {
-        $url = route('cursos.cursando.index');
-        if ($request->getQueryString()) {
-            $url .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($url, 301);
-    }
-
-    public function redirectTerminadosLegacy(Request $request)
-    {
-        $url = route('cursos.terminados.index');
-        if ($request->getQueryString()) {
-            $url .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($url, 301);
-    }
-
-    public function redirectTerminadoShowLegacy(Request $request, $id)
-    {
-        $url = route('cursos.terminados.show', ['curso' => $id]);
-        if ($request->getQueryString()) {
-            $url .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($url, 301);
-    }
-
     /**
      * Display a listing of the resource.
      */
@@ -210,16 +180,6 @@ class CursoParticipanteController extends Controller
     public function update(Request $request, string $id)
     {
         //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroyLegacy($id)
-    {
-        $participanteInscrito = CursoParticipante::findOrFail($id);
-
-        return $this->destroy($participanteInscrito);
     }
 
     public function destroy(CursoParticipante $participanteInscrito)

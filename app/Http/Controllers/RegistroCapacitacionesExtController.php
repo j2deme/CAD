@@ -21,42 +21,6 @@ class RegistroCapacitacionesExtController extends Controller
         return view('externa.dashboard');
     }
 
-    private function redirectLegacy(Request $request, string $destino, array $parametros = []): \Illuminate\Http\RedirectResponse
-    {
-        $url = route($destino, $parametros);
-
-        if ($request->getQueryString()) {
-            $url .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($url, 301);
-    }
-
-    public function redirectCreateLegacy(Request $request)
-    {
-        return $this->redirectLegacy($request, 'externa.registros.create');
-    }
-
-    public function redirectPropiosLegacy(Request $request)
-    {
-        return $this->redirectLegacy($request, 'externa.registros.propios.index');
-    }
-
-    public function redirectIndexLegacy(Request $request)
-    {
-        return $this->redirectLegacy($request, 'externa.registros.index');
-    }
-
-    public function redirectFiltrarLegacy(Request $request)
-    {
-        return $this->redirectLegacy($request, 'externa.registros.filtrar');
-    }
-
-    public function redirectConstanciaLegacy(Request $request, $registro)
-    {
-        return $this->redirectLegacy($request, 'externa.constancias.show', ['registro' => $registro]);
-    }
-
     public function store(Request $request)
     {
         // Validación de los datos

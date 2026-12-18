@@ -11,46 +11,6 @@ use Illuminate\Support\Facades\Auth;
 
 class SolicitarCursoController extends Controller
 {
-    public function redirectAdminLegacy(\Illuminate\Http\Request $request)
-    {
-        $destino = route('solicitudes.index');
-        if ($request->getQueryString()) {
-            $destino .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($destino, 301);
-    }
-
-    public function redirectShowLegacy(string $solicitud, \Illuminate\Http\Request $request)
-    {
-        $destino = route('solicitudes.show', ['solicitud' => $solicitud]);
-        if ($request->getQueryString()) {
-            $destino .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($destino, 301);
-    }
-
-    public function redirectCreateLegacy(\Illuminate\Http\Request $request)
-    {
-        $destino = route('solicitudes.create');
-        if ($request->getQueryString()) {
-            $destino .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($destino, 301);
-    }
-
-    public function redirectOwnLegacy(\Illuminate\Http\Request $request)
-    {
-        $destino = route('solicitudes.propias.index');
-        if ($request->getQueryString()) {
-            $destino .= '?'.$request->getQueryString();
-        }
-
-        return redirect()->to($destino, 301);
-    }
-
     /**
      * ADMIN: Ver todas las solicitudes DNC
      */
