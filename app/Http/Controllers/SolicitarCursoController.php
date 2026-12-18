@@ -205,9 +205,22 @@ class SolicitarCursoController extends Controller
             return redirect()->route('inicio')->with('error', 'No tienes acceso a esta solicitud.');
         }
 
-        $solicitarcurso->delete();
+        if ((int) $solicitarcurso->estatus === 0) {
+            $solicitarcurso->forceDelete();
 
-        return redirect(route('solicitudes.propias.index'));
+            return redirect(route('solicitudes.propias.index'))
+                ->with('success', 'Solicitud eliminada definitivamente.');
+        }
+
+        if ((int) $solicitarcurso->estatus === 1) {
+            $solicitarcurso->delete();
+
+            return redirect(route('solicitudes.propias.index'))
+                ->with('success', 'Solicitud archivada.');
+        }
+
+        return redirect(route('solicitudes.propias.index'))
+            ->with('error', 'No se puede retirar una solicitud aceptada.');
     }
 
     /**

@@ -67,6 +67,26 @@
             color: white;
         }
 
+        .btn-delete {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #b91c1c;
+            color: white;
+        }
+
+        .btn-archive {
+            background: #d97706;
+            color: white;
+        }
+
+        .btn-archive:hover {
+            background: #b45309;
+            color: white;
+        }
+
         .search-form {
             display: flex;
             flex-wrap: wrap;
@@ -209,6 +229,30 @@
                                    title="Ver detalles">
                                     <i class="fas fa-eye"></i>
                                 </a>
+
+                                @if ((int) $solicitar->estatus === 0)
+                                    <form method="POST" action="{{ route('solicitudes.destroy', $solicitar->id) }}"
+                                          class="d-inline"
+                                          onsubmit="return confirm('¿Eliminar definitivamente esta solicitud?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-action btn-delete"
+                                                title="Eliminar" aria-label="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                @elseif ((int) $solicitar->estatus === 1)
+                                    <form method="POST" action="{{ route('solicitudes.destroy', $solicitar->id) }}"
+                                          class="d-inline"
+                                          onsubmit="return confirm('¿Archivar esta solicitud negada?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-action btn-archive"
+                                                title="Archivar" aria-label="Archivar">
+                                            <i class="fas fa-archive"></i>
+                                        </button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                     @empty

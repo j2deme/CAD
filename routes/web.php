@@ -100,18 +100,18 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
     Route::get('/encuestas/{curso}/resultados', [EncuestaController::class, 'resultados'])->name('encuestas.resultados');
 });
 
-Route::middleware(['auth', 'role:Jefe departamento,admin,CAD'])->group(function (){
-    // DNC
-    Route::get('/solicitudes/{solicitud}', [SolicitarCursoController::class, 'show'])->name('solicitudes.show');
-});
-
 Route::middleware(['auth', 'role:Jefe departamento'])->group(function (){
 
-    // DNC
+    // DNC: las rutas estáticas deben resolverse antes de /solicitudes/{solicitud}
     Route::get('/solicitudes/create', [SolicitarCursoController::class, 'create'])->name('solicitudes.create');
     Route::post('/solicitudes', [SolicitarCursoController::class, 'store'])->name('solicitudes.store');
     Route::get('/solicitudes/propias', [SolicitarCursoController::class, 'jefe_departamento_index'])->name('solicitudes.propias.index');
     Route::delete('/solicitudes/{solicitud}', [SolicitarCursoController::class, 'destroy'])->name('solicitudes.destroy');
+});
+
+Route::middleware(['auth', 'role:Jefe departamento,admin,CAD'])->group(function (){
+    // DNC
+    Route::get('/solicitudes/{solicitud}', [SolicitarCursoController::class, 'show'])->name('solicitudes.show');
 });
 
 Route::middleware(['auth', 'role:admin,CAD,Jefe departamento,Subdirector Academico'])->group(function () {
