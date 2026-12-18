@@ -132,10 +132,11 @@ return [
             'sends' => 'Credenciales; solicitud de restablecimiento; confirmación de contraseña actualizada; datos propios del perfil.',
             'receives' => 'Si el acceso es válido, llega al inicio. La persona recibe correo de verificación al registrarse y correo con enlace al solicitar restablecimiento. Las solicitudes autenticadas de verificación envían un correo de verificación al titular.',
             'steps' => [
-                'Administración o CAD registra una cuenta, captura sus datos generales y departamento, y puede asignar uno o varios roles.',
+                'Administración o CAD registra una cuenta, captura sus datos generales y departamento, y puede asignar uno o varios roles; el registro público permanece deshabilitado.',
                 'La creación administrativa genera un perfil de participante; si entre los roles se incluye Instructor, también se crea el perfil de instructor.',
-                'El usuario nuevo recibe el proceso de verificación de correo; el inicio de sesión no está condicionado a que el correo esté verificado en la solicitud de acceso observada.',
-                'La persona autenticada puede actualizar datos de perfil, cambiar contraseña con la contraseña actual o solicitar la eliminación de su cuenta confirmando su contraseña.',
+                'La cuenta nueva queda pendiente de verificar su correo y recibe la notificación con un enlace firmado; al abrirlo, el correo queda verificado. El inicio de sesión no está condicionado a que el correo esté verificado.',
+                'La persona autenticada puede solicitar el reenvío del correo de verificación y recuperar su contraseña mediante el enlace de recuperación disponible en el acceso.',
+                'La persona autenticada puede actualizar datos de perfil, cambiar contraseña con la contraseña actual o solicitar la eliminación de su cuenta confirmando su contraseña. Si cambia su correo, la verificación vuelve a quedar pendiente y se envía un nuevo enlace.',
                 'La edición administrativa puede cambiar roles, departamento, tipo de usuario y contraseña; también activa o desactiva la cuenta.',
             ],
             'observations' => [
@@ -284,8 +285,9 @@ return [
                 'La jefatura registra una solicitud y la plataforma la asocia a su departamento, primero por jefatura asignada y, si falta, por su adscripción.',
                 'Sin departamento asociado no se guarda la solicitud y se muestra el motivo.',
                 'La jefatura consulta únicamente sus solicitudes en su listado; al abrir un detalle se comprueba que sea propio o que quien consulta sea administración/CAD.',
-                'Administración o CAD consulta el conjunto general, filtra y puede marcar una solicitud como negada.',
-                'Desde una solicitud se inicia el registro de curso; al guardarlo, la solicitud queda marcada como atendida.',
+                'En Mis solicitudes, una pendiente propia ofrece Eliminar y se borra físicamente; una negada propia ofrece Archivar y se conserva con borrado lógico fuera de los listados activos; una aceptada no permite retiro. Ver detalles se conserva en los tres estatus y el servidor valida propiedad y estatus.',
+                'Administración o CAD consulta el conjunto general de solicitudes activas, filtra y puede marcar una solicitud como negada.',
+                'Desde una solicitud se inicia el registro de curso; al guardarlo, la solicitud queda marcada como aceptada o atendida.',
             ],
             'observations' => [
                 'En los flujos revisados no aparece un correo o notificación automática a la jefatura cuando una solicitud se niega o se convierte en curso; la respuesta se consulta en la plataforma.',

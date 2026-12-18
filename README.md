@@ -12,6 +12,10 @@ Los escenarios de comportamiento actual se conservan en `features/actual/` y se 
 
 La fotografía actual de rutas, nombres, middleware y referencias internas está en [`docs/auditoria-rutas.md`](docs/auditoria-rutas.md), con el inventario completo y filtrable en [`docs/inventario-rutas.csv`](docs/inventario-rutas.csv). Es un snapshot de referencia; se debe regenerar después de cambios en rutas o consumidores.
 
+## Base de datos y seeders
+
+El estado del esquema, las decisiones aplicadas y la propuesta semántica en bloque están en [`docs/plan-estandarizacion-base-datos.md`](docs/plan-estandarizacion-base-datos.md), [`docs/diccionario-datos.md`](docs/diccionario-datos.md) y [`docs/aclaraciones-vocabulario.md`](docs/aclaraciones-vocabulario.md). La instalación base usa `php artisan migrate --force` seguido de `php artisan db:seed`; `DemoSeeder` (solo `local`) y `PruebasSeeder` (solo `testing`) se ejecutan de forma explícita y separada.
+
 ## Requisitos del Sistema
 
 ### Software Necesario
@@ -107,8 +111,22 @@ EXIT;
 # Crear tablas en la base de datos
 php artisan migrate --force
 
-# Insertar datos iniciales (opcional)
+# Insertar datos mínimos de instalación (idempotente)
 php artisan db:seed
+```
+
+Para datos de demostración en desarrollo local (no se ejecutan en la siembra principal):
+
+```bash
+# Solo APP_ENV=local
+php artisan db:seed --class=DemoSeeder
+```
+
+Para datos deterministas de pruebas (solo APP_ENV=testing; la suite usa SQLite en memoria):
+
+```bash
+# Solo APP_ENV=testing
+php artisan db:seed --class=PruebasSeeder
 ```
 
 ### 6. Instalar Dependencias Frontend
@@ -188,6 +206,7 @@ php artisan migrate
 php artisan migrate:rollback
 
 # Resetear BD y ejecutar seeders
+# Solo en desarrollo local: es destructivo y reconstruye la base con los datos mínimos
 php artisan migrate:fresh --seed
 ```
 

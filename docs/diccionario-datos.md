@@ -2,7 +2,7 @@
 
 **Fuente:** esquema real de la base `cad` en MariaDB 11.8.9-MariaDB, capturado el 2026-12-07. **Autoritativo** para tipos, nulabilidad, valores predeterminados, índices y claves foráneas; complementa [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md).
 
-**Alcance:** 24 tablas, 232 columnas, 28 claves foráneas y 49 migraciones aplicadas. Estandarizaciones aplicadas: `telefono_institucional`, `cursos.fecha_inicio`/`fecha_termino`, `instructor_id`, `comentario_revision`, tabla `capacitaciones_externas`, `cursos.numero_registro`, retiro de `users.nombre` a favor de `datos_generales.nombre` y vínculo `capacitaciones_externas.user_id` con `users.id`. Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
+**Alcance:** 24 tablas, 234 columnas, 28 claves foráneas y 51 migraciones aplicadas. Estandarizaciones aplicadas: `telefono_institucional`, `cursos.fecha_inicio`/`fecha_termino`, `instructor_id`, `comentario_revision`, tabla `capacitaciones_externas`, `cursos.numero_registro`, retiro de `users.nombre` a favor de `datos_generales.nombre`, vínculo `capacitaciones_externas.user_id` con `users.id`, verificación de correo (`users.email_verified_at`) y archivo lógico de solicitudes (`solicitudes_curso.deleted_at`). Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
 
 **Lectura:** `columna:tipo` indica `NOT NULL`; `columna:tipo?` indica que admite `NULL`; `=valor` es el valor predeterminado. Los tipos son los reportados por `information_schema`, no una propuesta de diseño.
 
@@ -12,9 +12,9 @@
 
 ### `users`
 
-- **Columnas:** `id:bigint(20) unsigned`, `email:varchar(255)`, `password:varchar(255)`, `tipo:int(11)`, `estatus:tinyint(1)`=`1`, `remember_token:varchar(100)?`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Columnas:** `id:bigint(20) unsigned`, `email:varchar(255)`, `password:varchar(255)`, `tipo:int(11)`, `estatus:tinyint(1)`=`1`, `remember_token:varchar(100)?`, `created_at:timestamp?`, `updated_at:timestamp?`, `email_verified_at:timestamp?`
 - **Índices:** UNIQUE `users_email_unique` (email)
-- **Nota:** el nombre de la persona vive en `datos_generales.nombre`; `users.nombre` se retiró para evitar la duplicación.
+- **Nota:** el nombre de la persona vive en `datos_generales.nombre`; `users.nombre` se retiró para evitar la duplicación. `email_verified_at` es nulo mientras la cuenta no verifica su correo mediante el enlace firmado; el alta administrativa deja la cuenta pendiente y envía la notificación de verificación. El registro público permanece deshabilitado y las altas corresponden a administración o CAD.
 
 ### `roles`
 
@@ -83,9 +83,10 @@
 
 ### `solicitudes_curso`
 
-- **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned`, `departamento_id:bigint(20) unsigned`, `nombre:varchar(255)`, `prioridad:varchar(255)`, `objetivo:varchar(255)`, `instructor_propuesto:varchar(255)`, `contacto_propuesto:varchar(255)`, `num_participantes:int(11)`, `origen:text`, `requerimientos:text`, `estatus:int(11)`=`0`, `created_at:timestamp?`, `updated_at:timestamp?`
+- **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned`, `departamento_id:bigint(20) unsigned`, `nombre:varchar(255)`, `prioridad:varchar(255)`, `objetivo:varchar(255)`, `instructor_propuesto:varchar(255)`, `contacto_propuesto:varchar(255)`, `num_participantes:int(11)`, `origen:text`, `requerimientos:text`, `estatus:int(11)`=`0`, `created_at:timestamp?`, `updated_at:timestamp?`, `deleted_at:timestamp?`
 - **Claves foráneas:** `departamento_id` → `departamentos.id` (DELETE CASCADE, UPDATE RESTRICT); `user_id` → `users.id` (DELETE CASCADE, UPDATE RESTRICT)
 - **Índices:** `solicitudes_curso_departamento_id_foreign` (departamento_id); `solicitudes_curso_user_id_foreign` (user_id)
+- **Archivo lógico:** `estatus` usa `0 = Pendiente`, `1 = Negada`, `2 = Aceptada`. Una solicitud pendiente propia se elimina físicamente; una negada propia se archiva con `deleted_at` y se oculta de los listados activos conservando su registro; una aceptada no se puede eliminar ni archivar. La operación valida la propiedad del solicitante y la vista `Mis solicitudes` conserva `Ver detalles` en todos los estatus.
 
 ### `encuestas`
 
@@ -168,3 +169,6 @@
 - `diplomado_participante` y `diplomado_instructor` se llamaban `solicitud_docentes` y `solicitud_instructores` hasta el 2026-12-08. Conservan `estatus` como único estado (`0` pendiente, `1` negada, `2` aprobada) y usan `comentario_revision` para observaciones de revisión. Se retiraron `status`, `user_id` y `curso_id` por ser legado sin lecturas, y se agregó un índice único por (`diplomado_id` + persona), de modo que una persona no puede repetirse en el mismo diplomado pero sí solicitar otro.
 - `diplomado_participante` y `diplomado_instructor` exigen `diplomado_id` y persona (`NOT NULL`) desde el 2026-12-08. El borrado físico de un diplomado con solicitudes se bloquea (`RESTRICT`) y borrar un participante o instructor elimina sus solicitudes (`CASCADE`). Así el índice único no puede eludirse con `NULL` y no quedan solicitudes huérfanas. La migración aborta si encuentra filas huérfanas antes de aplicar el cambio.
 - `diplomados` usa archivo lógico (`deleted_at`) desde el 2026-12-08. Al “eliminar” un diplomado, la aplicación lo archiva si tiene solicitudes, módulos o calificaciones; solo hace borrado físico cuando no tiene dependencias. Los archivados se ocultan de la gestión activa, pero conservan sus folios, su verificación pública, sus constancias y pueden restaurarse. La generación de constancias y la numeración anual incluyen a los archivados para no alterar folios ya emitidos.
+- `users.email_verified_at` se agregó el 2026-12-18. La verificación de correo y la recuperación de contraseña por enlace están habilitadas; las cuentas creadas por administración o CAD quedan pendientes de verificación y reciben la notificación correspondiente. El registro público sigue deshabilitado.
+- `solicitudes_curso.deleted_at` se agregó el 2026-12-18 para archivar solicitudes negadas sin perder su historial. Las pendientes propias se eliminan físicamente y las aceptadas quedan bloqueadas. Los listados activos omiten las archivadas. La migración es reversible y no borra datos al revertirse.
+- Los significados y dominios de `tipo`, `clase`, `estatus`, `estado` y `origen` están en [`aclaraciones-vocabulario.md`](aclaraciones-vocabulario.md); la propuesta en bloque de la sección 0 está pendiente de aprobación y no cambia el esquema por sí sola.

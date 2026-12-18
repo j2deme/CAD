@@ -526,9 +526,9 @@ Si alguna condición no se cumple, el alias se conserva y se documenta.
 
 **Estado:** cerrada. `route:cache` funciona en el contenedor y la suite de rutas pasa en SQLite en memoria.
 
-**Nota de aislamiento:** `phpunit.xml` usa ahora `DB_CONNECTION=sqlite` y `DB_DATABASE=:memory:`. Antes, como esas líneas estaban comentadas, `RefreshDatabase` ejecutaba `migrate:fresh` sobre la base MySQL de desarrollo y la vaciaba. Los datos de demo se restauraron con `migrate:fresh --seed` y `DemoSeeder`.
+**Nota de aislamiento:** `phpunit.xml` usa `DB_CONNECTION=sqlite` y `DB_DATABASE=:memory:` también en `$_SERVER`, porque el contenedor exporta variables de MySQL que Laravel prioriza. Antes, `RefreshDatabase` podía ejecutar `migrate:fresh` sobre la base MySQL de desarrollo. La suite nunca debe usarse para reconstruir la base local; para una instalación limpia se ejecutan `php artisan migrate --force` y `php artisan db:seed`, con `DemoSeeder` y `PruebasSeeder` como ejecuciones explícitas y separadas según su entorno.
 
-**Deuda externa detectada:** ocho pruebas heredadas de Breeze (`EmailVerificationTest`, `RegistrationTest` y `ProfileTest`) siguen fallando porque asumen el esquema original (`name`, `email_verified_at`) y rutas o registro público que esta aplicación no conserva. No pertenecen a la transición de rutas; requieren su propia tarea de actualización o retiro. El criterio de fase 0 se valida con `php artisan test tests/Feature/Rutas`.
+**Deuda externa detectada y resuelta:** las pruebas heredadas de Breeze (`EmailVerificationTest`, `RegistrationTest` y `ProfileTest`) asumían el esquema original (`name`, `email_verified_at`) y rutas o registro público que esta aplicación ya no conserva. El 2026-12-18 se actualizaron a la aplicación real y la suite completa pasa. El criterio de fase 0 sigue validándose con `php artisan test tests/Feature/Rutas`.
 
 **Objetivo:** dejar una base confiable y corregir defectos que no cambian contratos.
 
@@ -609,7 +609,7 @@ Tareas:
 - Actualizar `docs/auditoria-rutas.md` y `docs/inventario-rutas.csv`.
 - Actualizar la documentación operativa y los escenarios BDD afectados.
 
-**Ejecutado:** se retiraron los 88 aliases `legacy.*` (81 URIs únicas), los 51 métodos públicos `*Legacy` y los 5 helpers privados `redirectLegacy`; se eliminó `AutorizacionAliasLegacyTest` y se sustituyó `CompatibilidadFaseDosTest` por `RutasCanonicasTest` y `RutasRetiradasTest`; `InvariantesRutasTest` pasó a exigir cero URIs con mayúsculas y se retiró la fixture de línea base. El inventario final tiene 130 rutas propias (134 con infraestructura), 0 nombres `legacy.*`, 0 URIs con mayúsculas y 0 duplicados. `php artisan route:cache` y `route:clear` funcionan en el contenedor; la suite de rutas pasa completa y la suite general queda en 147 pruebas aprobadas con los 8 fallos heredados de Breeze fuera de alcance.
+**Ejecutado:** se retiraron los 88 aliases `legacy.*` (81 URIs únicas), los 51 métodos públicos `*Legacy` y los 5 helpers privados `redirectLegacy`; se eliminó `AutorizacionAliasLegacyTest` y se sustituyó `CompatibilidadFaseDosTest` por `RutasCanonicasTest` y `RutasRetiradasTest`; `InvariantesRutasTest` pasó a exigir cero URIs con mayúsculas y se retiró la fixture de línea base. El inventario final tiene 130 rutas propias (134 con infraestructura), 0 nombres `legacy.*`, 0 URIs con mayúsculas y 0 duplicados. `php artisan route:cache` y `route:clear` funcionan en el contenedor; al 2026-12-18 la suite completa tiene 180 pruebas aprobadas y 1886 aserciones, una vez actualizadas las pruebas Breeze a la aplicación real.
 
 **Criterio de cierre:** no quedan aliases sin justificación; el inventario refleja el estado final; las pruebas pasan.
 

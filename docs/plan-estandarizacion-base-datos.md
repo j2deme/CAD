@@ -1,6 +1,6 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; dieciséis cambios aplicados y validados, incluidos los renombres de datos en SQLite y MariaDB, la normalización de modelos del lote 2e, la unicidad de asignaciones de rol y los nombres de relación en convención. Quedan las decisiones semánticas.
+**Estado:** estrategia general aprobada; veintiún cambios aplicados y validados, incluidos los renombres de datos en SQLite y MariaDB, la normalización de modelos del lote 2e, la unicidad de asignaciones de rol, los nombres de relación en convención, el archivo lógico de solicitudes y diplomados, la verificación de correo y los seeders de instalación. Queda pendiente de aprobación del usuario la propuesta semántica en bloque de [aclaraciones-vocabulario.md](aclaraciones-vocabulario.md) (sección 0).
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -12,7 +12,7 @@
 
 Homogeneizar progresivamente nombres físicos y código asociado, manteniendo las reglas funcionales, relaciones, autorización, formato de folios y URLs públicas de verificación. Separar **renombre**, **corrección de errores**, **cambio de tipo/restricción** y **rediseño del dominio**: no son intercambiables y cada uno necesita evidencia y aceptación propia.
 
-El inventario ya fue contrastado con la base local `cad` en MariaDB 11.8.9: coinciden 24 tablas, 237 columnas y los nombres; MariaDB confirma 31 claves foráneas. La base local no contenía datos de negocio al momento del corte (solo registros de `migrations`). No se debe ejecutar `migrate:fresh`, borrar datos ni reescribir migraciones ya aplicadas sin una decisión explícita y un entorno identificado.
+El inventario inicial se contrastó con la base local `cad` en MariaDB 11.8.9: coincidían 24 tablas, 237 columnas y los nombres; MariaDB confirmaba 31 claves foráneas. Tras los lotes aplicados al 2026-12-18, la base local tiene 24 tablas, 234 columnas, 28 claves foráneas y 51 migraciones aplicadas. La base local no contenía datos de negocio al momento del corte inicial. No se debe ejecutar `migrate:fresh`, borrar datos ni reescribir migraciones ya aplicadas sin una decisión explícita y un entorno identificado.
 
 ## Convenciones propuestas
 
@@ -49,7 +49,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 
 ### 0. Seguridad y línea base
 
-- Corregir y probar por separado la autorización de aliases de cursos; revisar también colisiones de rutas estáticas/dinámicas y binding antes de continuar con rutas.
+- **Hecho:** la autorización de los aliases legacy se alineó con su ruta vigente en la fase 2 y los aliases se retiraron en la fase 3; los guardarraíles de rutas impiden reintroducirlos. Revisar colisiones de rutas estáticas/dinámicas y binding antes de cualquier lote futuro de rutas.
 - **Hecho:** acceso de solo lectura al catálogo local contrastado con las migraciones; 24 tablas, 237 columnas, 31 claves foráneas y 32 migraciones aplicadas en el corte inicial. Sin diferencias de nombres.
 - **Hecho:** la base local `cad` no contenía datos de negocio (solo `migrations`). Aun así, cualquier reconstrucción destructiva sigue requiriendo autorización explícita.
 - Fijar pruebas de flujos críticos y el resultado actual de la suite completa, documentando las pruebas Auth/Profile heredadas que ya fallan. Verificar `route:cache` sin asumir que una suite de rutas cubre reglas de acceso.
@@ -85,8 +85,8 @@ Por cada lote:
 
 1. **Estrategia de esquema — acordada:** migraciones versionadas que preservan los datos locales; no se autoriza una reconstrucción destructiva.
 2. **Idioma y excepciones — acordados:** nombres de dominio en español; conservar las tablas, columnas y convenciones base de Laravel y sus paquetes. Una excepción requiere aprobación y validación de sus efectos.
-3. **Vocabulario de dominio — pendiente:** confirmar nombres finales de DNC, folio de curso, solicitudes, estado/comentario y tablas de relación con el responsable funcional.
-4. **Prioridad — acordada:** completar primero la estandarización controlada de la base de datos y después retomar el lote de rutas. La autorización de aliases de cursos sigue siendo un requisito previo al despliegue y se corregirá antes de publicar, sin mezclarla con los renombres.
+3. **Vocabulario de dominio — propuesta en bloque pendiente de aprobación:** la propuesta completa de nombres, valores y transiciones está en `aclaraciones-vocabulario.md` (sección 0). Aprobarla no cambia el esquema; los renombres o validaciones derivados se agendan en un lote posterior.
+4. **Prioridad — acordada:** la estandarización controlada de la base de datos se completó en sus lotes aprobados. Los guardarraíles de rutas están en vigor tras el retiro de aliases de la fase 3; cualquier corrección de autorización o binding se trata en un lote de negocio separado antes de publicar.
 
 ## Primer cambio de negocio
 
@@ -411,6 +411,57 @@ Validación final:
 4. Suite completa: 153 aprobadas y 8 fallos heredados de Breeze (`tests/Feature/Auth/*` y `tests/Feature/ProfileTest`), sin relación con estos lotes: el esquema no tiene `email_verified_at` y el registro público está deshabilitado.
 5. MariaDB local: ambas migraciones aplicadas; `users.nombre` ausente, `capacitaciones_externas.user_id` presente y sin datos de negocio afectados.
 6. `view:cache` y `view:clear`: exitosos.
+
+## Decimonoveno cambio de negocio (archivo lógico de solicitudes de curso)
+
+Aprobado por el usuario: recuperar la gestión de solicitudes DNC por estatus sin perder historial. Se agregó la migración reversible `2026_12_18_000000_add_soft_deletes_to_solicitudes_curso.php` (`deleted_at` nullable en `solicitudes_curso`).
+
+Cambios de aplicación:
+
+1. `SolicitudCurso` usa `SoftDeletes`.
+2. `SolicitarCursoController@destroy` conserva la comprobación de propiedad (dueño, administración o CAD): las pendientes (`estatus=0`) se eliminan físicamente con `forceDelete`; las negadas (`estatus=1`) se archivan con borrado lógico; las aceptadas (`estatus=2`) se rechazan sin cambios.
+3. `Mis solicitudes` muestra `Eliminar` en pendientes y `Archivar` en negadas, con formularios DELETE y CSRF; conserva `Ver detalles` en todos los estatus y no ofrece retiro en aceptadas.
+4. Los listados activos de jefatura y administración omiten las archivadas por el alcance de `SoftDeletes`.
+
+Validación realizada:
+
+1. **SQLite aislada:** `ArchivoSolicitudesTest` comprueba la columna, el archivo lógico con conservación de datos, el borrado físico de pendientes y la reversión de la migración. `SolicitudesArchivoHttpTest` cubre las acciones por estatus, la visibilidad de botones, la exclusión de listados activos, el bloqueo de aceptadas y el rechazo de solicitudes ajenas.
+2. **Base local:** migración aplicada a `cad` (migración 50).
+3. **Rutas:** se reordenaron las rutas estáticas `/solicitudes` antes de `/solicitudes/{solicitud}` para que `solicitudes.create` no se confunda con el binding de detalle.
+
+## Vigésimo cambio de negocio (verificación de correo y recuperación de acceso)
+
+Aprobado por el usuario: rehabilitar la verificación de correo y la recuperación de contraseña por email manteniendo el registro público deshabilitado. Se agregó la migración reversible `2026_12_18_000100_add_email_verified_at_to_users_table.php`.
+
+Cambios de aplicación:
+
+1. `User` implementa `MustVerifyEmail`; las cuentas nuevas creadas por administración o CAD quedan con `email_verified_at` nulo y reciben la notificación de verificación al dispararse `Registered`. El enlace firmado marca el correo como verificado y el reenvío autenticado vuelve a enviar la notificación.
+2. `ProfileController@update` tolera cuentas sin `datos_generales` creando el registro si falta, solo procesa `cvu` cuando existe perfil de instructor y, si cambia el email, reinicia `email_verified_at` y reenvía la verificación.
+3. La vista de perfil usa accesos tolerantes a `datoGeneral` nulo; el enlace `password.request` está visible en el login. El alta `/register` sigue restringida a administración/CAD autenticados.
+4. `UserFactory` crea `DatoGeneral` y marca `email_verified_at` por defecto; las pruebas Breeze, `EmailVerificationTest`, `PasswordResetTest`, `AuthenticationTest` y `ProfileTest` se actualizaron a la aplicación real.
+
+Validación realizada:
+
+1. **SQLite aislada:** pruebas de autenticación, verificación, reenvío, recuperación con nueva contraseña, perfil con email cambiado, cuenta sin datos generales, CVU sin instructor y alta administrativa con verificación posterior.
+2. **Base local:** migración aplicada a `cad` (migración 51).
+3. **Suite completa:** 180 pruebas y 1886 aserciones aprobadas; `route:cache`/`route:clear` y `view:cache`/`view:clear` exitosos.
+
+## Vigésimo primer cambio de negocio (seeders e instalación limpia)
+
+Aprobado como parte del cierre documental: una instalación desde cero debe crear la cuenta administrativa completa sin mezclar datos demo ni de pruebas.
+
+Cambios:
+
+1. `DatabaseSeeder` instala de forma idempotente departamentos, periodos, roles, `UserSeeder`, `InitialSeeder` y `UserRoleSeeder`; `UserSeeder` y `UserRoleSeeder` ya no dependen de IDs fijos ni de `users.nombre`.
+2. `InitialSeeder` crea `datos_generales` y perfil `participante` de la cuenta administrativa por correo. `DemoSeeder` obtiene el participante administrativo por correo y solo corre en `APP_ENV=local`.
+3. `PruebasSeeder` crea datos mínimos deterministas solo en `APP_ENV=testing` y rechaza cualquier otro entorno. Se eliminaron `CursoSeeder` y `SugeridoSeeder` obsoletos.
+4. Se documentó el flujo: `php artisan migrate --force` seguido de `php artisan db:seed` para instalación; `DemoSeeder` y `PruebasSeeder` son ejecuciones explícitas y separadas.
+
+Validación realizada:
+
+1. **SQLite aislada:** `InstalacionSeedersTest` cubre instalación limpia con cuenta administrativa, rol, datos generales, departamento y participante; idempotencia de la siembra; ausencia de datos demo; creación determinista de pruebas; rechazo de `PruebasSeeder` fuera de testing y de `DemoSeeder` fuera de local.
+2. **Suite completa:** 180 pruebas aprobadas.
+3. **Pendiente de aprobación semántica:** [`aclaraciones-vocabulario.md`](aclaraciones-vocabulario.md), sección 0 (propuesta en bloque).
 
 ## Criterio de aceptación global
 
