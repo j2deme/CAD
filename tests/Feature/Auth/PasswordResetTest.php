@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use App\Providers\RouteServiceProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -17,6 +18,14 @@ class PasswordResetTest extends TestCase
         $response = $this->get('/forgot-password');
 
         $response->assertStatus(200);
+    }
+
+    public function test_password_reset_link_is_available_on_login_screen(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('¿Olvidaste tu contraseña?')
+            ->assertSee(route('password.request'));
     }
 
     public function test_reset_password_link_can_be_requested(): void
@@ -67,5 +76,32 @@ class PasswordResetTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_password_can_be_reset_and_used_to_login(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create();
+
+        $this->post('/forgot-password', ['email' => $user->email]);
+
+        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+            $this->post('/reset-password', [
+                'token' => $notification->token,
+                'email' => $user->email,
+                'password' => 'new-password',
+                'password_confirmation' => 'new-password',
+            ])->assertSessionHasNoErrors()->assertRedirect(route('login'));
+
+            return true;
+        });
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'new-password',
+        ])->assertRedirect(RouteServiceProvider::HOME);
+
+        $this->assertAuthenticatedAs($user);
     }
 }
