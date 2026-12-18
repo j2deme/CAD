@@ -33,3 +33,15 @@ Característica: Higiene de rutas sin cambiar contratos
     Cuando se genera la caché de rutas
     Entonces las páginas de entrada no dependen de funciones anónimas
     Y la aplicación puede resolverlas mediante controladores
+
+  Escenario: Los aliases legacy se retiran antes del primer despliegue
+    Dado que la plataforma nunca estuvo en producción
+    Cuando se ejecuta la fase 3 de la transición
+    Entonces no existe ningún nombre con prefijo legacy
+    Y ninguna URI retirada sigue resolviendo
+    Y las rutas canónicas conservan su nombre, método y URI
+
+  Escenario: Los guardarraíles impiden reintroducir la deuda retirada
+    Dado que el registro histórico conserva las URIs y nombres anteriores
+    Cuando se ejecuta la suite de rutas
+    Entonces la prueba falla si reaparece un nombre legacy, una URI retirada o una URI con mayúsculas

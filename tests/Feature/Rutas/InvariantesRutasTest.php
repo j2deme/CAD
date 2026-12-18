@@ -59,9 +59,8 @@ class InvariantesRutasTest extends TestCase
         }
     }
 
-    public function test_no_aparecen_uris_con_mayusculas_fuera_de_la_linea_base(): void
+    public function test_no_hay_uris_con_mayusculas(): void
     {
-        $permitidas = $this->lineaBaseConMayusculas();
         $actuales = [];
 
         foreach (Route::getRoutes() as $route) {
@@ -75,22 +74,10 @@ class InvariantesRutasTest extends TestCase
         $actuales = array_values(array_unique($actuales));
         sort($actuales);
 
-        $permitidas = array_values(array_unique($permitidas));
-        sort($permitidas);
-
-        $nuevas = array_values(array_diff($actuales, $permitidas));
-        $retiradas = array_values(array_diff($permitidas, $actuales));
-
         $this->assertSame(
             [],
-            $nuevas,
-            'Hay URIs nuevas con mayúsculas: '.implode(', ', $nuevas)
-        );
-
-        $this->assertSame(
-            [],
-            $retiradas,
-            'La línea base contiene URIs que ya no existen; actualiza tests/Fixtures/rutas-uri-mayusculas.json: '.implode(', ', $retiradas)
+            $actuales,
+            'Hay URIs con mayúsculas: '.implode(', ', $actuales)
         );
     }
 
@@ -174,18 +161,5 @@ class InvariantesRutasTest extends TestCase
 
         $this->assertStringNotContainsString($prohibida, $contenido);
         $this->assertFalse(Route::has('dashboard'));
-    }
-
-    private function lineaBaseConMayusculas(): array
-    {
-        $ruta = base_path('tests/Fixtures/rutas-uri-mayusculas.json');
-
-        $this->assertFileExists($ruta);
-
-        $contenido = json_decode(file_get_contents($ruta), true);
-
-        $this->assertIsArray($contenido);
-
-        return $contenido;
     }
 }
