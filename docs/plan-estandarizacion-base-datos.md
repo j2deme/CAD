@@ -1,6 +1,6 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; veintiún cambios aplicados y validados, incluidos los renombres de datos en SQLite y MariaDB, la normalización de modelos del lote 2e, la unicidad de asignaciones de rol, los nombres de relación en convención, el archivo lógico de solicitudes y diplomados, la verificación de correo y los seeders de instalación. Queda pendiente de aprobación del usuario la propuesta semántica en bloque de [aclaraciones-vocabulario.md](aclaraciones-vocabulario.md) (sección 0).
+**Estado:** estrategia general aprobada; veintitrés cambios aplicados y validados, incluidos los renombres de datos en SQLite y MariaDB, la normalización de modelos, archivos lógicos, verificación de correo, seeders separados con escenarios realistas, el detalle obligatorio para el origen DNC “Otro” y las primeras validaciones semánticas. La propuesta en bloque de [aclaraciones-vocabulario.md](aclaraciones-vocabulario.md) fue aprobada el 2026-12-18; se continúa por proceso.
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -12,7 +12,7 @@
 
 Homogeneizar progresivamente nombres físicos y código asociado, manteniendo las reglas funcionales, relaciones, autorización, formato de folios y URLs públicas de verificación. Separar **renombre**, **corrección de errores**, **cambio de tipo/restricción** y **rediseño del dominio**: no son intercambiables y cada uno necesita evidencia y aceptación propia.
 
-El inventario inicial se contrastó con la base local `cad` en MariaDB 11.8.9: coincidían 24 tablas, 237 columnas y los nombres; MariaDB confirmaba 31 claves foráneas. Tras los lotes aplicados al 2026-12-18, la base local tiene 24 tablas, 234 columnas, 28 claves foráneas y 51 migraciones aplicadas. La base local no contenía datos de negocio al momento del corte inicial. No se debe ejecutar `migrate:fresh`, borrar datos ni reescribir migraciones ya aplicadas sin una decisión explícita y un entorno identificado.
+El inventario inicial se contrastó con la base local `cad` en MariaDB 11.8.9: coincidían 24 tablas, 237 columnas y los nombres; MariaDB confirmaba 31 claves foráneas. Tras los lotes aplicados al 2026-12-18, la base local tiene 24 tablas, 235 columnas, 28 claves foráneas y 52 migraciones aplicadas. La base local no contenía datos de negocio al momento del corte inicial. No se debe ejecutar `migrate:fresh`, borrar datos ni reescribir migraciones ya aplicadas sin una decisión explícita y un entorno identificado.
 
 ## Convenciones propuestas
 
@@ -85,7 +85,7 @@ Por cada lote:
 
 1. **Estrategia de esquema — acordada:** migraciones versionadas que preservan los datos locales; no se autoriza una reconstrucción destructiva.
 2. **Idioma y excepciones — acordados:** nombres de dominio en español; conservar las tablas, columnas y convenciones base de Laravel y sus paquetes. Una excepción requiere aprobación y validación de sus efectos.
-3. **Vocabulario de dominio — propuesta en bloque pendiente de aprobación:** la propuesta completa de nombres, valores y transiciones está en `aclaraciones-vocabulario.md` (sección 0). Aprobarla no cambia el esquema; los renombres o validaciones derivados se agendan en un lote posterior.
+3. **Vocabulario de dominio — aprobado:** los nombres, valores y transiciones están en `aclaraciones-vocabulario.md` (sección 0). Las primeras validaciones de catálogos y transiciones DNC, cursos, diplomados y capacitación externa ya se aplicaron; cada proceso restante se implementa en un lote con pruebas.
 4. **Prioridad — acordada:** la estandarización controlada de la base de datos se completó en sus lotes aprobados. Los guardarraíles de rutas están en vigor tras el retiro de aliases de la fase 3; cualquier corrección de autorización o binding se trata en un lote de negocio separado antes de publicar.
 
 ## Primer cambio de negocio
@@ -444,7 +444,7 @@ Validación realizada:
 
 1. **SQLite aislada:** pruebas de autenticación, verificación, reenvío, recuperación con nueva contraseña, perfil con email cambiado, cuenta sin datos generales, CVU sin instructor y alta administrativa con verificación posterior.
 2. **Base local:** migración aplicada a `cad` (migración 51).
-3. **Suite completa:** 180 pruebas y 1886 aserciones aprobadas; `route:cache`/`route:clear` y `view:cache`/`view:clear` exitosos.
+3. **Corte anterior:** 180 pruebas y 1886 aserciones aprobadas; `route:cache`/`route:clear` y `view:cache`/`view:clear` exitosos. La ejecución actual del lote incluye pruebas adicionales y se registra al final del apartado 23.
 
 ## Vigésimo primer cambio de negocio (seeders e instalación limpia)
 
@@ -453,15 +453,50 @@ Aprobado como parte del cierre documental: una instalación desde cero debe crea
 Cambios:
 
 1. `DatabaseSeeder` instala de forma idempotente departamentos, periodos, roles, `UserSeeder`, `InitialSeeder` y `UserRoleSeeder`; `UserSeeder` y `UserRoleSeeder` ya no dependen de IDs fijos ni de `users.nombre`.
-2. `InitialSeeder` crea `datos_generales` y perfil `participante` de la cuenta administrativa por correo. `DemoSeeder` obtiene el participante administrativo por correo y solo corre en `APP_ENV=local`.
-3. `PruebasSeeder` crea datos mínimos deterministas solo en `APP_ENV=testing` y rechaza cualquier otro entorno. Se eliminaron `CursoSeeder` y `SugeridoSeeder` obsoletos.
-4. Se documentó el flujo: `php artisan migrate --force` seguido de `php artisan db:seed` para instalación; `DemoSeeder` y `PruebasSeeder` son ejecuciones explícitas y separadas.
+2. `InitialSeeder` crea `datos_generales` y perfil `participante` de la cuenta administrativa por correo. `DemoSeeder` queda como escenario para revisión humana solo en `APP_ENV=local`.
+3. `PruebasSeeder` queda limitado a `APP_ENV=testing`; ambas siembras consumen el mismo escenario sintético coherente, pero con cuentas aisladas (`@example.test`) y propósitos distintos. Se eliminaron `CursoSeeder` y `SugeridoSeeder` obsoletos.
+4. El escenario usa títulos de capacitación de referencia para 2025, 2026 y propuestas enero 2027, pero no importa nombres, correos, RFC ni datos personales del Excel. Incluye cursos con acreditaciones variadas, encuestas, DNC pendiente/negada/atendida y una capacitación externa validada con folio ficticio.
+5. Se documentó el flujo: instalación base con `migrate --force` y `db:seed`; los seeders de demo y pruebas se ejecutan explícitamente y en entornos aislados.
 
 Validación realizada:
 
 1. **SQLite aislada:** `InstalacionSeedersTest` cubre instalación limpia con cuenta administrativa, rol, datos generales, departamento y participante; idempotencia de la siembra; ausencia de datos demo; creación determinista de pruebas; rechazo de `PruebasSeeder` fuera de testing y de `DemoSeeder` fuera de local.
-2. **Suite completa:** 180 pruebas aprobadas.
+2. **Suite completa:** 190 pruebas y 1952 aserciones aprobadas en el cierre de este lote.
 3. **Pendiente de aprobación semántica:** [`aclaraciones-vocabulario.md`](aclaraciones-vocabulario.md), sección 0 (propuesta en bloque).
+
+## Vigésimo segundo cambio de negocio (detalle obligatorio del origen DNC “Otro”)
+
+Aprobado por el usuario el 2026-12-18: si la jefatura elige “Otro” como origen de la necesidad, debe explicar el origen para que el registro no sea ambiguo. La tabla sigue representando solicitudes individuales capturadas por jefaturas como parte del instrumento DNC.
+
+Cambios:
+
+1. Migración reversible `2026_12_18_000200_add_origen_otro_to_solicitudes_curso.php`: añade `origen_otro` nullable para no inventar texto en las solicitudes históricas; la interfaz y la validación del alta requieren el detalle solo cuando `origen = Otro`.
+2. El modelo centraliza el catálogo de origen y prioridad; el controlador valida los valores admitidos, recorta el detalle y lo limpia cuando el origen no es “Otro”. El buscador incluye origen y su detalle.
+3. El formulario muestra el campo condicional y el detalle se consulta en la ficha DNC. Las pruebas HTTP cubren aceptación, rechazo por omisión y migración reversible.
+4. La interfaz diferencia identificadores: curso interno requiere “Número de registro”; capacitación externa (curso o diplomado) puede recibir “Folio”.
+5. Se actualiza vocabulario: DNC es el instrumento y la solicitud individual la registra la jefatura; la atención se refleja al asociar un curso.
+
+Validación realizada:
+
+1. **SQLite aislada:** prueba de guardado de detalle, validación condicional y reversibilidad sin pérdida de solicitudes; suite de seeders verifica escenarios deterministas.
+2. **MariaDB local:** columna `origen_otro` aplicada como migración 52; Excel de referencia permanece local y no se integra a Git.
+3. **Pruebas completas:** actualizar el total final tras ejecutar el corte de esta entrega.
+
+## Vigésimo tercer cambio de negocio (catálogos y transiciones semánticas)
+
+Implementación progresiva de las reglas aprobadas en la sección 0 de `aclaraciones-vocabulario.md`:
+
+1. `cursos.tipo` valida `Curso`, `Taller`, `Curso/Taller`; `cursos.clase` valida `Docente`, `Profesional`. `diplomados.tipo` valida `Interno`, `Externo`; `diplomados.clase` valida `Docente`, `Profesionalizante`. El alta de usuario valida `tipo = 1/2/3`.
+2. Una solicitud DNC solo puede negarse si está pendiente; solo una DNC pendiente puede convertirse en curso.
+3. Una decisión de solicitud de diplomado solo puede aplicarse mientras la solicitud está pendiente.
+4. Capacitación externa validada o rechazada conserva su decisión y folio; se bloquea una segunda revisión que cambie esos datos.
+5. Calificaciones siguen el flujo `0 → 1 → 2`; la coordinación solo entrega o devuelve registros cargados (`1`), y una vez entregadas (`2`) no se devuelven directamente.
+6. Se agregan BDD en `features/plan/catalogos-y-transiciones.feature` y pruebas HTTP de catálogos, transiciones de calificaciones, solicitudes DNC/diplomado y capacitación externa.
+
+Validación realizada:
+
+1. **SQLite aislada:** pruebas específicas de `DuracionCursoHttpTest`, `RelacionDiplomadoHttpTest`, `SolicitudesArchivoHttpTest`, `CapacitacionExternaUsuarioTest` y `EstadoCalificacionesCursoHttpTest`.
+2. **Suite completa:** 190 pruebas aprobadas y 1952 aserciones, sin fallos.
 
 ## Criterio de aceptación global
 

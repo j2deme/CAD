@@ -276,13 +276,13 @@ return [
         ],
         [
             'id' => 'dnc',
-            'title' => 'Necesidades de capacitación (DNC)',
-            'actors' => 'Jefatura que solicita; administración y CAD que revisan; coordinación que programa el curso.',
-            'entry' => 'Cursos → Solicitar curso / Mis solicitudes; administración o CAD → Solicitudes.',
-            'sends' => 'Necesidad, objetivo, prioridad, origen, requerimientos, instructor propuesto, contacto y número esperado de participantes.',
+            'title' => 'Detección de Necesidades de Capacitación (DNC)',
+            'actors' => 'La jefatura de departamento captura cada solicitud; administración y CAD revisan; coordinación programa el curso.',
+            'entry' => 'Cursos → Registrar necesidad de capacitación (DNC) / Mis solicitudes; administración o CAD → Solicitudes DNC.',
+            'sends' => 'Necesidad, objetivo, prioridad, origen, detalle obligatorio cuando el origen es “Otro”, requerimientos, instructor propuesto, contacto y número esperado de participantes.',
             'receives' => 'La jefatura consulta sus propios registros; coordinación ve el listado general, filtra y abre detalles. Se reflejan cambios de estado.',
             'steps' => [
-                'La jefatura registra una solicitud y la plataforma la asocia a su departamento, primero por jefatura asignada y, si falta, por su adscripción.',
+                'La jefatura registra una solicitud DNC y la plataforma la asocia a su departamento, primero por jefatura asignada y, si falta, por su adscripción. Si el origen es “Otro”, el detalle es obligatorio.',
                 'Sin departamento asociado no se guarda la solicitud y se muestra el motivo.',
                 'La jefatura consulta únicamente sus solicitudes en su listado; al abrir un detalle se comprueba que sea propio o que quien consulta sea administración/CAD.',
                 'En Mis solicitudes, una pendiente propia ofrece Eliminar y se borra físicamente; una negada propia ofrece Archivar y se conserva con borrado lógico fuera de los listados activos; una aceptada no permite retiro. Ver detalles se conserva en los tres estatus y el servidor valida propiedad y estatus.',

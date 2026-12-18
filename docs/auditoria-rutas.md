@@ -82,7 +82,7 @@ La suite `tests/Feature/Rutas` queda como red de seguridad de la transición:
 
 ## Deuda externa a las rutas
 
-La suite completa queda en **180 pruebas aprobadas y 1886 aserciones**, sin fallos. Las antiguas pruebas heredadas de Breeze (`EmailVerificationTest`, `RegistrationTest` y `ProfileTest`) se actualizaron a la aplicación real: esquema con `email_verified_at` y `datos_generales.nombre`, registro público deshabilitado con alta autenticada para administración/CAD y verificación de correo rehabilitada. `SolicitudesArchivoHttpTest` y `ArchivoSolicitudesTest` cubren el retiro y archivo lógico de solicitudes.
+La suite completa queda en **190 pruebas aprobadas y 1952 aserciones**, sin fallos. Las antiguas pruebas heredadas de Breeze (`EmailVerificationTest`, `RegistrationTest` y `ProfileTest`) se actualizaron a la aplicación real: esquema con `email_verified_at` y `datos_generales.nombre`, registro público deshabilitado con alta autenticada para administración/CAD y verificación de correo rehabilitada. Las pruebas nuevas cubren archivo de solicitudes, origen DNC “Otro”, escenarios operativos de seeders y primeras validaciones de catálogos y transiciones.
 
 ## Lectura final
 

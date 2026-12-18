@@ -1,12 +1,12 @@
 # Aclaraciones de vocabulario y dominio de datos
 
-**Corte:** 2026-12-18. **Estado:** propuesta en bloque pendiente de aprobación; no se ha implementado ningún cambio de esquema o validación derivado de este documento.
+**Corte:** 2026-12-18. **Estado:** decisiones semánticas aprobadas por el usuario; implementación progresiva. Los acuerdos descriptivos son vigentes. Los dominios con validaciones nuevas se implementan por lotes y se documentan al aplicarse; no se renombra físicamente una columna sin migración reversible.
 
-**Para qué sirve:** la base de datos ya usa nombres más consistentes, pero varias columnas conservan etiquetas genéricas (`tipo`, `clase`, `estatus`, `estado`) cuyos valores significan cosas distintas según la tabla. Este documento reúne las preguntas necesarias para confirmar el significado y el dominio de cada dato. Las reglas ya implementadas de archivo lógico de solicitudes y verificación de correo no forman parte de esta propuesta: ya están aprobadas y aplicadas.
+**Para qué sirve:** registrar el significado de etiquetas genéricas (`tipo`, `clase`, `estatus`, `estado`) y de los identificadores de capacitación. La gestión por estatus de solicitudes y la verificación de correo ya están implementadas. En este lote también se implementa el detalle obligatorio de `origen = Otro` y se hace más representativa la información ficticia de desarrollo/pruebas.
 
 ## 0. Propuesta en bloque para aprobación
 
-Se propone aprobar o corregir el siguiente bloque completo. La aprobación autoriza a documentar estos significados como reglas oficiales; cualquier renombre físico, validación nueva o cambio de valores se agenda en un lote posterior con migración reversible.
+El usuario aprobó este bloque el 2026-12-18 con las precisiones de DNC, folio/número de registro y detalle obligatorio de «Otro» que se detallan abajo. Los significados son oficiales; las validaciones restantes se incorporan gradualmente, sin renombres físicos destructivos.
 
 ### 0.1 Decisión transversal
 
@@ -33,16 +33,16 @@ Se propone aprobar o corregir el siguiente bloque completo. La aprobación autor
 
 ### 0.3 Nombres y catálogos propuestos
 
-1. **DNC:** nombre oficial para interfaz y reportes: “Necesidad de capacitación (DNC)” en primera mención y “Solicitud de curso” para el registro; “DNC” se conserva como sigla conocida. Una DNC aceptada se vincula a un curso cuando se marca atendida; aceptar no genera el curso por sí solo.
-2. **Folio vs. número de registro:** “folio” queda reservado para `capacitaciones_externas.folio`; “número de registro” para cursos, participantes e instructores. El formato y momento de asignación se mantienen como hoy y no se reutiliza entre años.
-3. **`tipo` y `clase`:** `cursos.tipo` (`Curso`, `Taller`, `Curso/Taller`) describe el formato del evento; `cursos.clase` (`Docente`, `Profesional`) el público objetivo. `diplomados.tipo` (`Interno`, `Externo`) describe el origen o alcance; `diplomados.clase` (`Docente`, `Profesionalizante`) la orientación o categoría. Se conservan los nombres físicos actuales; renombrarlos (por ejemplo a `publico_objetivo`) queda para un lote posterior.
-4. **Prioridad y origen:** `solicitudes_curso.prioridad` usa catálogo cerrado `Alta`, `Media`, `Baja`, definido por la jefatura solicitante al capturar. `origen` usa el catálogo cerrado actual (`Evaluación Docente`, `Evaluación Departamental`, `Programas de estudio`, `Concentrado de capacitación`, `Necesidades institucionales`, `Otro`); “Otro” no requiere texto adicional en el corto plazo.
+1. **DNC:** nombre institucional: “Detección de Necesidades de Capacitación (DNC)”. Es el instrumento para reunir necesidades; la jefatura de departamento es quien registra cada solicitud. La interfaz puede usar “solicitud DNC” para la fila individual. Cuando coordinación registra un curso derivado, la solicitud queda aceptada/atendida.
+2. **Folio vs. número de registro:** son conceptos distintos. Todo curso interno requiere número de registro. La capacitación externa (incluido un curso o diplomado externo) puede tener folio; se conserva en `capacitaciones_externas.folio`. Las pantallas externas deben decir “Folio”, no “Número de registro”. Los registros internos conservan `numero_registro`.
+3. **`tipo` y `clase`:** `cursos.tipo` (`Curso`, `Taller`, `Curso/Taller`) describe el formato; `cursos.clase` (`Docente`, `Profesional`) el público objetivo. `diplomados.tipo` (`Interno`, `Externo`) describe el alcance; `diplomados.clase` (`Docente`, `Profesionalizante`) la orientación/categoría. Se conservan los nombres físicos actuales.
+4. **Prioridad y origen:** `solicitudes_curso.prioridad` usa catálogo `Alta`, `Media`, `Baja`, definido por la jefatura. `origen` usa el catálogo (`Evaluación Docente`, `Evaluación Departamental`, `Programas de estudio`, `Concentrado de capacitación`, `Necesidades institucionales`, `Otro`). Si se elige “Otro”, el detalle libre es obligatorio y se guarda en `solicitudes_curso.origen_otro`; la migración es aditiva y reversible.
 5. **`users.tipo` frente a roles:** `tipo` describe la relación laboral; un Docente puede o no tener rol Instructor. El alta captura ambos de forma independiente.
-6. **`historial_usuarios`:** se conserva; no se simplifica antes del despliegue.
+6. **`historial_usuarios`:** se conserva como traza de cambios de tipo/estatus. Los reportes del estado actual usan `users`.
 
-### 0.4 Aprobación solicitada
+### 0.4 Aprobación registrada
 
-Aprobar el bloque anterior en una sola respuesta. Las preguntas y fichas de las secciones 1 y 2 quedan subordinadas a esta propuesta; si no se aprueba algún punto, se ajusta solo ese punto antes de agendar cambios.
+Aprobado por el usuario el 2026-12-18: el bloque semántico es aceptado con las precisiones anteriores. Ya se implementaron el detalle obligatorio para origen DNC “Otro”, las etiquetas DNC y de folio/número de registro, validaciones de tipo/clase y varias transiciones DNC, diplomados, capacitación externa y calificaciones. El Excel `Listado Capacitación Docente por Academia.xlsx` es referencia local: no se copia ni modifica, no se agrega a Git, y solo inspira títulos de datos ficticios sin información personal.
 
 **Cómo usarlo:**
 
@@ -55,128 +55,33 @@ Aprobar el bloque anterior en una sola respuesta. Las preguntas y fichas de las 
 
 ## 1. Matriz de estados y valores
 
-Varias columnas llamadas `estatus` o `estado` tienen dominios distintos. Esta matriz concentra las preguntas.
+Los siguientes dominios y significados quedaron aprobados. Los valores numéricos se conservan; las validaciones de entrada y transiciones se incorporan por lotes sin cambiar datos históricos en silencio.
 
-| Tabla.columna | Valores observados en el código | Interpretación actual | Pregunta para el área | Decisión |
-|---|---|---|---|---|
-| `users.tipo` | `1`, `2`, `3` | `1 = Docente`, `2 = Administrativo`, `3 = Otro` (formulario de registro) | ¿Estos tres valores siguen vigentes? ¿Qué diferencia hay entre `tipo` y el rol (`admin`, `CAD`, `Jefe departamento`, `Instructor`, etc.)? ¿Una persona puede ser “Docente” y además tener rol “Instructor”? | Propuesta 0.2, pendiente de aprobación |
-| `users.estatus` | `1/0` (booleano) | Cuenta activa / inactiva | Confirmar que `0` significa cuenta deshabilitada y que no se borra historial al desactivar. | Propuesta 0.2, pendiente de aprobación |
-| `cursos.estatus` | `1`, `0` | `1 = en curso`, `0 = terminado` (`iniciar_curso` pone 1; `terminar_curso` pone 0) | ¿Se conserva “en curso / terminado” o el negocio lo entiende como “activo / inactivo”? ¿Un curso terminado puede reactivarse? | Propuesta 0.2, pendiente de aprobación |
-| `cursos.estado_calificacion` | `0`, `1`, `2` | `1` al subir calificaciones, `2` al entregarlas, `0` al devolverlas | ¿La secuencia correcta es “sin calificar → calificaciones subidas → calificaciones entregadas”? ¿`0` también representa “devuelto” o solo “sin iniciar”? | Propuesta 0.2, pendiente de aprobación |
-| `solicitudes_curso.estatus` (antes DNC) | `0`, `1`, `2` | `0 = Pendiente`, `1 = Negado`, `2 = Aceptado` (filtros de la vista administrativa) | ¿Se mantiene esa escala? ¿“Aceptado” equivale a “convertido en curso”? | Propuesta 0.2, pendiente de aprobación |
-| `diplomado_participante.estatus` | `0`, `1`, `2` | `0 = pendiente`, `1 = negada`, `2 = aprobada` | Confirmar la escala y si una solicitud negada puede volver a pendiente. | Propuesta 0.2, pendiente de aprobación |
-| `diplomado_instructor.estatus` | `0`, `1`, `2` | Igual que participante | ¿Se usa la misma escala para instructor? ¿“Aprobada” habilita la constancia de instructor? | Propuesta 0.2, pendiente de aprobación |
-| `capacitaciones_externas.estado` | `pendiente`, `validado`, `rechazado` | Estado de revisión del registro externo | ¿Se agrega algún estado más (por ejemplo “en revisión”)? ¿Quién puede pasar de `rechazado` a `pendiente`? | Propuesta 0.2, pendiente de aprobación |
-| `curso_participante.acreditado` | `0`, `1`, `2` | `0` sin calificar; `1` calificación menor a 70; `2` calificación de 70 o más | ¿`1` significa “no acreditado” definitivo o “en proceso”? ¿La calificación mínima de 70 es regla institucional fija? | Propuesta 0.2, pendiente de aprobación |
-| `encuestas.participacion` | `0`, `1` (booleano) | Se captura con dos opciones en el formulario; se usa para contar respuestas | ¿Qué representa exactamente: “asistió”, “participó” o “respondió la encuesta”? | Propuesta 0.2, pendiente de aprobación |
-| `historial_usuarios.tipo` / `estatus` | copia de `users.tipo` y `users.estatus` | Fotografía histórica al cambiar tipo o estatus | Confirmar que es un histórico y que no debe usarse como estado vigente en reportes. | Propuesta 0.2, pendiente de aprobación |
-
-**Pregunta transversal:** ¿el negocio distingue entre **estado** (situación de un proceso) y **estatus** (situación de una persona o solicitud)? Hoy ambos términos se usan de forma intercambiable en la interfaz.
+| Dato | Regla semántica aprobada |
+|---|---|
+| `users.tipo` | `1 = Docente`, `2 = Administrativo`, `3 = Otro`; independiente de roles. |
+| `users.estatus` | `1 = activa`, `0 = inactiva`; conservar historial al desactivar. |
+| `cursos.estatus` | `1 = activo/en curso`, `0 = terminado`; puede reabrirse explícitamente. |
+| `cursos.estado_calificacion` | `0 = sin calificar/devuelta`, `1 = cargadas por instructor`, `2 = entregadas a participantes`; devolución `1 → 0`. |
+| `solicitudes_curso.estatus` | `0 = Pendiente`, `1 = Negada`, `2 = Aceptada/atendida al asociar un curso`; los estados aceptados y negados no se vuelven a abrir. |
+| `diplomado_participante.estatus` | `0 = pendiente`, `1 = negada`, `2 = aprobada`; decisión final. |
+| `diplomado_instructor.estatus` | Misma escala; aprobada habilita el reconocimiento/constancia. |
+| `capacitaciones_externas.estado` | `pendiente`, `validado`, `rechazado`; validar requiere folio y rechazo no genera constancia. |
+| `curso_participante.acreditado` | `0 = sin calificar`, `1 = calificado menor a 70`, `2 = calificado con 70 o más`. |
+| `encuestas.participacion` | `1 = participó/respondió`, `0 = no participó`; no representa asistencia. |
+| `historial_usuarios` | Fotografía histórica de tipo/estatus y su vigencia; el estado actual se consulta en `users`. |
+| `departamentos.user_id` | Jefatura vigente única del departamento. |
 
 ---
 
-## 2. Fichas por término
+## 2. Reglas operativas aprobadas
 
-### 2.1 DNC / Solicitud de curso / Necesidad de capacitación
-
-- **Dónde:** tabla `solicitudes_curso` (antes `dncs`), menús y documentación; el formulario habla de “necesidad de capacitación”.
-- **Situación:** el nombre técnico ya se normalizó, pero la interfaz y los reportes siguen usando “DNC”. Hay tres etiquetas para el mismo flujo.
-- **Preguntas:**
-  1. ¿Cuál es el nombre oficial para la interfaz y los reportes: “DNC”, “Solicitud de curso” o “Necesidad de capacitación”?
-  2. ¿“DNC” es una sigla que el personal reconoce y quiere conservar, o se prefiere eliminarla por ambigua?
-  3. ¿Una DNC aceptada se convierte en curso, o puede aceptarse sin generar curso?
-- **Propietario sugerido:** Jefaturas de Departamento y Coordinación CAD.
-- **Decisión:** Propuesta en bloque en las secciones 0.2 o 0.3; pendiente de aprobación.
-
-### 2.2 Folio vs. número de registro
-
-- **Dónde:**
-  - `cursos.numero_registro`
-  - `curso_participante.numero_registro`
-  - `curso_instructor.numero_registro`
-  - `diplomado_participante.numero_registro`
-  - `diplomado_instructor.numero_registro`
-  - `capacitaciones_externas.folio`
-- **Situación:** conviven dos etiquetas (“folio” y “número de registro”) para identificadores que podrían ser el mismo concepto o conceptos distintos. Los formatos observados son `TNM-169-...`, `XX-YYYY/I-XX` para instructor y `XX-YYYY/XXX` para participante.
-- **Preguntas:**
-  1. ¿“Folio” y “número de registro” son sinónimos o refieren a documentos distintos?
-  2. ¿Qué formato oficial tiene cada uno y en qué momento se asigna: al crear el curso, al acreditarlo o al emitir la constancia?
-  3. ¿El número se reutiliza entre años? ¿Se reinicia por periodo?
-  4. ¿Un curso, un participante y un instructor llevan el mismo tipo de identificador o cada uno tiene su propio consecutivo?
-- **Propietario sugerido:** Coordinación CAD / Control Escolar.
-- **Decisión:** Propuesta en bloque en las secciones 0.2 o 0.3; pendiente de aprobación.
-
-### 2.3 `tipo` y `clase` en cursos y diplomados
-
-- **Dónde:** `cursos.tipo`, `cursos.clase`, `diplomados.tipo`, `diplomados.clase`.
-- **Valores observados:**
-  - `cursos.tipo`: `Curso`, `Taller`, `Curso/Taller`.
-  - `cursos.clase`: `Docente`, `Profesional`.
-  - `diplomados.tipo`: `Interno`, `Externo`.
-  - `diplomados.clase`: `Docente`, `Profesionalizante`.
-- **Situación:** la misma pareja de etiquetas (`tipo`/`clase`) describe dimensiones distintas en cada entidad. Además, “clase” suena a categoría, pero en cursos parece indicar el público objetivo.
-- **Preguntas:**
-  1. ¿Qué dimensión representa `tipo` en cada caso: formato del evento, origen o público?
-  2. ¿Qué dimensión representa `clase`: público objetivo, categoría académica o tipo de reconocimiento?
-  3. ¿Los catálogos deben ser cerrados y validados, o se permite capturar valores nuevos?
-  4. ¿Conviene renombrar `clase` a algo más explícito (`publico_objetivo`, `categoria`) en una fase posterior?
-- **Propietario sugerido:** Coordinación de Cursos y Coordinación de Diplomados.
-- **Decisión:** Propuesta en bloque en las secciones 0.2 o 0.3; pendiente de aprobación.
-
-### 2.4 `estatus`, `estado` y `estado_calificacion`
-
-- **Dónde:** ver matriz de la sección 1.
-- **Preguntas:**
-  1. ¿Se adopta una convención única: `estado` para procesos y `estatus` para personas/solicitudes?
-  2. ¿Los valores numéricos `0/1/2` se documentan como códigos oficiales o se migran a texto legible?
-  3. ¿Se requieren reglas de transición (por ejemplo, de “pendiente” solo a “aprobada” o “negada”)?
-- **Propietario sugerido:** Coordinación CAD con cada área dueña del proceso.
-- **Decisión:** Propuesta en bloque en las secciones 0.2 o 0.3; pendiente de aprobación.
-
-### 2.5 `prioridad` y `origen` en solicitudes de curso
-
-- **Dónde:** `solicitudes_curso.prioridad`, `solicitudes_curso.origen`.
-- **Valores observados:**
-  - `prioridad`: `Alta`, `Media`, `Baja`.
-  - `origen`: `Evaluación Docente`, `Evaluación Departamental`, `Programas de estudio`, `Concentrado de capacitación`, `Necesidades institucionales`, `Otro`.
-- **Preguntas:**
-  1. ¿El catálogo de prioridad es fijo o puede cambiar por periodo?
-  2. ¿“Otro” requiere texto libre adicional? Hoy `origen` es texto y no guarda detalle del “Otro”.
-  3. ¿La prioridad la define la jefatura, la CAD o se calcula?
-- **Propietario sugerido:** Jefaturas de Departamento / CAD.
-- **Decisión:** Propuesta en bloque en las secciones 0.2 o 0.3; pendiente de aprobación.
-
-### 2.6 `departamentos.user_id` (jefatura)
-
-- **Dónde:** `departamentos.user_id`.
-- **Situación:** por el uso se sabe que representa a la persona que es jefatura del departamento, pero el nombre de la columna no lo expresa.
-- **Preguntas:**
-  1. ¿`user_id` representa siempre a la jefatura vigente, o puede representar a otra persona responsable?
-  2. ¿Un departamento puede tener más de una jefatura o suplente?
-  3. ¿Se renombra a `jefe_user_id` en una fase posterior o se documenta el significado y se conserva el nombre?
-- **Propietario sugerido:** Dirección Académica / Recursos Humanos.
-- **Decisión:** Propuesta en bloque en las secciones 0.2 o 0.3; pendiente de aprobación.
-
-### 2.7 `users.tipo` frente a roles
-
-- **Dónde:** `users.tipo` y `user_roles`.
-- **Situación:** `tipo` clasifica a la persona (`Docente`, `Administrativo`, `Otro`) y `user_roles` asigna permisos (`admin`, `CAD`, `Jefe departamento`, `Instructor`, etc.). Son conceptos distintos, pero se usan juntos y pueden confundirse.
-- **Preguntas:**
-  1. ¿`tipo` describe la relación laboral y `rol` los permisos? ¿Se documenta así?
-  2. ¿Una persona con `tipo = Docente` puede no tener rol `Docente`? ¿Y al revés?
-  3. ¿El alta de usuarios debe pedir ambos datos o el rol se deriva del tipo?
-- **Propietario sugerido:** Administración de Personal / CAD.
-- **Decisión:** Propuesta en bloque en las secciones 0.2 o 0.3; pendiente de aprobación.
-
-### 2.8 `historial_usuarios`
-
-- **Dónde:** `historial_usuarios.tipo`, `historial_usuarios.estatus`, `fecha_inicio`, `fecha_fin`.
-- **Preguntas:**
-  1. ¿Se confirma que cada fila es una fotografía del estado de la cuenta y no un estado operativo?
-  2. ¿Se necesita conservar este historial para auditoría o puede simplificarse?
-  3. ¿Los reportes deben leer el estado vigente de `users` y no el historial?
-- **Propietario sugerido:** Administración / Auditoría interna.
-- **Decisión:** Propuesta en bloque en las secciones 0.2 o 0.3; pendiente de aprobación.
+- **DNC:** es el instrumento de Detección de Necesidades de Capacitación. La jefatura crea la solicitud individual; coordinación la atiende al registrar el curso correspondiente.
+- **Identificadores:** el curso interno requiere número de registro. La capacitación externa (curso o diplomado) puede recibir folio en su flujo de registro y validación. No se usan ambos términos como sinónimos.
+- **Catálogos de curso/diplomado:** los valores de `tipo` y `clase` se interpretan según la entidad, como consta en la sección 0.3. Se mantienen los nombres de columna existentes.
+- **Estados:** los dominios y las transiciones oficiales están en la matriz de la sección 1. Las validaciones en controladores se incorporan de forma progresiva; no se reescriben estados históricos automáticamente.
+- **Origen DNC:** los valores permitidos son los del catálogo de la sección 0.3. “Otro” requiere texto adicional en `origen_otro`; el detalle se conserva junto a la solicitud.
+- **Jefatura y cuenta:** `departamentos.user_id` identifica la jefatura vigente; `users.tipo` describe tipo de usuario y `user_roles` permisos. `historial_usuarios` se conserva como trazabilidad.
 
 ---
 
@@ -207,17 +112,17 @@ Decisiones de contexto aportadas por el usuario; se registran para los siguiente
 - La verificación y restauración de cuentas por correo se implementó el 2026-12-18: se rehabilitaron la verificación de correo y la recuperación de contraseña por enlace; el registro público **sigue deshabilitado** y las altas son solo por administración o CAD.
 - `ProfileTest`, las pruebas Breeze y `UserFactory` se actualizaron conforme a la aplicación real (`nombre` en `datos_generales`, `email_verified_at` en `users`), sin habilitar el registro público.
 
-### 4.3 Seeders
+### 4.3 Seeders (acuerdos implementados)
 
-- Prioridad: que una instalación desde cero cree correctamente la cuenta de administrador y sus datos generales.
-- Corregir los seeders que aún escriben columnas retiradas.
-- Eliminar los seeders redundantes o sin uso.
-- Añadir un seeder **exclusivo para pruebas**, separado de los datos de demostración.
+- La instalación base crea idempotentemente la cuenta administrativa y su perfil, sin datos de demo o pruebas.
+- `DemoSeeder` prepara una muestra integral para revisión humana solo en `local`; `PruebasSeeder` instala un escenario determinista solo en `testing`.
+- Ambos escenarios comparten fixture operativa sintética, pero usan cuentas separadas. El Excel de referencia no se versiona ni se importa y no aporta datos personales a las muestras.
 
 ---
 
-## 5. Siguiente paso
+## 5. Implementación progresiva
 
-1. El usuario aprueba o ajusta la propuesta en bloque de la sección 0.
-2. Las decisiones aprobadas se documentan como vigentes en `docs/diccionario-datos.md` y `docs/plan-estandarizacion-base-datos.md`.
-3. Los cambios físicos o validaciones derivados se agrupan en un lote posterior con migración reversible; mientras tanto, el sistema sigue funcionando como hoy.
+1. Aplicar primero el catálogo y detalle de origen DNC, y actualizar el vocabulario de identificadores en formularios y documentos.
+2. Mantener el Excel de referencia fuera de Git; los seeders usan únicamente escenarios ficticios y títulos de capacitación sin información personal.
+3. Continuar con validaciones de catálogos y transiciones de estado por proceso, cada una acompañada de BDD, pruebas HTTP y actualización del diccionario.
+4. Cualquier cambio físico futuro requiere migración reversible; no se migran datos históricos por inferencia.

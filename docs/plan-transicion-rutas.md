@@ -609,7 +609,7 @@ Tareas:
 - Actualizar `docs/auditoria-rutas.md` y `docs/inventario-rutas.csv`.
 - Actualizar la documentación operativa y los escenarios BDD afectados.
 
-**Ejecutado:** se retiraron los 88 aliases `legacy.*` (81 URIs únicas), los 51 métodos públicos `*Legacy` y los 5 helpers privados `redirectLegacy`; se eliminó `AutorizacionAliasLegacyTest` y se sustituyó `CompatibilidadFaseDosTest` por `RutasCanonicasTest` y `RutasRetiradasTest`; `InvariantesRutasTest` pasó a exigir cero URIs con mayúsculas y se retiró la fixture de línea base. El inventario final tiene 130 rutas propias (134 con infraestructura), 0 nombres `legacy.*`, 0 URIs con mayúsculas y 0 duplicados. `php artisan route:cache` y `route:clear` funcionan en el contenedor; al 2026-12-18 la suite completa tiene 180 pruebas aprobadas y 1886 aserciones, una vez actualizadas las pruebas Breeze a la aplicación real.
+**Ejecutado:** se retiraron los 88 aliases `legacy.*` (81 URIs únicas), los 51 métodos públicos `*Legacy` y los 5 helpers privados `redirectLegacy`; se eliminó `AutorizacionAliasLegacyTest` y se sustituyó `CompatibilidadFaseDosTest` por `RutasCanonicasTest` y `RutasRetiradasTest`; `InvariantesRutasTest` pasó a exigir cero URIs con mayúsculas y se retiró la fixture de línea base. El inventario final tiene 130 rutas propias (134 con infraestructura), 0 nombres `legacy.*`, 0 URIs con mayúsculas y 0 duplicados. `php artisan route:cache` y `route:clear` funcionan en el contenedor; al cierre del lote semántico del 2026-12-18 la suite completa tiene 190 pruebas aprobadas y 1952 aserciones, una vez actualizadas las pruebas Breeze a la aplicación real.
 
 **Criterio de cierre:** no quedan aliases sin justificación; el inventario refleja el estado final; las pruebas pasan.
 

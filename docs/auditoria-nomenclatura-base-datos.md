@@ -1,6 +1,6 @@
 # Auditoría de nomenclatura y diccionario de base de datos
 
-**Corte:** 2026-12-09. **Estado:** diagnóstico validado contra MariaDB; renombres de datos, modelos y relaciones y unicidad de asignaciones de rol aplicados y probados; consumidores revisados. Quedan decisiones semánticas.
+**Corte:** 2026-12-18. **Estado:** diagnóstico validado contra MariaDB; renombres de datos, modelos y relaciones, archivos lógicos, verificación de correo y detalle del origen DNC “Otro” aplicados y probados. Las decisiones semánticas están aprobadas; sus validaciones restantes se implementan por lotes.
 
 ## Alcance y método
 
@@ -107,4 +107,4 @@ Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas,
 - **Nombre de cuenta resuelto:** `users.nombre` se retiró porque el nombre canónico vive en `datos_generales`. La migración aborta si una cuenta tiene nombre sin datos generales, copia el valor cuando los datos generales lo tienen vacío y es reversible. `UserFactory` y los layouts ya no dependen de la columna.
 - **Capacitación externa resuelta:** `capacitaciones_externas.user_id` es nullable con `nullOnDelete` y se rellenó por correo. `correo` se conserva como snapshot histórico; la consulta propia prioriza `user_id` y solo usa el correo para registros heredados sin vínculo.
 - **Entorno de pruebas resuelto:** la suite usa SQLite en memoria también cuando el contenedor exporta `DB_CONNECTION=mysql`; `EntornoPruebasTest` lo verifica para evitar que `RefreshDatabase` migre la base de desarrollo.
-- **Actualización 2026-12-18:** la base local `cad` tiene 24 tablas, 234 columnas, 28 claves foráneas y 51 migraciones aplicadas tras agregar `users.email_verified_at` y `solicitudes_curso.deleted_at`. La instalación desde cero, la idempotencia de seeders y la separación demo/pruebas quedaron cubiertas por `InstalacionSeedersTest`; la suite completa queda en 180 pruebas aprobadas. La propuesta semántica en bloque permanece pendiente de aprobación en [aclaraciones-vocabulario.md](aclaraciones-vocabulario.md).
+- **Actualización 2026-12-18:** la base local `cad` tiene 24 tablas, 235 columnas, 28 claves foráneas y 52 migraciones aplicadas tras agregar `users.email_verified_at`, `solicitudes_curso.deleted_at` y `solicitudes_curso.origen_otro`. La instalación desde cero, la idempotencia y separación de seeders, así como el escenario sintético, se cubren con `InstalacionSeedersTest`. Las decisiones semánticas quedaron aprobadas; el detalle obligatorio para “Otro” está implementado.

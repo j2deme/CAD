@@ -1,8 +1,8 @@
 # Diccionario de datos (MySQL/MariaDB)
 
-**Fuente:** esquema real de la base `cad` en MariaDB 11.8.9-MariaDB, capturado el 2026-12-07. **Autoritativo** para tipos, nulabilidad, valores predeterminados, índices y claves foráneas; complementa [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md).
+**Fuente:** esquema real de la base `cad` en MariaDB 11.8.9-MariaDB, actualizado el 2026-12-18. **Autoritativo** para tipos, nulabilidad, valores predeterminados, índices y claves foráneas; complementa [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md).
 
-**Alcance:** 24 tablas, 234 columnas, 28 claves foráneas y 51 migraciones aplicadas. Estandarizaciones aplicadas: `telefono_institucional`, `cursos.fecha_inicio`/`fecha_termino`, `instructor_id`, `comentario_revision`, tabla `capacitaciones_externas`, `cursos.numero_registro`, retiro de `users.nombre` a favor de `datos_generales.nombre`, vínculo `capacitaciones_externas.user_id` con `users.id`, verificación de correo (`users.email_verified_at`) y archivo lógico de solicitudes (`solicitudes_curso.deleted_at`). Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
+**Alcance:** 24 tablas, 235 columnas, 28 claves foráneas y 52 migraciones aplicadas. Estandarizaciones aplicadas: `telefono_institucional`, `cursos.fecha_inicio`/`fecha_termino`, `instructor_id`, `comentario_revision`, tabla `capacitaciones_externas`, `cursos.numero_registro`, retiro de `users.nombre` a favor de `datos_generales.nombre`, vínculo `capacitaciones_externas.user_id` con `users.id`, verificación (`users.email_verified_at`), archivo de solicitudes (`solicitudes_curso.deleted_at`) y detalle obligatorio en interfaz para `origen = Otro` (`solicitudes_curso.origen_otro`). Motor InnoDB, cotejación `utf8mb4_unicode_ci`.
 
 **Lectura:** `columna:tipo` indica `NOT NULL`; `columna:tipo?` indica que admite `NULL`; `=valor` es el valor predeterminado. Los tipos son los reportados por `information_schema`, no una propuesta de diseño.
 
@@ -83,10 +83,12 @@
 
 ### `solicitudes_curso`
 
-- **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned`, `departamento_id:bigint(20) unsigned`, `nombre:varchar(255)`, `prioridad:varchar(255)`, `objetivo:varchar(255)`, `instructor_propuesto:varchar(255)`, `contacto_propuesto:varchar(255)`, `num_participantes:int(11)`, `origen:text`, `requerimientos:text`, `estatus:int(11)`=`0`, `created_at:timestamp?`, `updated_at:timestamp?`, `deleted_at:timestamp?`
+- **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned`, `departamento_id:bigint(20) unsigned`, `nombre:varchar(255)`, `prioridad:varchar(255)`, `objetivo:varchar(255)`, `instructor_propuesto:varchar(255)`, `contacto_propuesto:varchar(255)`, `num_participantes:int(11)`, `origen:text`, `origen_otro:varchar(255)?`, `requerimientos:text`, `estatus:int(11)`=`0`, `created_at:timestamp?`, `updated_at:timestamp?`, `deleted_at:timestamp?`
 - **Claves foráneas:** `departamento_id` → `departamentos.id` (DELETE CASCADE, UPDATE RESTRICT); `user_id` → `users.id` (DELETE CASCADE, UPDATE RESTRICT)
 - **Índices:** `solicitudes_curso_departamento_id_foreign` (departamento_id); `solicitudes_curso_user_id_foreign` (user_id)
-- **Archivo lógico:** `estatus` usa `0 = Pendiente`, `1 = Negada`, `2 = Aceptada`. Una solicitud pendiente propia se elimina físicamente; una negada propia se archiva con `deleted_at` y se oculta de los listados activos conservando su registro; una aceptada no se puede eliminar ni archivar. La operación valida la propiedad del solicitante y la vista `Mis solicitudes` conserva `Ver detalles` en todos los estatus.
+- **Semántica DNC:** la Detección de Necesidades de Capacitación es el instrumento; cada fila es una solicitud individual que registra una jefatura de departamento. `estatus` usa `0 = Pendiente`, `1 = Negada`, `2 = Aceptada/atendida al asociar un curso`.
+- **Origen:** el catálogo aprobado se documenta en [aclaraciones-vocabulario.md](aclaraciones-vocabulario.md). Si `origen = Otro`, la interfaz exige detalle en `origen_otro`; la columna queda nullable para conservar registros históricos anteriores.
+- **Archivo lógico:** una solicitud pendiente propia se elimina físicamente; una negada propia se archiva con `deleted_at` y se oculta de los listados activos conservando su registro; una aceptada no se puede eliminar ni archivar. La operación valida la propiedad y conserva `Ver detalles` en todos los estatus.
 
 ### `encuestas`
 
@@ -99,7 +101,7 @@
 - **Columnas:** `id:bigint(20) unsigned`, `user_id:bigint(20) unsigned?`, `correo:varchar(255)`, `nombre:varchar(255)`, `apellido_paterno:varchar(255)`, `apellido_materno:varchar(255)?`, `tipo_capacitacion:varchar(255)`, `nombre_capacitacion:varchar(255)`, `anio:year(4)`, `organismo:varchar(255)`, `horas:int(11)`, `evidencia:varchar(255)`, `comentario_revision:varchar(255)?`, `fecha_inicio:date`, `fecha_termino:date`, `created_at:timestamp?`, `updated_at:timestamp?`, `folio:varchar(255)?`, `estado:varchar(20)`=`'pendiente'`
 - **Índices:** `capacitaciones_externas_estado_index` (estado); `capacitaciones_externas_user_id_foreign` (user_id)
 - **Claves foráneas:** `user_id` → `users.id` (DELETE SET NULL, UPDATE RESTRICT)
-- **Nota:** `correo` se conserva como snapshot histórico; los registros nuevos se vinculan por `user_id` y los históricos sin vínculo se resuelven por correo.
+- **Nota:** `correo` se conserva como snapshot histórico; los registros nuevos se vinculan por `user_id` y los históricos sin vínculo se resuelven por correo. Esta tabla registra capacitación externa (incluido curso o diplomado externo) y usa `folio`; no se confunde con `numero_registro` requerido para cursos internos.
 
 
 ## Diplomados y módulos
@@ -157,10 +159,10 @@
 
 ## Observaciones del esquema
 
-- `users.tipo` es `NOT NULL` y no tiene valor predeterminado: todo alta de usuario debe proporcionarlo. Verificar que registro y seeders lo cumplan.
+- `users.tipo` es `NOT NULL` y no tiene valor predeterminado: todo alta de usuario debe proporcionarlo; el catálogo oficial es `1 = Docente`, `2 = Administrativo`, `3 = Otro`.
 - `capacitaciones_externas` distingue `estado` (revisión, `varchar(20)`, predeterminado `pendiente`) de `comentario_revision` (texto libre, nullable). No deben fusionarse.
 - `cursos.numero_registro` es el número propio del curso (`varchar(255) NOT NULL`); es distinto del `numero_registro` de participantes e instructores en las tablas de relación.
-- `cursos.estado_calificacion` es `varchar(255)` con predeterminado `'0'`: modela un estado como texto. Revisar si corresponde a un catálogo o a un booleano antes de cambiar tipo.
+- `cursos.estado_calificacion` es `varchar(255)` con predeterminado `'0'`: representa el catálogo `0 = sin calificar/devuelta`, `1 = cargadas por instructor`, `2 = entregadas a participantes`. Se mantiene el tipo físico en esta fase.
 - `datos_generales.horas`, `participantes.horas` y `cursos.duracion` usan tipos distintos (`varchar` frente a `int`) para una noción parecida. No son equivalentes automáticamente. `cursos.duracion` está acotada por validación a enteros de 1 a 500 horas desde el 2026-12-08; las otras dos columnas siguen pendientes de decisión.
 - `curso_instructor`, `modulos` y `diplomado_instructor` usan `instructor_id` con claves foráneas renombradas (`CASCADE` en el pivote, `SET NULL` en módulos y solicitudes). La clase PHP `Instructor` declara `$table = 'instructores'`; el nombre físico de la tabla no cambia. Las tablas pivote se llaman `curso_participante` y `curso_instructor` desde el 2026-12-08.
 - `curso_participante` y `curso_instructor` tienen un índice único por par (`curso_id` + participante o instructor) desde el 2026-12-08: un participante o instructor no puede repetirse en el mismo curso, pero sí puede estar en cursos distintos aunque compartan nombre, porque el `numero_registro` y el periodo cambian. La validación HTTP de inscripción también rechaza la segunda solicitud con un mensaje explícito.
@@ -171,4 +173,4 @@
 - `diplomados` usa archivo lógico (`deleted_at`) desde el 2026-12-08. Al “eliminar” un diplomado, la aplicación lo archiva si tiene solicitudes, módulos o calificaciones; solo hace borrado físico cuando no tiene dependencias. Los archivados se ocultan de la gestión activa, pero conservan sus folios, su verificación pública, sus constancias y pueden restaurarse. La generación de constancias y la numeración anual incluyen a los archivados para no alterar folios ya emitidos.
 - `users.email_verified_at` se agregó el 2026-12-18. La verificación de correo y la recuperación de contraseña por enlace están habilitadas; las cuentas creadas por administración o CAD quedan pendientes de verificación y reciben la notificación correspondiente. El registro público sigue deshabilitado.
 - `solicitudes_curso.deleted_at` se agregó el 2026-12-18 para archivar solicitudes negadas sin perder su historial. Las pendientes propias se eliminan físicamente y las aceptadas quedan bloqueadas. Los listados activos omiten las archivadas. La migración es reversible y no borra datos al revertirse.
-- Los significados y dominios de `tipo`, `clase`, `estatus`, `estado` y `origen` están en [`aclaraciones-vocabulario.md`](aclaraciones-vocabulario.md); la propuesta en bloque de la sección 0 está pendiente de aprobación y no cambia el esquema por sí sola.
+- Los significados aprobados de `tipo`, `clase`, `estatus`, `estado`, los identificadores y `origen` están en [`aclaraciones-vocabulario.md`](aclaraciones-vocabulario.md). Los formularios de cursos/diplomados validan sus catálogos; los controladores protegen las transiciones DNC, diplomados, capacitación externa y calificaciones descritas en el plan. No se modifican valores históricos por inferencia.

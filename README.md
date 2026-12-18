@@ -129,6 +129,8 @@ Para datos deterministas de pruebas (solo APP_ENV=testing; la suite usa SQLite e
 php artisan db:seed --class=PruebasSeeder
 ```
 
+`DemoSeeder` y `PruebasSeeder` comparten un escenario sintético de capacitación, no cuentas ni registros entre entornos. Incluye cursos con resultados variados, solicitudes DNC con distintos estados y capacitación externa con folio ficticio. Los títulos se inspiran en la muestra local del listado docente; no se importan nombres, RFC, correos ni otros datos personales del Excel. El archivo `Listado Capacitación Docente por Academia.xlsx` es material de referencia local: no se versiona.
+
 ### 6. Instalar Dependencias Frontend
 ```bash
 # Instalar dependencias Node.js
