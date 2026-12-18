@@ -4,6 +4,7 @@ namespace Tests\Feature\BaseDatos;
 
 use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\RegistroCapacitacionesExt;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -116,6 +117,32 @@ class CapacitacionExternaUsuarioTest extends TestCase
             ->assertRedirect();
 
         $this->assertNull(RegistroCapacitacionesExt::find($registro->id));
+    }
+
+    public function test_una_capacitacion_externa_validada_no_puede_rechazarse_ni_cambiar_su_folio(): void
+    {
+        $admin = $this->usuario('admin-externa@example.test');
+        $admin->roles()->attach(Role::firstOrCreate(['nombre' => Role::ADMIN])->id);
+        $propietario = $this->usuario('propietario-externa@example.test');
+        $registro = $this->registro($propietario, 'Registro validado');
+        DB::table('capacitaciones_externas')->where('id', $registro->id)->update([
+            'estado' => RegistroCapacitacionesExt::ESTADO_VALIDADO,
+            'folio' => 'TNM-169-09-2025/001',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('externa.registros.actualizar_datos', $registro->id), [
+                'accion' => 'rechazar',
+                'comentario' => 'No debe reemplazar la decisión final.',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('error', 'Una capacitación ya revisada no puede cambiar de estado ni recibir otro folio.');
+
+        $this->assertDatabaseHas('capacitaciones_externas', [
+            'id' => $registro->id,
+            'estado' => RegistroCapacitacionesExt::ESTADO_VALIDADO,
+            'folio' => 'TNM-169-09-2025/001',
+        ]);
     }
 
     public function test_la_migracion_rellena_user_id_por_correo_y_se_puede_revertir(): void

@@ -11,6 +11,10 @@ class Curso extends Model
 {
     use HasFactory;
 
+    public const TIPOS = ['Curso', 'Taller', 'Curso/Taller'];
+
+    public const CLASES = ['Docente', 'Profesional'];
+
     protected $fillable = [
         'departamento_id',
         'nombre',

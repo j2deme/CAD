@@ -140,8 +140,8 @@ class CursoController extends Controller
             'duracion' => 'required|integer|min:1|max:500',
             'numero_registro' => 'required',
             'periodo' => 'required',
-            'tipo' => 'required',
-            'clase' => 'required',
+            'tipo' => 'required|in:'.implode(',', Curso::TIPOS),
+            'clase' => 'required|in:'.implode(',', Curso::CLASES),
             'departamento' => 'required|exists:departamentos,id',
             'dncId' => 'nullable|exists:solicitudes_curso,id',
             'limite_participantes' => 'required',
@@ -150,6 +150,16 @@ class CursoController extends Controller
             'instructores' => 'required|array',
             'instructores.*' => 'exists:instructores,id'
         ]);
+
+        $solicitarcurso = null;
+        if ($request->filled('dncId')) {
+            $solicitarcurso = SolicitudCurso::findOrFail($request->dncId);
+            if ((int) $solicitarcurso->estatus !== 0) {
+                return back()
+                    ->withErrors(['dncId' => 'Solo se puede programar un curso desde una solicitud DNC pendiente.'])
+                    ->withInput();
+            }
+        }
 
         // Crear un nuevo curso y asignar los valores
         $curso = new Curso();
@@ -176,7 +186,6 @@ class CursoController extends Controller
         // Asocia los instructores seleccionados al curso
         $curso->instructores()->sync($request->input('instructores'));
 
-        $solicitarcurso = SolicitudCurso::find($request->dncId);
         if ($solicitarcurso) {
             $solicitarcurso->estatus = 2;
             $solicitarcurso->save();
@@ -229,8 +238,8 @@ class CursoController extends Controller
             'numero_registro' => 'required|string|max:100',
             'periodo' => 'required|exists:periodos,id',
             'departamento' => 'required|exists:departamentos,id',
-            'tipo' => 'required|string',
-            'clase' => 'required|string|max:100',
+            'tipo' => 'required|in:'.implode(',', Curso::TIPOS),
+            'clase' => 'required|in:'.implode(',', Curso::CLASES),
             'limite_participantes' => 'required|integer|min:1',
             'es_tics' => 'sometimes|boolean',
             'es_tutorias' => 'sometimes|boolean',
@@ -394,6 +403,10 @@ class CursoController extends Controller
     {
         try {
             $curso = Curso::findOrFail($curso);
+            if ((int) $curso->estado_calificacion !== 1) {
+                return redirect()->route('cursos.show', $curso->id)
+                    ->with('error', 'Solo se pueden entregar calificaciones que el instructor ya subió.');
+            }
             $curso->estado_calificacion = 2;
             $curso->save();
 
@@ -407,6 +420,10 @@ class CursoController extends Controller
     {
         try {
             $curso = Curso::findOrFail($curso);
+            if ((int) $curso->estado_calificacion !== 1) {
+                return redirect()->route('cursos.show', $curso->id)
+                    ->with('error', 'Solo se pueden devolver calificaciones subidas por el instructor.');
+            }
             $curso->estado_calificacion = 0;
             $curso->save();
 

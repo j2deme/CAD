@@ -108,7 +108,7 @@
             </div>
             <!-- No registro -->
             <div class="mt-4">
-                <x-input-label for="numero_registro" value="Numero registro" />
+                <x-input-label for="numero_registro" value="Número de registro del curso interno" />
                 <x-text-input id="numero_registro" name="numero_registro" type="text" class="mt-1 block w-full" value="{{$curso->numero_registro}}"/>
                     <x-input-error :messages="$errors->get('numero_registro')" class="mt-2" />
             </div>

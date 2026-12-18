@@ -126,8 +126,8 @@ class DiplomadosController extends Controller
         $validatedData = $request->validate([
             'nombre' => 'required|string|max:255',
             'objetivo' => 'required|string|max:255',
-            'tipo' => 'required|string',
-            'clase' => 'required|string',
+            'tipo' => 'required|in:'.implode(',', Diplomado::TIPOS),
+            'clase' => 'required|in:'.implode(',', Diplomado::CLASES),
             'sede' => 'required|string|max:255',
             'responsable' => 'required|string|max:255',
             'correo_contacto' => 'required|email',
@@ -155,8 +155,8 @@ class DiplomadosController extends Controller
         $validatedData = $request->validate([
             'nombre' => 'required|string|max:255',
             'objetivo' => 'required|string|max:255',
-            'tipo' => 'required|string',
-            'clase' => 'required|string',
+            'tipo' => 'required|in:'.implode(',', Diplomado::TIPOS),
+            'clase' => 'required|in:'.implode(',', Diplomado::CLASES),
             'sede' => 'required|string|max:255',
             'responsable' => 'required|string|max:255',
             'correo_contacto' => 'required|email',

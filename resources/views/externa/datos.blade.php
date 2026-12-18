@@ -452,7 +452,7 @@
                                                                 </div>
                                                                 <!-- Input para folio -->
                                                                 <div class="mb-3">
-                                                                    <label for="numero_folio_{{ $capacitacion->id }}" class="form-label label-left">Número de Registro</label>
+                                                                    <label for="numero_folio_{{ $capacitacion->id }}" class="form-label label-left">Folio de la capacitación externa</label>
                                                                     <div class="input-group">
                                                                         <span class="input-group-text">TNM-169-</span>
                                                                         <input type="text" name="numero_folio" id="numero_folio_{{ $capacitacion->id }}" class="form-control" placeholder="Ej: 09-2025/004" value="{{ $capacitacion->folio ? str_replace('TNM-169-', '', $capacitacion->folio) : '' }}" onkeyup="validarNumeroRegistro(this)">
@@ -517,7 +517,7 @@
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
         <script>
-            // Función para validar el número de registro
+            // Función para validar el folio de capacitación externa
             function validarNumeroRegistro(input) {
                 const valor = input.value.toUpperCase();
                 const errorDiv = document.getElementById('error_' + input.id.split('_')[2]);

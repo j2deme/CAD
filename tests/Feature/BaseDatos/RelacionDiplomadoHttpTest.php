@@ -280,6 +280,50 @@ class RelacionDiplomadoHttpTest extends TestCase
             ->assertHeader('content-type', 'application/pdf');
     }
 
+    public function test_una_solicitud_de_diplomado_resuelta_no_puede_negarse_de_nuevo(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN, 'admin-diplomado');
+        [, $participante] = $this->participanteConCuenta('estado-diplomado@example.test');
+        $diplomado = $this->diplomado('Diplomado con decisión final');
+        $solicitud = DiplomadoParticipante::create([
+            'diplomado_id' => $diplomado->id,
+            'participante_id' => $participante->id,
+            'estatus' => 2,
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('diplomados.solicitudes.docente.negar', $solicitud->id))
+            ->assertRedirect(route('diplomados.solicitudes.diplomado.index', $diplomado->id))
+            ->assertSessionHas('error', 'Solo se pueden negar solicitudes de participante pendientes.');
+
+        $this->assertSame(2, (int) $solicitud->fresh()->estatus);
+    }
+
+    public function test_alta_de_diplomado_rechaza_tipo_fuera_de_catalogo(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN, 'admin-tipo-diplomado');
+
+        $this->actingAs($admin)
+            ->from(route('diplomados.gestion.create'))
+            ->post(route('diplomados.gestion.store'), [
+                'nombre' => 'Diplomado de catálogo',
+                'objetivo' => 'Validar el catálogo',
+                'tipo' => 'Presencial',
+                'clase' => 'Docente',
+                'sede' => 'Central',
+                'responsable' => 'Coordinación',
+                'correo_contacto' => 'cad@example.test',
+                'inicio_oferta' => '2026-01-01',
+                'termino_oferta' => '2026-01-31',
+                'inicio_realizacion' => '2026-03-02',
+                'termino_realizacion' => '2026-03-20',
+            ])
+            ->assertRedirect(route('diplomados.gestion.create'))
+            ->assertSessionHasErrors('tipo');
+
+        $this->assertDatabaseMissing('diplomados', ['nombre' => 'Diplomado de catálogo']);
+    }
+
     private function usuarioConRol(string $nombreRol, string $prefijo): User
     {
         $rol = Role::firstOrCreate(['nombre' => $nombreRol]);
@@ -318,7 +362,7 @@ class RelacionDiplomadoHttpTest extends TestCase
         return Diplomado::create([
             'nombre' => $nombre,
             'objetivo' => 'Validar la relación de diplomado',
-            'tipo' => 'Presencial',
+            'tipo' => 'Interno',
             'clase' => 'Docente',
             'sede' => 'Central',
             'responsable' => 'Coordinación',

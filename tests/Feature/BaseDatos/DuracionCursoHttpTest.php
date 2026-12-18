@@ -40,6 +40,19 @@ class DuracionCursoHttpTest extends TestCase
         $this->instructor = Instructor::create(['user_id' => $this->admin->id, 'cvu' => 'CVU-DURACION']);
     }
 
+    public function test_rechaza_tipo_de_curso_fuera_del_catalogo_aprobado(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN);
+
+        $this->actingAs($admin)
+            ->from(route('inicio'))
+            ->post(route('cursos.store'), $this->datosCurso(['tipo' => 'Capacitación externa']))
+            ->assertRedirect(route('inicio'))
+            ->assertSessionHasErrors('tipo');
+
+        $this->assertDatabaseCount('cursos', 0);
+    }
+
     public function test_registra_un_curso_con_duracion_de_250_horas(): void
     {
         $this->actingAs($this->admin)
@@ -146,7 +159,7 @@ class DuracionCursoHttpTest extends TestCase
             'duracion' => 120,
             'numero_registro' => 'CUR-DUR-001',
             'periodo' => $this->periodo->id,
-            'tipo' => 'Capacitación',
+            'tipo' => 'Curso',
             'clase' => 'Docente',
             'departamento' => $this->departamento->id,
             'limite_participantes' => 20,
@@ -168,7 +181,7 @@ class DuracionCursoHttpTest extends TestCase
             'duracion' => $duracion,
             'numero_registro' => 'CUR-DUR-002',
             'periodo_id' => $this->periodo->id,
-            'tipo' => 'Capacitación',
+            'tipo' => 'Curso',
             'clase' => 'Docente',
             'limite_participantes' => 20,
         ]);

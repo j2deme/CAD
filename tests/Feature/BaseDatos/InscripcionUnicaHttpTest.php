@@ -83,7 +83,7 @@ class InscripcionUnicaHttpTest extends TestCase
             'duracion' => 10,
             'numero_registro' => $numeroRegistro,
             'periodo_id' => $periodo->id,
-            'tipo' => 'Capacitación',
+            'tipo' => 'Curso',
             'clase' => 'Docente',
             'limite_participantes' => 20,
         ]);

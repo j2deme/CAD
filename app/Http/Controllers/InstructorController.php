@@ -114,6 +114,12 @@ public function index(Request $request)
             'comentarios' => 'nullable|string|max:1000', // Agregar restricción de longitud si es necesario
         ]);
 
+        if ((int) $inscripcion->curso?->estado_calificacion !== 0) {
+            return back()->withErrors([
+                'calificacion' => 'Las calificaciones solo se pueden editar mientras el curso está en captura o después de que coordinación las devuelve.',
+            ]);
+        }
+
         // Determinar si está acreditado
         $acreditado = $request->calificacion >= 70 ? 2 : 1;
 
@@ -137,6 +143,9 @@ public function index(Request $request)
         // Validación de existencia de curso
         if (!$curso) {
             return back()->withErrors(['error' => 'El curso no existe.']);
+        }
+        if ((int) $curso->estado_calificacion !== 0) {
+            return back()->withErrors(['error' => 'Solo se pueden subir calificaciones desde el estado sin calificar o devuelto.']);
         }
 
         $curso->estado_calificacion = 1;

@@ -11,6 +11,10 @@ class Diplomado extends Model
     use HasFactory;
     use SoftDeletes;
 
+    public const TIPOS = ['Interno', 'Externo'];
+
+    public const CLASES = ['Docente', 'Profesionalizante'];
+
     protected $fillable = [
         'nombre',
         'objetivo',

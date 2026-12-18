@@ -239,6 +239,13 @@ class RegistroCapacitacionesExtController extends Controller
 
         $capacitacion = RegistroCapacitacionesExt::findOrFail($registro);
 
+        if (
+            $request->input('rechazado') === 'rechazado'
+            && $capacitacion->estado !== RegistroCapacitacionesExt::ESTADO_PENDIENTE
+        ) {
+            return redirect()->back()->with('error', 'Una capacitación revisada no puede cambiar de estado.');
+        }
+
         if ($request->input('rechazado') === 'rechazado') {
             // El rechazo es un estado, no un folio.
             $capacitacion->estado = RegistroCapacitacionesExt::ESTADO_RECHAZADO;
@@ -263,6 +270,9 @@ class RegistroCapacitacionesExtController extends Controller
         ]);
 
         $capacitacion = RegistroCapacitacionesExt::findOrFail($registro);
+        if ($capacitacion->estado !== RegistroCapacitacionesExt::ESTADO_PENDIENTE) {
+            return redirect()->back()->with('error', 'Solo se puede validar una capacitación externa pendiente.');
+        }
 
         if ($request->input('rechazado') === 'rechazado') {
             $capacitacion->estado = RegistroCapacitacionesExt::ESTADO_RECHAZADO;
@@ -284,7 +294,7 @@ class RegistroCapacitacionesExtController extends Controller
 
         if ($folio === null) {
             return redirect()->back()->withErrors([
-                'numero_folio' => 'Escribe el número de registro completo (ej. 09-2026/004).',
+                'numero_folio' => 'Escribe el folio completo (ej. 09-2026/004).',
             ]);
         }
 
@@ -310,6 +320,13 @@ class RegistroCapacitacionesExtController extends Controller
         // acción explícita, se interpreta como validación.
         if ($accion === null) {
             $accion = $request->filled('numero_folio') ? 'validar' : 'comentario';
+        }
+
+        if (
+            in_array($accion, ['validar', 'rechazar'], true)
+            && $capacitacion->estado !== RegistroCapacitacionesExt::ESTADO_PENDIENTE
+        ) {
+            return redirect()->back()->with('error', 'Una capacitación ya revisada no puede cambiar de estado ni recibir otro folio.');
         }
 
         if ($accion === 'rechazar') {
@@ -338,7 +355,7 @@ class RegistroCapacitacionesExtController extends Controller
 
             if ($folio === null) {
                 return redirect()->back()->withErrors([
-                    'numero_folio' => 'Escribe el número de registro completo (ej. 09-2026/004).',
+                    'numero_folio' => 'Escribe el folio completo (ej. 09-2026/004).',
                 ]);
             }
 

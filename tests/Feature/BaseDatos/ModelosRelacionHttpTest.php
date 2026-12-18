@@ -125,7 +125,7 @@ class ModelosRelacionHttpTest extends TestCase
             'duracion' => 10,
             'numero_registro' => 'CUR-2026-900',
             'periodo_id' => $periodo->id,
-            'tipo' => 'Capacitación',
+            'tipo' => 'Curso',
             'clase' => 'Docente',
             'limite_participantes' => 20,
         ]);

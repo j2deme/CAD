@@ -47,7 +47,7 @@ class RegisteredUserController extends Controller
             'departamento' => ['required', 'int'],
             'roles' => ['array'],
             'roles.*' => ['int', 'exists:roles,id'],
-            'tipo_usuario' => ['required'],
+            'tipo_usuario' => ['required', 'integer', 'in:1,2,3'],
             'plantel' => ['required', 'string', 'max:255'],
             'puesto' => ['required', 'string', 'max:255'],
             'horas_nombramiento' => ['required', 'int'],

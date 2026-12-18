@@ -40,7 +40,7 @@ class FechasCursoHttpTest extends TestCase
             'duracion' => 10,
             'numero_registro' => 'AUD-2026-01',
             'periodo_id' => $periodo->id,
-            'tipo' => 'Capacitación',
+            'tipo' => 'Curso',
             'clase' => 'Docente',
             'limite_participantes' => 20,
         ]);

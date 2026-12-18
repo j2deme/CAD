@@ -139,6 +139,10 @@ class SolicitudesController extends Controller
     {
         // Encuentra la solicitud por su ID
         $solicitud = DiplomadoParticipante::findOrFail($solicitud);
+        if ((int) $solicitud->estatus !== 0) {
+            return redirect()->route('diplomados.solicitudes.diplomado.index', $solicitud->diplomado_id)
+                ->with('error', 'Solo se pueden aceptar solicitudes de participante pendientes.');
+        }
 
         // Cambia el estado de la solicitud a "aceptada"
         $solicitud->estatus = 2;
@@ -172,6 +176,10 @@ class SolicitudesController extends Controller
     {
         // Encuentra la solicitud por su ID
         $solicitud = DiplomadoParticipante::findOrFail($solicitud);
+        if ((int) $solicitud->estatus !== 0) {
+            return redirect()->route('diplomados.solicitudes.diplomado.index', $solicitud->diplomado_id)
+                ->with('error', 'Solo se pueden negar solicitudes de participante pendientes.');
+        }
 
         // Cambia el estado de la solicitud a "negada"
         $solicitud->estatus = 1;
@@ -238,6 +246,10 @@ class SolicitudesController extends Controller
     {
         // Encuentra la solicitud por su ID
         $solicitud = DiplomadoInstructor::findOrFail($solicitud);
+        if ((int) $solicitud->estatus !== 0) {
+            return redirect()->route('diplomados.solicitudes.diplomado.index', $solicitud->diplomado_id)
+                ->with('error', 'Solo se pueden aceptar solicitudes de instructor pendientes.');
+        }
 
         // Cambia el estado de la solicitud a "aceptada"
         $solicitud->estatus = 2;
@@ -251,6 +263,10 @@ class SolicitudesController extends Controller
     {
         // Encuentra la solicitud por su ID
         $solicitud = DiplomadoInstructor::findOrFail($solicitud);
+        if ((int) $solicitud->estatus !== 0) {
+            return redirect()->route('diplomados.solicitudes.diplomado.index', $solicitud->diplomado_id)
+                ->with('error', 'Solo se pueden negar solicitudes de instructor pendientes.');
+        }
 
         // Cambia el estado de la solicitud a "negada"
         $solicitud->estatus = 1;

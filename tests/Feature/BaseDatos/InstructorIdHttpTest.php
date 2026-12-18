@@ -41,7 +41,7 @@ class InstructorIdHttpTest extends TestCase
             'duracion' => 10,
             'numero_registro' => 'AUD-INST-01',
             'periodo_id' => $periodo->id,
-            'tipo' => 'Capacitación',
+            'tipo' => 'Curso',
             'clase' => 'Docente',
             'limite_participantes' => 20,
         ]);

@@ -45,7 +45,7 @@ class NumeroRegistroCursoHttpTest extends TestCase
             'duracion' => '10',
             'numero_registro' => 'CUR-2026-001',
             'periodo' => $periodo->id,
-            'tipo' => 'Capacitación',
+            'tipo' => 'Curso',
             'clase' => 'Docente',
             'departamento' => $departamento->id,
             'limite_participantes' => 15,
@@ -88,7 +88,7 @@ class NumeroRegistroCursoHttpTest extends TestCase
             'duracion' => 10,
             'numero_registro' => 'CUR-2026-003',
             'periodo_id' => $periodo->id,
-            'tipo' => 'Capacitación',
+            'tipo' => 'Curso',
             'clase' => 'Docente',
             'limite_participantes' => 15,
         ]);

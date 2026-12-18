@@ -275,7 +275,7 @@
             @endif
         </div>
 
-        <!-- Número de registro (solo el número, sin texto) -->
+        <!-- Folio de la capacitación externa -->
         <div class="status">
             <p>
                 @if($capacitacion->folio)
