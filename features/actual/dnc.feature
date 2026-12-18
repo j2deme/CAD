@@ -1,14 +1,24 @@
 # language: es
 # Radiografía descriptiva basada en SolicitarCursoController, CursoController y rutas.
-Característica: Necesidades de capacitación en el comportamiento actual
+Característica: Detección de Necesidades de Capacitación (DNC) en el comportamiento actual
   Como jefatura de departamento o área de capacitación
-  Quiero conocer cómo se gestionan las solicitudes de curso
+  Quiero conocer cómo se gestionan las solicitudes de capacitación
   Para revisar el flujo desde la necesidad hasta su atención
 
   Escenario: Registrar una necesidad de capacitación
     Dado que una jefatura tiene un departamento asignado y una solicitud con datos completos
     Cuando registra la solicitud
     Entonces la solicitud queda asociada al departamento y al usuario solicitante
+
+  Escenario: Registrar el detalle cuando el origen es Otro
+    Dado que una jefatura captura una solicitud con origen Otro
+    Cuando escribe el texto adicional que explica ese origen
+    Entonces la solicitud se guarda con el origen y su detalle
+
+  Escenario: Rechazar el origen Otro sin detalle
+    Dado que una jefatura captura una solicitud con origen Otro
+    Cuando intenta guardarla sin escribir el texto adicional
+    Entonces el sistema rechaza el registro y solicita el detalle
 
   Escenario: Registrar una solicitud sin departamento
     Dado que la jefatura no tiene departamento asignado

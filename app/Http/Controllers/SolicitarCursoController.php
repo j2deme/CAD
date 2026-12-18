@@ -8,6 +8,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class SolicitarCursoController extends Controller
 {
@@ -26,7 +27,9 @@ class SolicitarCursoController extends Controller
                     $subquery->where('nombre', 'like', "%{$q}%")
                              ->orWhere('objetivo', 'like', "%{$q}%")
                              ->orWhere('instructor_propuesto', 'like', "%{$q}%")
-                             ->orWhere('contacto_propuesto', 'like', "%{$q}%");
+                             ->orWhere('contacto_propuesto', 'like', "%{$q}%")
+                             ->orWhere('origen', 'like', "%{$q}%")
+                             ->orWhere('origen_otro', 'like', "%{$q}%");
                 });
             }
 
@@ -79,7 +82,9 @@ class SolicitarCursoController extends Controller
                     $subquery->where('nombre', 'like', "%{$q}%")
                              ->orWhere('objetivo', 'like', "%{$q}%")
                              ->orWhere('instructor_propuesto', 'like', "%{$q}%")
-                             ->orWhere('contacto_propuesto', 'like', "%{$q}%");
+                             ->orWhere('contacto_propuesto', 'like', "%{$q}%")
+                             ->orWhere('origen', 'like', "%{$q}%")
+                             ->orWhere('origen_otro', 'like', "%{$q}%");
                 });
             }
 
@@ -136,8 +141,9 @@ class SolicitarCursoController extends Controller
             'instructor' => 'required',
             'contacto_instructor' => 'required',
             'participantes' => 'required|integer|min:1',
-            'prioridad' => 'required',
-            'origen' => 'required',
+            'prioridad' => ['required', Rule::in(SolicitudCurso::PRIORIDADES)],
+            'origen' => ['required', Rule::in(array_keys(SolicitudCurso::ORIGENES))],
+            'origen_otro' => 'nullable|string|max:255|required_if:origen,'.SolicitudCurso::ORIGEN_OTRO,
             'requerimientos' => 'required',
         ]);
 
@@ -159,6 +165,9 @@ class SolicitarCursoController extends Controller
         $solicitud->num_participantes = $request->participantes;
         $solicitud->prioridad = $request->prioridad;
         $solicitud->origen = $request->origen;
+        $solicitud->origen_otro = $request->origen === SolicitudCurso::ORIGEN_OTRO
+            ? trim((string) $request->origen_otro)
+            : null;
         $solicitud->requerimientos = $request->requerimientos;
 
         $solicitud->save();
@@ -187,6 +196,11 @@ class SolicitarCursoController extends Controller
     public function negar($solicitud)
     {
         $solicitarcurso = SolicitudCurso::findOrFail($solicitud);
+        if ((int) $solicitarcurso->estatus !== 0) {
+            return redirect(route('solicitudes.index'))
+                ->with('error', 'Solo se puede negar una solicitud DNC pendiente.');
+        }
+
         $solicitarcurso->estatus = 1;
         $solicitarcurso->save();
 

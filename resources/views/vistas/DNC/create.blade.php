@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800">
-            {{ __('Solicitar curso') }}
+            {{ __('Registrar necesidad de capacitación (DNC)') }}
         </h2>
     </x-slot>
 
@@ -59,17 +59,25 @@
 
                 <div class="form-section">
                     <x-input-label for="origen" value="Origen de la necesidad de capacitación" />
-                    <select name="origen" id="origen"
+                    <select name="origen" id="origen" onchange="toggleOrigenOtro(this.value)"
                         class="block mt-1 w-full border-black focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
                         <option value="">Seleccione un origen</option>
-                        <option value="Evaluación Docente">Evaluación docente</option>
-                        <option value="Evaluación Departamental">Evaluación Departamental</option>
-                        <option value="Programas de estudio">Programas de estudio (análisis en academias)</option>
-                        <option value="Concentrado de capacitación">Concentrado de capacitación</option>
-                        <option value="Necesidades institucionales">Necesidades institucionales</option>
-                        <option value="Otro">Otro:</option>
+                        <option value="Evaluación Docente" {{ old('origen') == 'Evaluación Docente' ? 'selected' : '' }}>Evaluación docente</option>
+                        <option value="Evaluación Departamental" {{ old('origen') == 'Evaluación Departamental' ? 'selected' : '' }}>Evaluación Departamental</option>
+                        <option value="Programas de estudio" {{ old('origen') == 'Programas de estudio' ? 'selected' : '' }}>Programas de estudio (análisis en academias)</option>
+                        <option value="Concentrado de capacitación" {{ old('origen') == 'Concentrado de capacitación' ? 'selected' : '' }}>Concentrado de capacitación</option>
+                        <option value="Necesidades institucionales" {{ old('origen') == 'Necesidades institucionales' ? 'selected' : '' }}>Necesidades institucionales</option>
+                        <option value="Otro" {{ old('origen') == 'Otro' ? 'selected' : '' }}>Otro:</option>
                     </select>
                     @error('origen')
+                        <p class="text-red-500">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="form-section" id="contenedor_origen_otro" style="{{ old('origen') == 'Otro' ? '' : 'display: none;' }}">
+                    <x-input-label for="origen_otro" value="Especifique el origen (Obligatorio para 'Otro')" />
+                    <x-text-input id="origen_otro" name="origen_otro" type="text" class="mt-1 block w-full" value="{{ old('origen_otro') }}" placeholder="Describa el motivo u origen específico..." />
+                    @error('origen_otro')
                         <p class="text-red-500">{{ $message }}</p>
                     @enderror
                 </div>
@@ -98,4 +106,20 @@
             </div>
         </form>
     </div>
+
+    <script>
+        function toggleOrigenOtro(origen) {
+            const contenedor = document.getElementById('contenedor_origen_otro');
+            const detalle = document.getElementById('origen_otro');
+            const esOtro = origen === 'Otro';
+
+            contenedor.style.display = esOtro ? '' : 'none';
+            detalle.required = esOtro;
+            if (!esOtro) detalle.value = '';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            toggleOrigenOtro(document.getElementById('origen').value);
+        });
+    </script>
 </x-app-layout>

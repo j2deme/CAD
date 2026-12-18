@@ -11,6 +11,23 @@ class SolicitudCurso extends Model
     use HasFactory;
     use SoftDeletes;
 
+    public const ORIGEN_OTRO = 'Otro';
+
+    public const ORIGENES = [
+        'Evaluación Docente' => 'Evaluación docente',
+        'Evaluación Departamental' => 'Evaluación Departamental',
+        'Programas de estudio' => 'Programas de estudio (análisis en academias)',
+        'Concentrado de capacitación' => 'Concentrado de capacitación',
+        'Necesidades institucionales' => 'Necesidades institucionales',
+        self::ORIGEN_OTRO => 'Otro',
+    ];
+
+    public const PRIORIDADES = [
+        'Alta',
+        'Media',
+        'Baja',
+    ];
+
     protected $table = 'solicitudes_curso';
 
     protected $fillable = [
@@ -23,6 +40,7 @@ class SolicitudCurso extends Model
         'contacto_propuesto',
         'num_participantes',
         'origen',
+        'origen_otro',
         'requerimientos'
     ];
 

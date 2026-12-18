@@ -2,7 +2,7 @@
 
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800">
-            {{ __('Detalles solicitud') }}
+            {{ __('Detalles de la solicitud DNC') }}
         </h2>
     </x-slot>
 
@@ -128,6 +128,16 @@
             <div class="info-item">
                 <span class="info-label">Participantes aproximados:</span>
                 <span class="info-value">{{ $solicitarcurso->num_participantes }}</span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">Origen:</span>
+                <span class="info-value">
+                    {{ $solicitarcurso->origen }}
+                    @if ($solicitarcurso->origen === \App\Models\SolicitudCurso::ORIGEN_OTRO && $solicitarcurso->origen_otro)
+                        — {{ $solicitarcurso->origen_otro }}
+                    @endif
+                </span>
             </div>
 
             <div class="info-item">

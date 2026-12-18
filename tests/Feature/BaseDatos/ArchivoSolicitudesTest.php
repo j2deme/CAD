@@ -53,6 +53,24 @@ class ArchivoSolicitudesTest extends TestCase
         $this->assertNull(SolicitudCurso::withTrashed()->find($solicitud->id));
     }
 
+    public function test_migracion_del_detalle_de_origen_otro_es_reversible(): void
+    {
+        $solicitud = $this->crearSolicitud(estatus: 0);
+        $solicitud->origen_otro = null;
+        $solicitud->save();
+
+        $migracion = require database_path('migrations/2026_12_18_000200_add_origen_otro_to_solicitudes_curso.php');
+        $migracion->down();
+
+        $this->assertFalse(Schema::hasColumn('solicitudes_curso', 'origen_otro'));
+        $this->assertDatabaseHas('solicitudes_curso', ['id' => $solicitud->id]);
+
+        $migracion->up();
+
+        $this->assertTrue(Schema::hasColumn('solicitudes_curso', 'origen_otro'));
+        $this->assertDatabaseHas('solicitudes_curso', ['id' => $solicitud->id, 'origen_otro' => null]);
+    }
+
     public function test_revertir_la_migracion_retira_deleted_at_sin_perder_solicitudes(): void
     {
         $solicitud = $this->crearSolicitud(estatus: 0);

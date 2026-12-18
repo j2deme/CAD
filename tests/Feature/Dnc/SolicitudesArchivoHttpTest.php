@@ -50,6 +50,20 @@ class SolicitudesArchivoHttpTest extends TestCase
         $this->assertNotNull(SolicitudCurso::withTrashed()->find($solicitud->id));
     }
 
+    public function test_una_solicitud_resuelta_no_puede_negarse_de_nuevo(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN);
+        $jefe = $this->usuarioConRol(Role::JEFE_DEPARTAMENTO);
+        $solicitud = $this->crearSolicitud($jefe, 2);
+
+        $this->actingAs($admin)
+            ->put(route('solicitudes.negar', $solicitud->id))
+            ->assertRedirect(route('solicitudes.index'))
+            ->assertSessionHas('error', 'Solo se puede negar una solicitud DNC pendiente.');
+
+        $this->assertSame(2, (int) $solicitud->fresh()->estatus);
+    }
+
     public function test_una_solicitud_aceptada_no_se_puede_retirar(): void
     {
         $jefe = $this->usuarioConRol(Role::JEFE_DEPARTAMENTO);
@@ -78,6 +92,61 @@ class SolicitudesArchivoHttpTest extends TestCase
         $this->assertDatabaseHas('solicitudes_curso', [
             'id' => $solicitud->id,
             'deleted_at' => null,
+        ]);
+    }
+
+    public function test_origen_otro_requiere_y_conserva_el_detalle_especifico(): void
+    {
+        $jefe = $this->usuarioConRol(Role::JEFE_DEPARTAMENTO);
+        $departamento = Departamento::firstOrCreate(['nombre' => 'Ciencias Basicas']);
+        $departamento->update(['user_id' => $jefe->id]);
+
+        $datos = [
+            'nombre' => 'Diseño de recursos digitales',
+            'objetivo' => 'Fortalecer el diseño de materiales didácticos.',
+            'instructor' => 'Especialista en tecnología educativa',
+            'contacto_instructor' => 'instructor@example.test',
+            'participantes' => 18,
+            'prioridad' => 'Media',
+            'origen' => 'Otro',
+            'origen_otro' => 'Solicitud derivada de una reunión de academia.',
+            'requerimientos' => 'Aula con equipo de cómputo.',
+        ];
+
+        $this->actingAs($jefe)
+            ->post(route('solicitudes.store'), $datos)
+            ->assertRedirect(route('solicitudes.propias.index'));
+
+        $solicitud = SolicitudCurso::where('user_id', $jefe->id)->firstOrFail();
+        $this->assertSame('Otro', $solicitud->origen);
+        $this->assertSame('Solicitud derivada de una reunión de academia.', $solicitud->origen_otro);
+    }
+
+    public function test_origen_otro_sin_detalle_no_guarda_la_solicitud(): void
+    {
+        $jefe = $this->usuarioConRol(Role::JEFE_DEPARTAMENTO);
+        $departamento = Departamento::firstOrCreate(['nombre' => 'Ciencias Basicas']);
+        $departamento->update(['user_id' => $jefe->id]);
+
+        $this->actingAs($jefe)
+            ->from(route('solicitudes.create'))
+            ->post(route('solicitudes.store'), [
+                'nombre' => 'Diseño de recursos digitales',
+                'objetivo' => 'Fortalecer el diseño de materiales didácticos.',
+                'instructor' => 'Especialista en tecnología educativa',
+                'contacto_instructor' => 'instructor@example.test',
+                'participantes' => 18,
+                'prioridad' => 'Media',
+                'origen' => 'Otro',
+                'origen_otro' => '   ',
+                'requerimientos' => 'Aula con equipo de cómputo.',
+            ])
+            ->assertRedirect(route('solicitudes.create'))
+            ->assertSessionHasErrors('origen_otro');
+
+        $this->assertDatabaseMissing('solicitudes_curso', [
+            'user_id' => $jefe->id,
+            'nombre' => 'Diseño de recursos digitales',
         ]);
     }
 

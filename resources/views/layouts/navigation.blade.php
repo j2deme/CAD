@@ -162,7 +162,7 @@
 
                             <x-slot name="content">
                                 <x-dropdown-link :href="route('solicitudes.index')">
-                                    {{ __('Solicitudes') }}
+                                    {{ __('Solicitudes DNC') }}
                                 </x-dropdown-link>
                             </x-slot>
                         </x-dropdown>
@@ -209,7 +209,7 @@
                             @endif
                             @if (in_array('Jefe departamento', $user_roles))
                                 <x-dropdown-link :href="route('solicitudes.create')">
-                                    {{ __('Solicitar Curso') }}
+                                    {{ __('Registrar necesidad DNC') }}
                                 </x-dropdown-link>
                                 <x-dropdown-link :href="route('solicitudes.propias.index')">
                                     {{ __('Mis solicitudes') }}
