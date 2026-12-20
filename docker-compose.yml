@@ -1,7 +1,7 @@
 services:
     app:
         build: .
-        restart: unless-stopped
+        restart: always
         volumes:
             - ./:/var/www/html
         env_file:
@@ -17,7 +17,7 @@ services:
 
     nginx:
         image: nginx:1.23-alpine
-        restart: unless-stopped
+        restart: always
         ports:
             - "8093:80"
         volumes:
