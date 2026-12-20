@@ -65,7 +65,7 @@ Los destinos son **propuestas sujetas a aprobación**, no instrucciones para ree
 
 ### 2. Implementación por lotes
 
-Orden sugerido, ajustable por dependencias: 2a) capacitación externa; 2b) fechas de cursos; 2c) instructores y claves foráneas; 2d) DNC y diplomados; 2e) resto de modelos/relaciones. **2e aplicado parcialmente:** clases y archivos de modelos y seeders; los nombres de métodos de relación quedan para un lote aparte. No se ejecutan sin aprobación de destinos y estrategia.
+Orden sugerido, ajustable por dependencias: 2a) capacitación externa; 2b) fechas de cursos; 2c) instructores y claves foráneas; 2d) DNC y diplomados; 2e) resto de modelos/relaciones. **2e aplicado:** clases y archivos de modelos y seeders, y nombres de métodos de relación completados en el decimosexto cambio. Ningún lote se ejecuta sin aprobación de destinos y estrategia.
 
 Por cada lote:
 

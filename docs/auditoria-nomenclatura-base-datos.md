@@ -1,6 +1,6 @@
 # Auditoría de nomenclatura y diccionario de base de datos
 
-**Corte:** 2026-12-18. **Estado:** diagnóstico validado contra MariaDB; renombres de datos, modelos y relaciones, archivos lógicos, verificación de correo y detalle del origen DNC “Otro” aplicados y probados. Las decisiones semánticas están aprobadas; sus validaciones restantes se implementan por lotes.
+**Corte:** 2026-12-18 (cierre de preproducción: 2026-12-19). **Estado:** diagnóstico validado contra MariaDB; renombres de datos, modelos y relaciones, archivos lógicos, verificación de correo y detalle del origen DNC “Otro” aplicados y probados. Las decisiones semánticas están aprobadas y sus validaciones se aplicaron por lotes; el cierre se registra en [cierre-preproduccion.md](cierre-preproduccion.md).
 
 ## Alcance y método
 
@@ -82,7 +82,7 @@ Las migraciones históricas, `database/factories`, archivos JavaScript, pruebas,
 |---|---|---|
 | Autorización de aliases de rutas de cursos | **Resuelto en fases 2 y 3** | La autorización se alineó en fase 2 y los aliases se retiraron en fase 3; las rutas canónicas y su protección se conservan. |
 | Folios, constancias, PDFs y QR | Alta | `numero_registro`, `fecha_inicio`, `fecha_termino` e `instructor_id` participan en generación y verificación. Congelar contratos y probar flujos completos tras cada renombre. |
-| Claves foráneas y diferencias entre motores | Media | **Resuelto en el corte:** MariaDB confirma 29 claves foráneas, incluidas las cuatro que SQLite no exponía. Mantener la comparación tras cada lote. |
+| Claves foráneas y diferencias entre motores | Media | **Resuelto:** el corte inicial confirmó 31 claves foráneas en MariaDB (27 observables en SQLite más las cuatro que SQLite no exponía); el esquema final con 53 migraciones tiene 29. Mantener la comparación tras cada lote. |
 | Aislamiento de la suite de pruebas | **Resuelto** | El contenedor exporta `DB_CONNECTION=mysql` como variable real del proceso y Laravel la lee desde `$_SERVER` antes que desde `$_ENV`; `force="true"` no basta. `phpunit.xml` declara las variables también como `<server>` y `EntornoPruebasTest` falla si la suite deja de usar SQLite en memoria. |
 | Modelos y columnas divergentes | **Resuelto** | Se retiraron `titulo`/`nivelestudios` de `Participante` y `ficha_tecnica` de `cursos_instructore`; una prueba recorre todos los modelos y exige que sus atributos asignables existan en la base. |
 | Estado frente a comentario | Alta | `estado`, `estatus` y `status` no son equivalentes. En capacitación externa ya se separó `comentario_revision`; en `diplomado_participante` y `diplomado_instructor` quedó documentado `estatus` (`0` pendiente, `1` negada, `2` aprobada) y `status` se eliminó por ser legado. |

@@ -8,7 +8,7 @@
 2. **Cuenta administrativa inicial:** el correo y la contraseña se configuran con `INITIAL_ADMIN_EMAIL` e `INITIAL_ADMIN_PASSWORD` fuera de Git. La siembra no cambia la contraseña de un administrador existente ni promueve silenciosamente una cuenta sin rol `admin`.
 3. **DNC y curso:** una solicitud DNC se asocia como máximo a un curso y cada curso a una sola solicitud. Los registros históricos sin vínculo comprobado permanecen sin asignar; no se infieren relaciones por nombre.
 4. **Cuentas inactivas:** bloquean el inicio de sesión y el uso de sesiones o tokens existentes, preservando la cuenta, su historial y el acceso a la recuperación de contraseña sin reactivarla.
-5. **Seguridad:** las migraciones y seeders se validaron solo en bases aisladas. No se tocó la base local `cad` ni se incorporó a Git el Excel `Listado Capacitación Docente por Academia.xlsx`.
+5. **Seguridad:** las migraciones y seeders se validaron en bases aisladas; después, la migración 53 se aplicó a la base local `cad` de forma incremental con autorización del usuario, conservando los datos de prueba. El Excel `Listado Capacitación Docente por Academia.xlsx` continúa fuera de Git.
 
 ## Cambios por lote
 

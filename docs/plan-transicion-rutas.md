@@ -19,7 +19,7 @@ La transición propuesta separa dos contratos:
 
 **Estrategia:** congelar → corregir higiene sin cambiar contratos → introducir nombres canónicos → normalizar URIs → retirar aliases con evidencia → dejar guardarraíles.
 
-**Duración estimada:** 8 a 10 semanas de trabajo efectivo, más una ventana de observación de 60 días antes de retirar aliases. La estimación es relativa y depende de la capacidad del equipo y de las pruebas de módulo que hoy faltan.
+**Duración estimada:** 8 a 10 semanas de trabajo efectivo, más una ventana de observación de 60 días antes de retirar aliases. La estimación es relativa y dependía de la capacidad del equipo y de las pruebas de módulo, que se añadieron como humo en la fase 0.
 
 **Lo que no se toca:** nombres y URLs estándar de Laravel para autenticación (`login`, `logout`, `password.*`, `verification.*`, `profile.*`) y las URLs públicas de verificación de documentos. Estas últimas son contratos externos impresos en constancias y reconocimientos.
 
