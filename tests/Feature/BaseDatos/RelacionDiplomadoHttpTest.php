@@ -299,6 +299,27 @@ class RelacionDiplomadoHttpTest extends TestCase
         $this->assertSame(2, (int) $solicitud->fresh()->estatus);
     }
 
+    public function test_administracion_registra_oferta_de_diplomado_externo(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN, 'admin-oferta-externa');
+        $this->actingAs($admin)->post(route('diplomados.gestion.store'), [
+            'nombre' => 'Diplomado de institución externa',
+            'objetivo' => 'Seguimiento institucional de la oferta externa',
+            'tipo' => 'Externo',
+            'clase' => 'Docente',
+            'sede' => 'Otra institución',
+            'responsable' => 'Coordinación externa',
+            'correo_contacto' => 'oferta@example.test',
+            'inicio_oferta' => '2026-01-01',
+            'termino_oferta' => '2026-01-31',
+            'inicio_realizacion' => '2026-03-02',
+            'termino_realizacion' => '2026-03-20',
+        ])->assertRedirect(route('diplomados.gestion.index'));
+        $this->assertDatabaseHas('diplomados', [
+            'nombre' => 'Diplomado de institución externa', 'tipo' => 'Externo',
+        ]);
+    }
+
     public function test_alta_de_diplomado_rechaza_tipo_fuera_de_catalogo(): void
     {
         $admin = $this->usuarioConRol(Role::ADMIN, 'admin-tipo-diplomado');

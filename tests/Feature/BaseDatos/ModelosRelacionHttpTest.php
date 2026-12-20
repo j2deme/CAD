@@ -90,6 +90,28 @@ class ModelosRelacionHttpTest extends TestCase
         ]);
     }
 
+    public function test_la_acreditacion_exige_calificacion_minima_de_70(): void
+    {
+        $usuario = $this->usuarioConRol(Role::INSTRUCTOR, 'instructor-umbral');
+        $instructor = Instructor::create(['user_id' => $usuario->id]);
+        $curso = $this->cursoConDatos('Curso con umbral institucional');
+        $curso->instructores()->attach($instructor->id);
+        $inscripcion = CursoParticipante::create([
+            'participante_id' => $this->participante('Docente de prueba')->id,
+            'curso_id' => $curso->id,
+        ]);
+
+        $this->actingAs($usuario)->put(route('instructor.calificaciones.update', $inscripcion), [
+            'calificacion' => 69,
+        ])->assertRedirect();
+        $this->assertSame(1, (int) $inscripcion->fresh()->acreditado);
+
+        $this->actingAs($usuario)->put(route('instructor.calificaciones.update', $inscripcion), [
+            'calificacion' => 70,
+        ])->assertRedirect();
+        $this->assertSame(2, (int) $inscripcion->fresh()->acreditado);
+    }
+
     public function test_la_verificacion_publica_encuentra_la_inscripcion_renombrada(): void
     {
         $curso = $this->cursoConDatos('Curso verificable');
