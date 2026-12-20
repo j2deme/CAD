@@ -17,6 +17,7 @@ class Curso extends Model
 
     protected $fillable = [
         'departamento_id',
+        'solicitud_curso_id',
         'nombre',
         'fecha_inicio',
         'fecha_termino',
@@ -53,6 +54,11 @@ class Curso extends Model
     {
         return $this->belongsToMany(Instructor::class, 'curso_instructor', 'curso_id', 'instructor_id');
     }
+    public function solicitudCurso()
+    {
+        return $this->belongsTo(SolicitudCurso::class, 'solicitud_curso_id')->withTrashed();
+    }
+
     public function departamento()
     {
         return $this->belongsTo(Departamento::class);

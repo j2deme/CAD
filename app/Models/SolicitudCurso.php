@@ -49,6 +49,11 @@ class SolicitudCurso extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function curso()
+    {
+        return $this->hasOne(Curso::class, 'solicitud_curso_id');
+    }
+
     public function departamento()
     {
         return $this->belongsTo(Departamento::class, 'departamento_id');

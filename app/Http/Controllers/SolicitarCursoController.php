@@ -195,14 +195,12 @@ class SolicitarCursoController extends Controller
      */
     public function negar($solicitud)
     {
-        $solicitarcurso = SolicitudCurso::findOrFail($solicitud);
-        if ((int) $solicitarcurso->estatus !== 0) {
+        SolicitudCurso::findOrFail($solicitud);
+        $actualizadas = SolicitudCurso::whereKey($solicitud)->where('estatus', 0)->update(['estatus' => 1]);
+        if (! $actualizadas) {
             return redirect(route('solicitudes.index'))
                 ->with('error', 'Solo se puede negar una solicitud DNC pendiente.');
         }
-
-        $solicitarcurso->estatus = 1;
-        $solicitarcurso->save();
 
         return redirect(route('solicitudes.index'));
     }

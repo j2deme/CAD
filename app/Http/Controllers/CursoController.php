@@ -17,6 +17,7 @@ use App\Models\User;
 use Barryvdh\DomPDF\PDF;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class CursoController extends Controller
 {
@@ -143,7 +144,7 @@ class CursoController extends Controller
             'tipo' => 'required|in:'.implode(',', Curso::TIPOS),
             'clase' => 'required|in:'.implode(',', Curso::CLASES),
             'departamento' => 'required|exists:departamentos,id',
-            'dncId' => 'nullable|exists:solicitudes_curso,id',
+            'dncId' => ['nullable', Rule::exists('solicitudes_curso', 'id')->whereNull('deleted_at')],
             'limite_participantes' => 'required',
             'es_tics' => 'sometimes|boolean',
             'es_tutorias' => 'sometimes|boolean',
@@ -151,45 +152,46 @@ class CursoController extends Controller
             'instructores.*' => 'exists:instructores,id'
         ]);
 
-        $solicitarcurso = null;
-        if ($request->filled('dncId')) {
-            $solicitarcurso = SolicitudCurso::findOrFail($request->dncId);
-            if ((int) $solicitarcurso->estatus !== 0) {
-                return back()
-                    ->withErrors(['dncId' => 'Solo se puede programar un curso desde una solicitud DNC pendiente.'])
-                    ->withInput();
+        $curso = DB::transaction(function () use ($request) {
+            $solicitarcurso = null;
+            if ($request->filled('dncId')) {
+                $solicitarcurso = SolicitudCurso::whereKey($request->dncId)->lockForUpdate()->firstOrFail();
+                if ((int) $solicitarcurso->estatus !== 0 || $solicitarcurso->curso()->exists()) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'dncId' => 'Solo se puede programar un curso desde una solicitud DNC pendiente sin curso asociado.',
+                    ]);
+                }
             }
-        }
 
-        // Crear un nuevo curso y asignar los valores
-        $curso = new Curso();
-        $curso->nombre = $request->nombre;
-        $curso->fecha_inicio = $request->fecha_inicio;
-        $curso->fecha_termino = $request->fecha_final;
-        $curso->objetivo = $request->objetivo;
-        $curso->modalidad = $request->modalidad;
-        $curso->lugar = $request->lugar;
-        $curso->horario = $request->horario;
-        $curso->duracion = $request->duracion;
-        $curso->numero_registro = $request->numero_registro;
-        $curso->periodo_id = $request->periodo;
-        $curso->tipo = $request->tipo;
-        $curso->clase = $request->clase;
-        $curso->limite_participantes = $request->limite_participantes;
-        $curso->es_tics = $request->es_tics;
-        $curso->es_tutorias = $request->es_tutorias;
-        $curso->departamento_id = $request->departamento;
+            $curso = new Curso();
+            $curso->solicitud_curso_id = $solicitarcurso?->id;
+            $curso->nombre = $request->nombre;
+            $curso->fecha_inicio = $request->fecha_inicio;
+            $curso->fecha_termino = $request->fecha_final;
+            $curso->objetivo = $request->objetivo;
+            $curso->modalidad = $request->modalidad;
+            $curso->lugar = $request->lugar;
+            $curso->horario = $request->horario;
+            $curso->duracion = $request->duracion;
+            $curso->numero_registro = $request->numero_registro;
+            $curso->periodo_id = $request->periodo;
+            $curso->tipo = $request->tipo;
+            $curso->clase = $request->clase;
+            $curso->limite_participantes = $request->limite_participantes;
+            $curso->es_tics = $request->es_tics;
+            $curso->es_tutorias = $request->es_tutorias;
+            $curso->departamento_id = $request->departamento;
+            $curso->save();
 
-        // Guardar el curso en la base de datos
-        $curso->save();
+            $curso->instructores()->sync($request->input('instructores'));
 
-        // Asocia los instructores seleccionados al curso
-        $curso->instructores()->sync($request->input('instructores'));
+            if ($solicitarcurso) {
+                $solicitarcurso->estatus = 2;
+                $solicitarcurso->save();
+            }
 
-        if ($solicitarcurso) {
-            $solicitarcurso->estatus = 2;
-            $solicitarcurso->save();
-        }
+            return $curso;
+        });
 
         // Redireccionar a la vista de cursos
         return redirect(route('cursos.show', $curso->id))->with('success', 'Curso registrado exitosamente.');

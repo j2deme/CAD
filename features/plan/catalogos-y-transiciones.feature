@@ -7,7 +7,7 @@ Característica: Catálogos de dominio y transiciones de capacitación
   Escenario: Aceptar una DNC al asociar un curso
     Dado que una solicitud DNC está pendiente
     Cuando coordinación registra el curso correspondiente
-    Entonces la solicitud queda aceptada y vinculada al curso
+    Entonces la solicitud queda aceptada y vinculada únicamente al curso que la atiende
 
   Escenario: No negar una DNC que ya fue resuelta
     Dado que una solicitud DNC está aceptada o negada
