@@ -15,7 +15,7 @@ class UserRoleSeeder extends Seeder
      */
     public function run(): void
     {
-        $usuario = User::where('email', UserSeeder::ADMIN_EMAIL)->first();
+        $usuario = User::where('email', UserSeeder::adminEmail())->first();
         $rol = Role::where('nombre', Role::ADMIN)->first();
 
         if (! $usuario || ! $rol) {

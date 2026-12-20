@@ -23,19 +23,60 @@ class InstalacionSeedersTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['instalacion.admin_email' => 'admin@example.test', 'instalacion.admin_password' => 'Clave-inicial-prueba-2026']);
+    }
+
     public function test_instalacion_limpia_crea_cuenta_administrativa_y_datos_generales(): void
     {
         $this->seed(DatabaseSeeder::class);
 
-        $admin = User::where('email', UserSeeder::ADMIN_EMAIL)->firstOrFail();
+        $admin = User::where('email', 'admin@example.test')->firstOrFail();
 
-        $this->assertTrue(Hash::check(UserSeeder::ADMIN_PASSWORD, $admin->password));
+        $this->assertTrue(Hash::check('Clave-inicial-prueba-2026', $admin->password));
         $this->assertTrue($admin->roles()->where('nombre', Role::ADMIN)->exists());
         $this->assertTrue($admin->datoGeneral()->exists());
         $this->assertSame('admin', $admin->datoGeneral->nombre);
         $this->assertNotNull($admin->datoGeneral->departamento_id);
         $this->assertSame('Ciencias Basicas', $admin->datoGeneral->departamento->nombre);
         $this->assertTrue($admin->participante()->exists());
+    }
+
+    public function test_instalacion_rechaza_credenciales_ausentes(): void
+    {
+        config(['instalacion.admin_password' => null]);
+        try {
+            $this->seed(DatabaseSeeder::class);
+            $this->fail('La instalación no debe crear una contraseña predeterminada.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString('INITIAL_ADMIN_PASSWORD', $exception->getMessage());
+        }
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_instalacion_no_promueve_una_cuenta_existente(): void
+    {
+        $usuario = User::factory()->create(['email' => 'admin@example.test']);
+        try {
+            $this->seed(DatabaseSeeder::class);
+            $this->fail('Una cuenta existente sin rol admin no debe recibir privilegios automáticamente.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString('sin rol admin', $exception->getMessage());
+        }
+        $this->assertFalse($usuario->roles()->where('nombre', Role::ADMIN)->exists());
+    }
+
+    public function test_repetir_siembra_no_sobrescribe_contrasena_existente(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $usuario = User::where('email', 'admin@example.test')->firstOrFail();
+        $hash = $usuario->password;
+        config(['instalacion.admin_password' => 'Otra-clave-distinta-2026']);
+        $this->seed(DatabaseSeeder::class);
+        $this->assertSame($hash, $usuario->fresh()->password);
+        $this->assertTrue(Hash::check('Clave-inicial-prueba-2026', $usuario->fresh()->password));
     }
 
     public function test_seeder_principal_es_idempotente(): void

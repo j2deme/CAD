@@ -17,7 +17,7 @@ class InitialSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = User::where('email', UserSeeder::ADMIN_EMAIL)->first();
+        $admin = User::where('email', UserSeeder::adminEmail())->first();
 
         if (! $admin) {
             throw new RuntimeException(

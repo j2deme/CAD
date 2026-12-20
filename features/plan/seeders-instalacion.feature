@@ -7,7 +7,7 @@ Característica: Instalación limpia y seeders del sistema
   Escenario: La instalación desde cero crea la cuenta administrativa
     Dado una base de datos vacía con todas las migraciones aplicadas
     Cuando se ejecuta el seeder principal
-    Entonces existe la cuenta admin@tecvalles.mx con contraseña definida
+    Entonces existe la cuenta administrativa configurada con contraseña protegida
     Y la cuenta tiene el rol admin asignado
     Y la cuenta tiene datos generales con nombre y departamento
     Y la cuenta tiene su perfil de participante

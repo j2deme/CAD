@@ -91,8 +91,14 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_DATABASE=CAD
 DB_USERNAME=cap_docente
-DB_PASSWORD=des_academico
+DB_PASSWORD=<contraseña-de-base-de-datos>
+
+# Solo para crear la primera cuenta; nunca guardar valores reales en Git.
+INITIAL_ADMIN_EMAIL=<correo-administrativo>
+INITIAL_ADMIN_PASSWORD=<contraseña-unica-de-al-menos-12-caracteres>
 ```
+
+La siembra exige un correo válido y una contraseña de al menos 12 caracteres al crear la primera cuenta. Si ya existe con rol `admin`, no modifica su contraseña; si existe sin ese rol, aborta sin otorgarle privilegios. Retira `INITIAL_ADMIN_PASSWORD` del entorno tras la instalación y ejecuta `php artisan config:clear` antes de regenerar la caché de configuración: `config:cache` puede guardar valores secretos en disco. La contraseña debe entregarse por un canal seguro y cambiarse tras el primer acceso.
 
 ### 4. Configurar Base de Datos
 ```bash
@@ -100,7 +106,7 @@ DB_PASSWORD=des_academico
 mysql -u root -p
 
 CREATE DATABASE CAD;
-CREATE USER 'cap_docente'@'localhost' IDENTIFIED BY 'des_academico';
+CREATE USER 'cap_docente'@'localhost' IDENTIFIED BY '<contraseña-unica-de-base-de-datos>';
 GRANT ALL PRIVILEGES ON CAD.* TO 'cap_docente'@'localhost';
 FLUSH PRIVILEGES;
 EXIT;
