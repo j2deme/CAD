@@ -1,0 +1,93 @@
+name: Validación
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite, pdo_mysql, mbstring, dom, gd, zip, intl
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: npm
+      - run: cp .env.example .env
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: npm ci
+      - run: npm run build
+      - run: php artisan key:generate --force
+      - run: php artisan test
+      - run: php artisan route:cache
+      - run: php artisan route:clear
+      - run: php artisan view:cache
+      - run: php artisan view:clear
+
+  mariadb:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        escenario: [base, pruebas]
+    services:
+      mariadb:
+        image: mariadb:11.8.9-ubi
+        env:
+          MARIADB_DATABASE: cad_ci
+          MARIADB_USER: cad_ci
+          MARIADB_PASSWORD: temporal-ci
+          MARIADB_ROOT_PASSWORD: temporal-root-ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    env:
+      APP_ENV: ${{ matrix.escenario == 'pruebas' && 'testing' || 'local' }}
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: cad_ci
+      DB_USERNAME: cad_ci
+      DB_PASSWORD: temporal-ci
+      INITIAL_ADMIN_EMAIL: admin@example.test
+      INITIAL_ADMIN_PASSWORD: clave-temporal-ci-2026
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring, dom, gd, zip, intl
+          coverage: none
+      - run: cp .env.example .env
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: php artisan key:generate --force
+      - run: php artisan migrate --force
+      - name: Sembrar instalación base dos veces
+        if: matrix.escenario == 'base'
+        run: |
+          php artisan db:seed --force
+          php artisan db:seed --force
+          php artisan db:seed --class=DemoSeeder --force
+          php artisan db:seed --class=DemoSeeder --force
+      - name: Sembrar datos de pruebas dos veces
+        if: matrix.escenario == 'pruebas'
+        run: |
+          php artisan db:seed --class=PruebasSeeder --force
+          php artisan db:seed --class=PruebasSeeder --force
+      - name: Verificar conteos tras repetir siembras
+        run: >-
+          php artisan tinker --execute="
+          if (DB::table('users')->count() !== 6 || DB::table('cursos')->count() !== 2 || DB::table('solicitudes_curso')->count() !== 4 || DB::table('capacitaciones_externas')->count() !== 4) {
+          throw new RuntimeException('Conteos inesperados tras la siembra repetida');
+          }"
