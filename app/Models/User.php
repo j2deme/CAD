@@ -82,7 +82,7 @@ class User extends Authenticatable implements MustVerifyEmail
             DB::table('historial_usuarios')->insert([
                 'user_id' => $user->id,
                 'tipo' => $user->tipo,
-                'estatus' => 1,
+                'estatus' => $user->estatus ?? 1,
                 'fecha_inicio' => now(),
                 'created_at' => now(),
                 'updated_at' => now(),

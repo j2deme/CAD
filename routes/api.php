@@ -14,4 +14,4 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', UserController::class);
+Route::middleware(['auth:sanctum', 'cuenta.activa'])->get('/user', UserController::class);
