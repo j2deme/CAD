@@ -1,6 +1,6 @@
 # Cierre de preproducción: rutas, base de datos y autenticación
 
-**Corte:** 2026-12-19. **Estado:** implementación y validaciones locales completadas; cambios organizados en commits separados por lote. El despliegue requiere aplicar la migración 53 en el entorno destino con respaldo y autorización, configurar credenciales iniciales fuera de Git y ejecutar por primera vez el workflow remoto de CI. La base local `cad` se conservó intacta en 52 migraciones durante toda la revisión.
+**Corte:** 2026-12-19. **Estado:** implementación y validaciones locales completadas; cambios organizados en commits separados por lote. La base local `cad` recibió la migración 53 con autorización del usuario y coincide con el esquema limpio validado, conservando sus datos de prueba. El despliegue en otros entornos requiere aplicar la migración 53 con respaldo y autorización, configurar credenciales iniciales fuera de Git y ejecutar por primera vez el workflow remoto de CI.
 
 ## Decisiones confirmadas
 
@@ -22,7 +22,7 @@
 
 ### Base de datos e instalación
 
-- La base local `cad` permanece en **52 migraciones aplicadas**: 24 tablas, 235 columnas, 69 entradas de índices y 28 claves foráneas. La migración nueva está pendiente allí de forma deliberada; no ejecutar `migrate` sobre `cad` sin acuerdo explícito.
+- La base local `cad` quedó en **53 migraciones aplicadas**: 24 tablas, 236 columnas, 70 entradas de índices y 29 claves foráneas. La migración 53 se aplicó de forma incremental con autorización del usuario; no fue necesario `migrate:fresh` y se conservaron los datos de prueba.
 - En MariaDB 11.8.9 aislado se validó el **esquema limpio con 53 migraciones**: 24 tablas, 236 columnas, 70 entradas de índices y 29 claves foráneas, sin discrepancias de tipos, nulabilidad, predeterminados, orden o reglas de claves.
 - `DatabaseSeeder` se ejecutó dos veces en base limpia y conservó una sola cuenta administrativa y su contraseña. `DemoSeeder` y `PruebasSeeder` se ejecutaron dos veces cada uno en bases separadas con los conteos esperados (`users=6`, `cursos=2`, `solicitudes_curso=4`, `capacitaciones_externas=4`).
 - Se probó una actualización aislada desde las 52 migraciones históricas hasta la 53 conservando 2 cursos y 4 solicitudes. La copia temporal se eliminó al terminar.
@@ -43,7 +43,7 @@
 - **Pruebas enfocadas nuevas:** `RelacionCursoSolicitudHttpTest` (10 pruebas/51 aserciones), `CuentaInactivaTest` (4/20) y `SemanticaEncuestasJefaturaTest` (3/24).
 - **Sintaxis:** `php -l` pasó en todos los archivos PHP modificados y nuevos.
 - **Cachés:** `route:cache`, `route:clear`, `view:cache` y `view:clear` se validaron en el contenedor.
-- **Documentación:** diccionario, auditoría y planes se conciliaron con los conteos locales (52 migraciones) y el esquema limpio validado (53), el vínculo DNC→curso, la reversión y las reglas semánticas.
+- **Documentación:** diccionario, auditoría y planes se conciliaron con los conteos locales y del esquema limpio (53 migraciones, 24 tablas, 236 columnas, 70 entradas de índices y 29 claves foráneas), el vínculo DNC→curso, la reversión y las reglas semánticas.
 - **Higiene:** `git diff --check` pasó; el Excel de referencia continúa excluido localmente.
 
 ## Condiciones para desplegar
