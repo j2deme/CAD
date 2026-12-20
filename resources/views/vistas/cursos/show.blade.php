@@ -429,16 +429,18 @@
                 <div class="d-flex justify-content-end gap-2">
                     @if ($curso->estado_calificacion == 1 and $curso->estatus == 0)
                         @if (in_array('admin', $user_roles) or in_array('CAD', $user_roles))
-                            <form action="{{ route('cursos.calificaciones.entregar', $curso->id) }}" method="GET" style="display: inline;">
+                            <form action="{{ route('cursos.calificaciones.entregar', $curso->id) }}" method="POST" style="display: inline;">
                                 @csrf
+                                @method('PUT')
                                 <button type="submit" class="btn btn-green py-2 px-4 rounded"
                                     onclick="return confirm('¿Estás seguro de que quieres subir las calificaciones? ⚠️UNA VEZ SUBIDAS EL INSTRUCTOR NO PODRÁ HACER CAMBIOS⚠️');">
                                     Subir calificacion
                                 </button>
                             </form>
 
-                            <form action="{{ route('cursos.calificaciones.devolver', $curso->id) }}" method="GET" style="display: inline;">
+                            <form action="{{ route('cursos.calificaciones.devolver', $curso->id) }}" method="POST" style="display: inline;">
                                 @csrf
+                                @method('PUT')
                                 <button type="submit" class="btn btn-yellow py-2 px-4 rounded"
                                     onclick="return confirm('¿Estás seguro de que quieres devolver las calificaciones al instructor?');">
                                     Devolver calificacion

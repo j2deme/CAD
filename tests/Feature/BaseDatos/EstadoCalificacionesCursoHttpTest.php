@@ -23,6 +23,19 @@ class EstadoCalificacionesCursoHttpTest extends TestCase
         $this->withoutMiddleware(VerifyCsrfToken::class);
     }
 
+    public function test_get_no_modifica_el_estado_de_calificaciones(): void
+    {
+        $admin = $this->usuarioConRol(Role::ADMIN, 'get-admin@example.test');
+        $instructor = $this->usuarioConRol(Role::INSTRUCTOR, 'get-instructor@example.test');
+        $curso = $this->curso();
+
+        foreach (['cursos.calificaciones.entregar', 'cursos.calificaciones.devolver'] as $ruta) {
+            $this->actingAs($admin)->get(route($ruta, $curso->id))->assertStatus(405);
+        }
+        $this->actingAs($instructor)->get(route('instructor.calificaciones.subir', $curso->id))->assertStatus(405);
+        $this->assertSame(0, (int) $curso->fresh()->estado_calificacion);
+    }
+
     public function test_el_ciclo_de_calificaciones_respeta_subida_entrega_y_devolucion(): void
     {
         $admin = $this->usuarioConRol(Role::ADMIN, 'admin-calificaciones@example.test');
@@ -32,30 +45,30 @@ class EstadoCalificacionesCursoHttpTest extends TestCase
         $curso->instructores()->attach($instructor->id);
 
         $this->actingAs($admin)
-            ->get(route('cursos.calificaciones.entregar', $curso->id))
+            ->put(route('cursos.calificaciones.entregar', $curso->id))
             ->assertRedirect(route('cursos.show', $curso->id))
             ->assertSessionHas('error', 'Solo se pueden entregar calificaciones que el instructor ya subió.');
         $this->assertSame(0, (int) $curso->fresh()->estado_calificacion);
 
         $this->actingAs($instructorUser)
-            ->get(route('instructor.calificaciones.subir', $curso->id))
+            ->put(route('instructor.calificaciones.subir', $curso->id))
             ->assertRedirect(route('instructor.cursos.show', $curso->id));
         $this->assertSame(1, (int) $curso->fresh()->estado_calificacion);
 
         $this->actingAs($admin)
-            ->get(route('cursos.calificaciones.entregar', $curso->id))
+            ->put(route('cursos.calificaciones.entregar', $curso->id))
             ->assertRedirect(route('cursos.show', $curso->id));
         $this->assertSame(2, (int) $curso->fresh()->estado_calificacion);
 
         $this->actingAs($admin)
-            ->get(route('cursos.calificaciones.devolver', $curso->id))
+            ->put(route('cursos.calificaciones.devolver', $curso->id))
             ->assertRedirect(route('cursos.show', $curso->id))
             ->assertSessionHas('error', 'Solo se pueden devolver calificaciones subidas por el instructor.');
         $this->assertSame(2, (int) $curso->fresh()->estado_calificacion);
 
         $curso->update(['estado_calificacion' => 1]);
         $this->actingAs($admin)
-            ->get(route('cursos.calificaciones.devolver', $curso->id))
+            ->put(route('cursos.calificaciones.devolver', $curso->id))
             ->assertRedirect(route('cursos.show', $curso->id));
         $this->assertSame(0, (int) $curso->fresh()->estado_calificacion);
     }

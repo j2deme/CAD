@@ -57,8 +57,8 @@ class RenombresRutasTest extends TestCase
             'cursos.disponibles.index' => ['GET', 'cursos/disponibles'],
             'cursos.estadisticas.index' => ['GET', 'cursos/estadisticas'],
             'cursos.estadisticas.show' => ['GET', 'cursos/estadisticas/{anio}'],
-            'cursos.calificaciones.entregar' => ['GET', 'cursos/{curso}/calificaciones/entregar'],
-            'cursos.calificaciones.devolver' => ['GET', 'cursos/{curso}/calificaciones/devolver'],
+            'cursos.calificaciones.entregar' => ['PUT', 'cursos/{curso}/calificaciones/entregar'],
+            'cursos.calificaciones.devolver' => ['PUT', 'cursos/{curso}/calificaciones/devolver'],
             'cursos.pdf' => ['GET', 'cursos/{curso}/pdf'],
             'cursos.constancias.show' => ['GET', 'cursos/{curso}/constancias/{participante}'],
             'cursos.reconocimientos.instructor' => ['GET', 'cursos/{curso}/reconocimientos/instructor/{instructor}'],
@@ -101,7 +101,7 @@ class RenombresRutasTest extends TestCase
             'instructor.cursos.show' => ['GET', 'instructor/cursos/{curso}'],
             'instructor.calificaciones.edit' => ['GET', 'instructor/calificaciones/{inscripcion}/edit'],
             'instructor.calificaciones.update' => ['PUT', 'instructor/calificaciones/{inscripcion}'],
-            'instructor.calificaciones.subir' => ['GET', 'instructor/cursos/{curso}/calificaciones/subir'],
+            'instructor.calificaciones.subir' => ['PUT', 'instructor/cursos/{curso}/calificaciones/subir'],
         ];
 
         foreach ($esperadas as $nombre => [$metodo, $uri]) {

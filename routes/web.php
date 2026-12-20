@@ -49,6 +49,7 @@ Route::middleware('auth')->group(function () {
     // Encuesta
     Route::get('/encuestas/{curso}', [EncuestaController::class, 'formulario'])->name('encuestas.formulario');
     Route::post('/encuestas', [EncuestaController::class, 'store'])->name('encuestas.store');
+    Route::get('/encuestas/{curso}/resultados', [EncuestaController::class, 'resultados'])->name('encuestas.resultados');
 
     // Cursos participantes
     Route::get('/cursos/disponibles', [CursoController::class, 'docente_index'])->name('cursos.disponibles.index');
@@ -84,8 +85,8 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
     Route::put('/cursos/{curso}/iniciar', [CursoController::class, 'iniciar_curso'])->name('cursos.iniciar');
     Route::delete('/cursos/{curso}', [CursoController::class, 'destroy'])->name('cursos.destroy');
 
-    Route::get('/cursos/{curso}/calificaciones/entregar', [CursoController::class, 'entregar_calificaciones'])->name('cursos.calificaciones.entregar');
-    Route::get('/cursos/{curso}/calificaciones/devolver', [CursoController::class, 'devolver_calificaciones'])->name('cursos.calificaciones.devolver');
+    Route::put('/cursos/{curso}/calificaciones/entregar', [CursoController::class, 'entregar_calificaciones'])->name('cursos.calificaciones.entregar');
+    Route::put('/cursos/{curso}/calificaciones/devolver', [CursoController::class, 'devolver_calificaciones'])->name('cursos.calificaciones.devolver');
 
     Route::get('/cursos/{curso}/pdf', [CursoController::class, 'generarPDF'])->name('cursos.pdf');
     Route::get('/cursos/estadisticas', [CursoController::class, 'estadisticas_index'])->name('cursos.estadisticas.index');
@@ -94,10 +95,6 @@ Route::middleware(['auth', 'role:admin,CAD'])->group(function (){
     // Constancias de Cursos
     Route::get('/cursos/{curso}/constancias/{participante}', [ConstanciaCursoController::class, 'generarPDF'])->name('cursos.constancias.show');
     Route::get('/cursos/{curso}/reconocimientos/instructor/{instructor}', [ConstanciaCursoController::class, 'generarReconocimientoInstructor'])->name('cursos.reconocimientos.instructor');
-
-
-    //Encuesta
-    Route::get('/encuestas/{curso}/resultados', [EncuestaController::class, 'resultados'])->name('encuestas.resultados');
 });
 
 Route::middleware(['auth', 'role:Jefe departamento'])->group(function (){
@@ -140,7 +137,7 @@ Route::middleware(['auth', 'role:Instructor'])->group(function (){
     Route::get('/instructor/cursos/{curso}', [InstructorController::class, 'show'])->name('instructor.cursos.show');
     Route::get('/instructor/calificaciones/{inscripcion}/edit', [InstructorController::class, 'edit'])->name('instructor.calificaciones.edit');
     Route::put('/instructor/calificaciones/{inscripcion}', [InstructorController::class, 'update'])->name('instructor.calificaciones.update');
-    Route::get('/instructor/cursos/{curso}/calificaciones/subir', [InstructorController::class, 'subir_calificaciones'])->name('instructor.calificaciones.subir');
+    Route::put('/instructor/cursos/{curso}/calificaciones/subir', [InstructorController::class, 'subir_calificaciones'])->name('instructor.calificaciones.subir');
     Route::post('/cursos/{curso}/ficha-tecnica', [InstructorController::class, 'subir_fichatecnica'])->name('cursos.ficha_tecnica.store');
 });
 

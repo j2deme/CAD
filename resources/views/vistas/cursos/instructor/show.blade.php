@@ -333,8 +333,9 @@
             <div class="mt-4 text-center">
                 @if ($curso->estado_calificacion == 0 && $curso->estatus == 0)
                     @if ($estatus_usuario == 1)
-                        <form action="{{ route('instructor.calificaciones.subir', $curso->id) }}" method="GET" style="display: inline;">
+                        <form action="{{ route('instructor.calificaciones.subir', $curso->id) }}" method="POST" style="display: inline;">
                             @csrf
+                            @method('PUT')
                             <button type="submit"
                                     class="btn btn-lg fw-bold"
                                     style="background-color: #10b981; color: white; padding: 15px 30px; font-size: 16px; border-radius: 10px; border: none; box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3); transition: all 0.3s ease;"

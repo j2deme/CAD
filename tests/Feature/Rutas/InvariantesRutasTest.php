@@ -13,6 +13,32 @@ use Tests\TestCase;
  */
 class InvariantesRutasTest extends TestCase
 {
+    public function test_las_rutas_propias_siguen_la_convencion_de_nombres_y_parametros(): void
+    {
+        $parametrosPermitidos = [
+            'anio', 'curso', 'departamento', 'diplomado', 'hash', 'id', 'inscripcion',
+            'instructor', 'modulo', 'numero', 'participante', 'periodo', 'registro',
+            'solicitud', 'tipo', 'token', 'usuario',
+        ];
+
+        foreach (Route::getRoutes() as $ruta) {
+            $uri = $ruta->uri();
+            if (str_starts_with($uri, '_ignition/') || str_starts_with($uri, 'sanctum/')) {
+                continue;
+            }
+            if ($ruta->getName() !== null) {
+                $this->assertMatchesRegularExpression(
+                    '/^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*$/',
+                    $ruta->getName(),
+                    "Nombre de ruta fuera de convención: {$ruta->getName()}"
+                );
+            }
+            foreach ($ruta->parameterNames() as $parametro) {
+                $this->assertContains($parametro, $parametrosPermitidos, "Parámetro no documentado en {$uri}");
+            }
+        }
+    }
+
     public function test_los_nombres_de_ruta_son_unicos(): void
     {
         $nombres = [];
