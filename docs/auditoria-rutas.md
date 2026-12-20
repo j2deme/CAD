@@ -23,9 +23,9 @@ De las 130 rutas propias, **127 tienen nombre y 3 no**: `POST /login`, `POST /co
 
 | Método | Rutas propias |
 |---|---:|
-| GET (incluye HEAD) | 78 |
+| GET (incluye HEAD) | 75 |
 | POST | 22 |
-| PUT | 18 |
+| PUT | 21 |
 | PUT\|PATCH | 2 |
 | PATCH | 1 |
 | DELETE | 9 |
@@ -51,8 +51,8 @@ La columna de referencias es una búsqueda estática: expande comodines como `ro
 - **Nombres legacy:** 0. Los 88 nombres `legacy.*` y sus 81 URIs únicas se retiraron en la fase 3 junto con 51 métodos públicos `*Legacy` y 5 helpers privados `redirectLegacy`.
 - **Duplicados por método + URI:** 0. La declaración duplicada de `GET /Cursos`, detectada en la auditoría original, se eliminó en la fase 0.
 - **Parámetros distintos:** 17 (`anio`, `curso`, `departamento`, `diplomado`, `hash`, `id`, `inscripcion`, `instructor`, `modulo`, `numero`, `participante`, `periodo`, `registro`, `solicitud`, `tipo`, `token`, `usuario`).
-- **Referencias internas:** la navegación usa nombres de ruta; se encontraron 415 llamadas literales únicas a `route()`/`routeIs()` (382 `route()`, 33 `routeIs()`) en 96 archivos. Al expandir los comodines `routeIs('área.*')`, el CSV asocia 464 referencias ruta→llamada.
-- **Rutas con nombre sin referencia literal:** solo `password.reset`, `verification.notice` y `verification.verify`. Son flujos de framework/correo y se conservan congelados. También quedan sin referencia literal los tres nombres ausentes (`POST /login`, `POST /confirm-password` y `GET /api/user`) por ser contratos de framework o fuera de alcance.
+- **Referencias internas:** la navegación usa nombres de ruta; se encontraron 523 llamadas literales únicas a `route()`/`routeIs()` (490 `route()`, 33 `routeIs()`) en 106 archivos. Al expandir los comodines `routeIs('área.*')`, el CSV asocia 573 referencias ruta→llamada.
+- **Rutas con nombre sin referencia literal:** solo `password.reset` y `verification.verify`. Son flujos de framework/correo y se conservan congelados. También quedan sin referencia literal los tres nombres ausentes (`POST /login`, `POST /confirm-password` y `GET /api/user`) por ser contratos de framework o fuera de alcance.
 
 ### Convenciones de nombres y URIs
 
@@ -74,7 +74,7 @@ La suite `tests/Feature/Rutas` queda como red de seguridad de la transición:
 
 - `InvariantesRutasTest`: nombres únicos, sin duplicados método+URI, cero URIs con mayúsculas, rutas públicas/de autenticación presentes y ninguna ruta `dashboard`.
 - `ReferenciasRutasTest`: toda referencia literal a `route()`/`routeIs()` apunta a una ruta o patrón existente y el código no usa los nombres renombrados.
-- `RenombresRutasTest`: los nombres canónicos conservan método y URI esperados; los nombres anteriores siguen sin estar registrados y el mapa histórico apunta a rutas existentes.
+- `RenombresRutasTest`: los nombres canónicos conservan método y URI esperados; las acciones de calificaciones usan `PUT`, los nombres anteriores siguen sin estar registrados y el mapa histórico apunta a rutas existentes.
 - `RutasRetiradasTest`: no existe ningún nombre `legacy.*`, ninguna URI retirada reaparece y las URLs antiguas de muestra responden 404.
 - `RutasCanonicasTest`: las acciones canónicas de activar/desactivar usuarios y de negar/eliminar solicitudes funcionan con sus roles.
 - `HumoModulosTest`: las páginas públicas y los módulos principales responden con sesión administrativa.
@@ -82,7 +82,7 @@ La suite `tests/Feature/Rutas` queda como red de seguridad de la transición:
 
 ## Deuda externa a las rutas
 
-La suite completa queda en **190 pruebas aprobadas y 1952 aserciones**, sin fallos. Las antiguas pruebas heredadas de Breeze (`EmailVerificationTest`, `RegistrationTest` y `ProfileTest`) se actualizaron a la aplicación real: esquema con `email_verified_at` y `datos_generales.nombre`, registro público deshabilitado con alta autenticada para administración/CAD y verificación de correo rehabilitada. Las pruebas nuevas cubren archivo de solicitudes, origen DNC “Otro”, escenarios operativos de seeders y primeras validaciones de catálogos y transiciones.
+La suite completa queda en **219 pruebas aprobadas y 2279 aserciones**, sin fallos. Las antiguas pruebas heredadas de Breeze (`EmailVerificationTest`, `RegistrationTest` y `ProfileTest`) se actualizaron a la aplicación real: esquema con `email_verified_at` y `datos_generales.nombre`, registro público deshabilitado con alta autenticada para administración/CAD y verificación de correo rehabilitada. Las pruebas nuevas cubren archivo de solicitudes, origen DNC “Otro”, escenarios operativos de seeders, catálogos y transiciones, vínculo DNC→curso, cuentas inactivas y semántica de encuestas y jefatura.
 
 ## Lectura final
 

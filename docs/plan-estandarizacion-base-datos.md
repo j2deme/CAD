@@ -1,6 +1,8 @@
 # Plan propuesto de estandarización de nomenclatura de base de datos
 
-**Estado:** estrategia general aprobada; veintitrés cambios aplicados y validados, incluidos los renombres de datos en SQLite y MariaDB, la normalización de modelos, archivos lógicos, verificación de correo, seeders separados con escenarios realistas, el detalle obligatorio para el origen DNC “Otro” y las primeras validaciones semánticas. La propuesta en bloque de [aclaraciones-vocabulario.md](aclaraciones-vocabulario.md) fue aprobada el 2026-12-18; se continúa por proceso.
+> **Cierre de preproducción:** el estado final, las decisiones del 19 de diciembre, la validación del vínculo DNC→curso y las condiciones de despliegue se documentan en [cierre-preproduccion.md](cierre-preproduccion.md).
+
+**Estado:** estrategia general aprobada; veintitrés cambios aplicados y validados, incluidos los renombres de datos en SQLite y MariaDB, la normalización de modelos, archivos lógicos, verificación de correo, seeders separados con escenarios realistas, el detalle obligatorio para el origen DNC “Otro” y las validaciones semánticas. El cierre del 2026-12-19 añade el vínculo reversible DNC→curso, el bloqueo de cuentas inactivas y la validación aislada del esquema completo. La propuesta en bloque de [aclaraciones-vocabulario.md](aclaraciones-vocabulario.md) fue aprobada el 2026-12-18; se continúa por proceso.
 
 **Línea base:** [auditoria-nomenclatura-base-datos.md](auditoria-nomenclatura-base-datos.md) y [diccionario de datos MySQL](diccionario-datos.md).
 
@@ -462,7 +464,7 @@ Validación realizada:
 
 1. **SQLite aislada:** `InstalacionSeedersTest` cubre instalación limpia con cuenta administrativa, rol, datos generales, departamento y participante; idempotencia de la siembra; ausencia de datos demo; creación determinista de pruebas; rechazo de `PruebasSeeder` fuera de testing y de `DemoSeeder` fuera de local.
 2. **Suite completa:** 190 pruebas y 1952 aserciones aprobadas en el cierre de este lote.
-3. **Pendiente de aprobación semántica:** [`aclaraciones-vocabulario.md`](aclaraciones-vocabulario.md), sección 0 (propuesta en bloque).
+3. **Aprobación semántica:** registrada en [`aclaraciones-vocabulario.md`](aclaraciones-vocabulario.md), sección 0; implementación y pruebas progresivas por proceso.
 
 ## Vigésimo segundo cambio de negocio (detalle obligatorio del origen DNC “Otro”)
 
@@ -480,7 +482,7 @@ Validación realizada:
 
 1. **SQLite aislada:** prueba de guardado de detalle, validación condicional y reversibilidad sin pérdida de solicitudes; suite de seeders verifica escenarios deterministas.
 2. **MariaDB local:** columna `origen_otro` aplicada como migración 52; Excel de referencia permanece local y no se integra a Git.
-3. **Pruebas completas:** actualizar el total final tras ejecutar el corte de esta entrega.
+3. **Pruebas completas:** el corte de este lote fue de 190 pruebas y 1952 aserciones; el cierre posterior se registra separadamente.
 
 ## Vigésimo tercer cambio de negocio (catálogos y transiciones semánticas)
 
@@ -496,7 +498,20 @@ Implementación progresiva de las reglas aprobadas en la sección 0 de `aclaraci
 Validación realizada:
 
 1. **SQLite aislada:** pruebas específicas de `DuracionCursoHttpTest`, `RelacionDiplomadoHttpTest`, `SolicitudesArchivoHttpTest`, `CapacitacionExternaUsuarioTest` y `EstadoCalificacionesCursoHttpTest`.
-2. **Suite completa:** 190 pruebas aprobadas y 1952 aserciones, sin fallos.
+2. **Suite completa:** en el corte de este lote se aprobaron 190 pruebas y 1952 aserciones, sin fallos.
+
+## Vigésimo cuarto cambio de negocio y cierre de preproducción (2026-12-19)
+
+- **Vínculo DNC→curso:** `2026_12_19_000000_add_solicitud_curso_id_to_cursos.php` añade `cursos.solicitud_curso_id` nullable, único y con FK `ON DELETE SET NULL`. El alta del curso guarda vínculo, instructores y estatus `2` en una transacción con bloqueo; se rechazan solicitudes negadas, archivadas o ya vinculadas. `SolicitarCursoController::negar` solo actúa sobre solicitudes pendientes. Los registros históricos sin vínculo comprobado permanecen en `NULL`.
+- **Reversión:** `down()` cubre SQLite y MariaDB. Elimina columna, índice y clave foránea conservando cursos y solicitudes, pero pierde los vínculos almacenados; en datos reales requiere respaldo y autorización.
+- **MariaDB 11.8.9 aislada:** se aplicaron las 53 migraciones desde cero y se sembró la instalación base dos veces conservando una sola cuenta y su contraseña; `DemoSeeder` y `PruebasSeeder` se ejecutaron dos veces cada uno en bases separadas. El esquema limpio tiene 24 tablas, 236 columnas, 70 entradas de índices y 29 claves foráneas. La base local `cad` conserva 24 tablas, 235 columnas, 69 entradas de índices, 28 claves foráneas y 52 migraciones; la 53 está pendiente allí de forma deliberada.
+- **Actualización y semántica SQL:** una copia histórica aislada con 52 migraciones y datos de ejemplo actualizó a 53 conservando 2 cursos y 4 solicitudes. Se comprobaron en MariaDB el rechazo de duplicados y de FK inexistentes, la conservación del curso con vínculo nulo al eliminar la solicitud, el rollback de la 53 y su reaplicación.
+- **Cuentas inactivas:** `VerificarCuentaActiva` bloquea sesiones web y tokens API de cuentas inactivas, y `LoginRequest` exige `estatus = 1`; recuperación y verificación no reactivan la cuenta.
+- **Encuestas y jefatura:** la participación se cuenta como Sí/No sin alterar la acreditación; la consulta de resultados se autoriza a coordinación, jefatura vigente del departamento del curso e instructores; cada departamento conserva una sola jefatura vigente.
+- **Cuenta inicial:** `INITIAL_ADMIN_EMAIL` e `INITIAL_ADMIN_PASSWORD` se configuran fuera de Git; se exige contraseña de al menos 12 caracteres para crearla. La siembra no cambia contraseñas existentes ni convierte silenciosamente en administrador a una cuenta sin ese rol.
+- **Diplomados externos:** administración puede seguir registrando ofertas externas para control institucional en Diplomados. La capacitación externa individual con evidencia y folio es un flujo separado; no existe enlace automático entre ambos.
+- **Validación final:** suite completa con 219 pruebas aprobadas y 2279 aserciones en SQLite; `php -l` en todos los PHP modificados, `route:cache`/`route:clear`, `view:cache`/`view:clear` y `git diff --check` exitosos. El YAML de CI se validó localmente.
+- **Pendiente de despliegue:** aplicar la migración 53 en la base destino con respaldo y autorización; configurar correo y credenciales iniciales únicas fuera de Git; ejecutar por primera vez el workflow remoto en GitHub Actions antes de considerarlo validado. El Excel de referencia continúa local y excluido de Git.
 
 ## Criterio de aceptación global
 

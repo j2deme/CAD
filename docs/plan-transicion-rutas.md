@@ -1,5 +1,7 @@
 # Plan de transición de rutas
 
+> **Cierre de preproducción:** los cambios de métodos HTTP, guardarraíles y validaciones finales se documentan en [cierre-preproduccion.md](cierre-preproduccion.md).
+
 **Estado:** fases 0 a 3 cerradas y fase 4 en vigor como revisión continua. La fase 0 no cambió nombres ni URLs visibles; la fase 3 retiró los aliases legacy tras confirmar que la plataforma nunca estuvo en producción.  
 **Línea base:** [`auditoria-rutas.md`](auditoria-rutas.md) e [`inventario-rutas.csv`](inventario-rutas.csv), corte final del 18 de diciembre de 2026 (línea base original del 5 de diciembre de 2026).  
 **Alcance:** rutas web y API propias de la aplicación. Quedan fuera las rutas de infraestructura de Ignition y Sanctum.
@@ -37,8 +39,8 @@ La auditoría original del 5 de diciembre registró 138 rutas propias, 142 en `r
 | Aliases de URI retirados | 81 URIs únicas (88 nombres) |
 | Pares de alias `externa.*` / `capacitacionesext.*` | 0 (retirados) |
 | Nombres de parámetro distintos | 17 |
-| Llamadas literales a `route()` / `routeIs()` | 415 en 96 archivos |
-| Rutas con nombre sin referencia literal | 3 (`password.reset`, `verification.notice`, `verification.verify`) |
+| Llamadas literales a `route()` / `routeIs()` | 523 en 106 archivos |
+| Rutas con nombre sin referencia literal | 2 (`password.reset`, `verification.verify`) |
 | Comparaciones `routeIs('dashboard')` sin ruta | 0 |
 
 ### 1.2 Estado de ejecución
@@ -187,7 +189,7 @@ Las rutas no listadas conservan su nombre actual. La columna “compatibilidad�
 | `instructor.update` | `instructor.calificaciones.update` | Alias temporal. |
 | `instructor.subir_calificacion` | `instructor.calificaciones.subir` | Alias temporal. |
 
-**Nota funcional:** `admin.entregar_calificacion`, `admin.devolver_calificacion` e `instructor.subir_calificacion` son GET que modifican estado. No se corrigen en esta transición para no mezclar contratos; se registran como deuda funcional para un cambio posterior a POST/PUT.
+**Deuda funcional resuelta el 2026-12-19:** las rutas canónicas de entregar, devolver y subir calificaciones usan `PUT`, con formularios POST, `@method('PUT')` y CSRF. Las URI permanecen iguales; GET no modifica el estado.
 
 **Aplicado en el lote 2a:** se renombraron `iniciar_cursos.update`, `terminar_cursos.update`, `curso_participante.store`, `curso_participante.destroy`, `cursos_cursando.index`, `cursos_terminados.index`, `cursos_terminados.show`, `cursos_disponibles.index`, `cursos_estadisticas.index`, `cursos_estadisticas.show`, `admin.entregar_calificacion`, `admin.devolver_calificacion`, `curso.pdf`, `curso.constancia`, `curso.reconocimiento.instructor` y `curso.subir_fichatecnica`, conservando URIs y métodos. `docente_cursos.index` se conserva hasta la fase 2, porque `/CursosDocente` debe redirigir a `/cursos/disponibles` y no puede compartir nombre con esa ruta.
 
@@ -207,7 +209,7 @@ Las rutas no listadas conservan su nombre actual. La columna “compatibilidad�
 
 **Aplicado en el lote 3:** se renombraron `admin_solicitarcursos.index`, `negar_solicitud.update`, `solicitarcursos.show`, `solicitarcursos.create`, `solicitarcursos.store`, `jefe_solicitarcursos.index` y `solicitarcursos.destroy`, conservando URIs y métodos.
 
-**Cierre de fase 3 para `solicitudes.destroy`:** se retiró únicamente el alias `legacy.solicitudes.destroy`. La ruta canónica `DELETE /solicitudes/{solicitud}` (`SolicitarCursoController@destroy`) se conserva y está probada en `Tests\Feature\Rutas\RutasCanonicasTest`: sirve para que un jefe de departamento elimine una solicitud propia y el controlador valida la propiedad. El botón histórico de la vista `vistas/DNC/jefe_departamento/index.blade.php` desapareció en `ce81364` al añadirse el buscador y hoy ninguna vista o script invoca la ruta; si se decide retirar como deuda funcional, debe hacerse en un cambio de negocio aparte tras confirmar que no hay uso manual o externo.
+**Cierre de fase 3 para `solicitudes.destroy`:** se retiró el alias y se conservó la ruta canónica. La interfaz recuperada permite eliminar pendientes propias y archivar negadas; las aceptadas quedan bloqueadas. `SolicitudesArchivoHttpTest` cubre esas reglas.
 
 ### 4.4 Diplomados
 
@@ -313,12 +315,12 @@ Estas son las URIs que cambiaron en la normalización Nivel A. Las rutas que sol
 | `/curso/{curso_id}/constancia/{participante_id}` | `/cursos/{curso}/constancias/{participante}` | Redirección 301. |
 | `/curso/{curso_id}/reconocimiento-instructor/{instructor_id}` | `/cursos/{curso}/reconocimientos/instructor/{instructor}` | Redirección 301. |
 | `/curso/{curso_id}/subir-ficha-tecnica` | `/cursos/{curso}/ficha-tecnica` | Alias de misma acción (POST). |
-| `/admin/entregar-calificacion/{id}` | `/cursos/{curso}/calificaciones/entregar` | Redirección 301; la acción con efecto en GET queda como deuda funcional. |
-| `/admin/devolver-calificacion/{id}` | `/cursos/{curso}/calificaciones/devolver` | Redirección 301; la acción con efecto en GET queda como deuda funcional. |
+| `/admin/entregar-calificacion/{id}` | `/cursos/{curso}/calificaciones/entregar` | Redirección 301; la ruta canónica usa `PUT` desde el 2026-12-19 y `GET` no modifica estado. |
+| `/admin/devolver-calificacion/{id}` | `/cursos/{curso}/calificaciones/devolver` | Redirección 301; la ruta canónica usa `PUT` desde el 2026-12-19 y `GET` no modifica estado. |
 | `/instructor/curso/{id}` | `/instructor/cursos/{curso}` | Redirección 301. |
 | `/instructor/calificar/{id}` | `/instructor/calificaciones/{inscripcion}/edit` | Redirección 301. |
 | `/instructor/calificar/{cursos_participante}` | `/instructor/calificaciones/{inscripcion}` | Alias de misma acción (PUT). |
-| `/instructor/subir-calificacion/{id}` | `/instructor/cursos/{curso}/calificaciones/subir` | Redirección 301; la acción con efecto en GET queda como deuda funcional. |
+| `/instructor/subir-calificacion/{id}` | `/instructor/cursos/{curso}/calificaciones/subir` | Redirección 301; la ruta canónica usa `PUT` desde el 2026-12-19 y `GET` no modifica estado. |
 | `/diplomados/oferta` | `/diplomados/ofertas` | Redirección 301. |
 | `/diplomados/diplomados` | `/diplomados/gestion` | Redirección 301 para GET; alias para POST/PUT/DELETE. |
 | `/diplomados/diplomados/crear` | `/diplomados/gestion/create` | Redirección 301. |
@@ -375,7 +377,7 @@ La tabla registra la clasificación de la auditoría inicial y su resolución al
 
 | Ruta | Nombre | Resolución |
 |---|---|---|
-| `DELETE /SolicitarCursos/{id}` | `solicitarcursos.destroy` | El alias se retiró en la fase 3. La ruta canónica `DELETE /solicitudes/{solicitud}` (`solicitudes.destroy`) se conserva para que un jefe de departamento elimine una solicitud propia; el botón histórico se perdió en `ce81364` y hoy no hay UI que la invoque. Su retiro, si se decide, es deuda funcional aparte. |
+| `DELETE /SolicitarCursos/{id}` | `solicitarcursos.destroy` | El alias se retiró en la fase 3. La ruta canónica `DELETE /solicitudes/{solicitud}` (`solicitudes.destroy`) se conserva para que un jefe de departamento elimine una solicitud propia; la interfaz recuperada ofrece `Eliminar` en pendientes propias y `Archivar` en negadas propias, y bloquea las aceptadas. `SolicitudesArchivoHttpTest` y `RutasCanonicasTest` cubren la ruta y sus reglas. |
 | `GET /capacitacionesext` | `capacitacionesext.index` | Alias retirado en fase 3. |
 | `PUT /capacitacionesext/actualizar-folio/{id}` | `capacitacionesext.actualizarFolio` | Alias retirado en fase 3. |
 | `PUT /capacitacionesext/actualizar-status/{id}` | `capacitacionesext.actualizarStatus` | Alias retirado en fase 3. |
@@ -609,7 +611,7 @@ Tareas:
 - Actualizar `docs/auditoria-rutas.md` y `docs/inventario-rutas.csv`.
 - Actualizar la documentación operativa y los escenarios BDD afectados.
 
-**Ejecutado:** se retiraron los 88 aliases `legacy.*` (81 URIs únicas), los 51 métodos públicos `*Legacy` y los 5 helpers privados `redirectLegacy`; se eliminó `AutorizacionAliasLegacyTest` y se sustituyó `CompatibilidadFaseDosTest` por `RutasCanonicasTest` y `RutasRetiradasTest`; `InvariantesRutasTest` pasó a exigir cero URIs con mayúsculas y se retiró la fixture de línea base. El inventario final tiene 130 rutas propias (134 con infraestructura), 0 nombres `legacy.*`, 0 URIs con mayúsculas y 0 duplicados. `php artisan route:cache` y `route:clear` funcionan en el contenedor; al cierre del lote semántico del 2026-12-18 la suite completa tiene 190 pruebas aprobadas y 1952 aserciones, una vez actualizadas las pruebas Breeze a la aplicación real.
+**Ejecutado:** se retiraron los 88 aliases `legacy.*` (81 URIs únicas), los 51 métodos públicos `*Legacy` y los 5 helpers privados `redirectLegacy`; se eliminó `AutorizacionAliasLegacyTest` y se sustituyó `CompatibilidadFaseDosTest` por `RutasCanonicasTest` y `RutasRetiradasTest`; `InvariantesRutasTest` pasó a exigir cero URIs con mayúsculas y se retiró la fixture de línea base. El inventario final tiene 130 rutas propias (134 con infraestructura), 0 nombres `legacy.*`, 0 URIs con mayúsculas y 0 duplicados. `php artisan route:cache` y `route:clear` funcionan en el contenedor; al cierre del lote semántico del 2026-12-18 la suite completa tenía 190 pruebas aprobadas y 1952 aserciones, y al cierre de preproducción del 2026-12-19 queda en 219 pruebas aprobadas y 2279 aserciones, una vez actualizadas las pruebas Breeze a la aplicación real.
 
 **Criterio de cierre:** no quedan aliases sin justificación; el inventario refleja el estado final; las pruebas pasan.
 
@@ -621,7 +623,7 @@ Tareas:
 - Prueba de convención de nombres (regex) y de parámetros.
 - Prueba de referencias estáticas.
 - Snapshot de rutas críticas.
-- `route:cache` en CI (una vez eliminados los closures).
+- CI: `.github/workflows/validacion.yml` ejecuta la suite, `route:cache` y caché de vistas. Su YAML se validó localmente; la primera ejecución remota en GitHub Actions sigue pendiente.
 - Regeneración periódica de la auditoría.
 
 ## 9. Pruebas y validación
@@ -651,7 +653,7 @@ php artisan route:clear
 
 `route:cache` se valida dentro del contenedor (`docker compose exec -T app php artisan route:cache`), donde sí existe `DOMDocument` y los permisos de `storage/logs`. En el host puede fallar por esas carencias; no debe asumirse que el fallo local es del código.
 
-Las pruebas de rutas se ejecutan contra SQLite en memoria. La suite completa todavía incluye pruebas legacy de Auth/Profile que no corresponden a este esquema; para el criterio de fase 0 se usa:
+Las pruebas de rutas se ejecutan contra SQLite en memoria. Las pruebas Auth/Profile se actualizaron al esquema actual; para ejecutar exclusivamente los guardarraíles de rutas se usa:
 
 ```bash
 docker compose exec -T app php artisan test tests/Feature/Rutas

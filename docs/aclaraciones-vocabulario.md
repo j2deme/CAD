@@ -76,8 +76,9 @@ Los siguientes dominios y significados quedaron aprobados. Los valores numérico
 
 ## 2. Reglas operativas aprobadas
 
-- **DNC:** es el instrumento de Detección de Necesidades de Capacitación. La jefatura crea la solicitud individual; coordinación la atiende al registrar el curso correspondiente.
-- **Identificadores:** el curso interno requiere número de registro. La capacitación externa (curso o diplomado) puede recibir folio en su flujo de registro y validación. No se usan ambos términos como sinónimos.
+- **DNC:** es el instrumento de Detección de Necesidades de Capacitación. La jefatura crea la solicitud individual; coordinación la atiende al registrar el curso correspondiente. Una solicitud se vincula como máximo a un curso y cada curso a una sola solicitud; los registros históricos sin vínculo comprobado permanecen sin asignar y no se infieren por nombre.
+- **Identificadores:** el curso interno requiere número de registro. La capacitación externa individual (curso o diplomado) puede recibir folio en su flujo de revisión.
+- **Diplomados externos:** el módulo Diplomados también conserva el tipo `Externo`: administración registra ofertas de otras instituciones para control y estadísticas institucionales. Es distinto del expediente individual de Capacitación externa; actualmente no existe una vinculación automática entre ambos registros.
 - **Catálogos de curso/diplomado:** los valores de `tipo` y `clase` se interpretan según la entidad, como consta en la sección 0.3. Se mantienen los nombres de columna existentes.
 - **Estados:** los dominios y las transiciones oficiales están en la matriz de la sección 1. Las validaciones en controladores se incorporan de forma progresiva; no se reescriben estados históricos automáticamente.
 - **Origen DNC:** los valores permitidos son los del catálogo de la sección 0.3. “Otro” requiere texto adicional en `origen_otro`; el detalle se conserva junto a la solicitud.
