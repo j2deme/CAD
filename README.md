@@ -2,6 +2,15 @@
 
 Sistema para gestión de capacitaciones internas, externas y diplomados desarrollado en Laravel.
 
+## Documentación técnica
+
+La documentación del repositorio está indexada en [`docs/README.md`](docs/README.md). Puntos de entrada principales:
+
+- [Arquitectura](docs/arquitectura.md): stack, módulos, roles, flujos y deuda técnica.
+- [Desarrollo y CI](docs/desarrollo.md): entorno, seeders, pruebas, GitHub Actions y checklist previo al push.
+- [API](docs/api.md): contrato de la API Sanctum y cómo extenderla.
+- [Decisiones](docs/decisiones.md): registro de decisiones y pendientes.
+
 ## Documentación operativa
 
 Con una sesión activa, la sección **Documentación** presenta el mapa operativo por actores, recorridos de navegación y procesos de la plataforma, con diagramas y escenarios descriptivos. Se puede acceder desde los menús principales o en `/documentacion`.
