@@ -2,7 +2,22 @@ name: Validación
 
 on:
   push:
+    paths-ignore:
+      - 'docs/**'
+      - 'redesign/**'
+      - '**/*.md'
+      - '*.xlsx'
   pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - 'redesign/**'
+      - '**/*.md'
+      - '*.xlsx'
+
+# Un push nuevo sobre la misma rama cancela la ejecución anterior.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -10,17 +25,25 @@ permissions:
 jobs:
   pruebas:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: pdo_sqlite, pdo_mysql, mbstring, dom, gd, zip, intl
+          extensions: pdo_sqlite, pdo_mysql, mbstring, dom, gd, zip, intl, bcmath, curl, fileinfo, xml, tokenizer, openssl, exif
           coverage: none
       - uses: actions/setup-node@v4
         with:
           node-version: '18'
           cache: npm
+      - name: Cache de Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-
       - run: cp .env.example .env
       - run: composer install --prefer-dist --no-interaction --no-progress
       - run: npm ci
@@ -34,7 +57,9 @@ jobs:
 
   mariadb:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
+      fail-fast: false
       matrix:
         escenario: [base, pruebas]
     services:
@@ -67,8 +92,15 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          extensions: pdo_mysql, mbstring, dom, gd, zip, intl
+          extensions: pdo_mysql, mbstring, dom, gd, zip, intl, bcmath, curl, fileinfo, xml, tokenizer, openssl, exif
           coverage: none
+      - name: Cache de Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-
       - run: cp .env.example .env
       - run: composer install --prefer-dist --no-interaction --no-progress
       - run: php artisan key:generate --force
