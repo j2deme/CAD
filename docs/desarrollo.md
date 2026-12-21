@@ -114,7 +114,7 @@ Ambos escenarios usan `APP_ENV` distinto (`local` / `testing`) y credenciales in
 5. Revisar que `package-lock.json` y `composer.lock` estén sincronizados con sus manifiestos.
 6. Confirmar que no se cuelan `.env`, credenciales ni el Excel.
 
-> El primer run remoto del workflow sigue pendiente de ejecutarse y revisarse; hasta entonces el CI solo está validado localmente (ver [cierre-preproduccion.md](cierre-preproduccion.md)).
+> El primer run remoto se validó el 2026-12-21 (run `50914872762`): los tres jobs pasaron. El run inicial del mismo día falló por el bloqueo de malware de Composer sobre `laravel-lang/*`, resuelto al retirar esa dependencia (D-20 en [decisiones.md](decisiones.md)).
 
 ## Convenciones del proyecto
 

@@ -30,13 +30,13 @@ Añadir una fila al final con: identificador corto, fecha, decisión en una o do
 | D-18 | 2026-12-21 | El CI omite cambios solo documentales (`docs/**`, `redesign/**`, `*.md`, `*.xlsx`), cancela ejecuciones superadas por rama y fija extensiones PHP requeridas por el lock. | vigente | `.github/workflows/validacion.yml` |
 | D-19 | 2026-12-21 | La documentación técnica del repositorio se centraliza en `docs/` (arquitectura, desarrollo, API y decisiones) además de los planes existentes. | vigente | `docs/README.md` |
 | D-20 | 2026-12-21 | Retirar `laravel-lang/common` de las dependencias de desarrollo: las traducciones ya están publicadas en `lang/` y los paquetes `laravel-lang/*` fueron marcados por el ataque de cadena de suministro de mayo de 2026; Composer 2.10 los bloquea por malware. El `vendor` local se verificó sin `helpers.php` ni `autoload.files`, por lo que no hubo compromiso. | vigente | `composer.json`, `composer.lock` |
+| D-21 | 2026-12-21 | Primer run remoto del workflow validado: tres jobs en verde (run `50914872762`). El run inicial falló por el bloqueo de malware de Composer sobre `laravel-lang/*`, resuelto con D-20. | vigente | `.github/workflows/validacion.yml` |
 
 ## Decisiones pendientes
 
 | ID | Tema | Estado | Fuente |
 |---|---|---|---|
 | P-01 | Aplicar la migración 53 en la base destino con respaldo y autorización. | pendiente | `docs/cierre-preproduccion.md` |
-| P-02 | Ejecutar por primera vez el workflow remoto y revisar resultados. | pendiente | `.github/workflows/validacion.yml` |
 | P-03 | Definir credenciales reales de correo en el entorno destino. | pendiente | `.env.example`, `docs/cierre-preproduccion.md` |
 | P-04 | Identidad visual del rediseño: paleta secundaria/semántica, tipografía (Google Sans vs Figtree), familia de iconos y vocabulario UX. | pendiente | `redesign/plan-de-accion.md` |
 | P-05 | Cuenta/entorno administrativo de prueba verificado para auditoría de pantallas y accesibilidad. | pendiente | `redesign/README.md` |

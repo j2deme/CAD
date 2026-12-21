@@ -1,6 +1,6 @@
 # Cierre de preproducción: rutas, base de datos y autenticación
 
-**Corte:** 2026-12-19. **Estado:** implementación y validaciones locales completadas; cambios organizados en commits separados por lote. La base local `cad` recibió la migración 53 con autorización del usuario y coincide con el esquema limpio validado, conservando sus datos de prueba. El despliegue en otros entornos requiere aplicar la migración 53 con respaldo y autorización, configurar credenciales iniciales fuera de Git y ejecutar por primera vez el workflow remoto de CI.
+**Corte:** 2026-12-19. **Estado:** implementación y validaciones locales completadas; cambios organizados en commits separados por lote. La base local `cad` recibió la migración 53 con autorización del usuario y coincide con el esquema limpio validado, conservando sus datos de prueba. El workflow remoto de CI se validó el 2026-12-21 (run `50914872762`, tres jobs en verde). El despliegue en otros entornos requiere aplicar la migración 53 con respaldo y autorización y configurar credenciales iniciales fuera de Git.
 
 ## Decisiones confirmadas
 
@@ -18,7 +18,7 @@
 - `tests/Feature/BaseDatos/EstadoCalificacionesCursoHttpTest.php` comprueba que `GET` no modifica el estado y que las transiciones usan `PUT`.
 - `InvariantesRutasTest` y `RenombresRutasTest` conservan la verificación de nombres, parámetros y contratos de rutas. `docs/inventario-rutas.csv` se regeneró desde las referencias literales actuales.
 - La consulta de resultados de encuesta quedó disponible para la coordinación, la jefatura vigente del departamento del curso y sus instructores; la autorización se comprueba en el controlador. La participación de encuesta se contabiliza como Sí/No sin alterar la acreditación, y cada departamento conserva una sola jefatura vigente. Se añadió `SemanticaEncuestasJefaturaTest`.
-- `.github/workflows/validacion.yml` ejecuta la suite SQLite, cachés y trabajos MariaDB provisionales aislados. El YAML se validó localmente; **la primera ejecución remota en GitHub Actions sigue pendiente** y no debe darse por validada hasta completarla.
+- `.github/workflows/validacion.yml` ejecuta la suite SQLite, cachés y trabajos MariaDB aislados. El YAML se validó localmente y **la primera ejecución remota se completó el 2026-12-21 (run `50914872762`, commit `220ca0c`) con los tres jobs en verde**. La ejecución inicial del mismo día falló porque Composer 2.10 bloqueó `laravel-lang/*` por el reporte de malware de mayo de 2026; se retiró esa dependencia de desarrollo (ver `decisiones.md`, D-20).
 
 ### Base de datos e instalación
 
@@ -51,4 +51,4 @@
 1. Respaldar la base destino y obtener autorización explícita antes de aplicar la 53.ª migración; valorar que un rollback posterior pierde los vínculos DNC→curso guardados.
 2. Definir `INITIAL_ADMIN_EMAIL` e `INITIAL_ADMIN_PASSWORD` fuera de Git solo durante la instalación inicial, retirar la contraseña del entorno tras sembrar y ejecutar `config:clear` antes de regenerar la caché de configuración.
 3. Configurar correo para verificación y recuperación de contraseña.
-4. Ejecutar el workflow remoto al menos una vez y revisar sus resultados antes de considerarlo evidencia de CI.
+4. Mantener el workflow remoto en verde en cada push; el primer run validado fue el 2026-12-21 (run `50914872762`, tres jobs correctos).

@@ -623,7 +623,7 @@ Tareas:
 - Prueba de convención de nombres (regex) y de parámetros.
 - Prueba de referencias estáticas.
 - Snapshot de rutas críticas.
-- CI: `.github/workflows/validacion.yml` ejecuta la suite, `route:cache` y caché de vistas. Su YAML se validó localmente; la primera ejecución remota en GitHub Actions sigue pendiente.
+- CI: `.github/workflows/validacion.yml` ejecuta la suite, `route:cache` y caché de vistas. Su YAML se validó localmente y el primer run remoto se completó el 2026-12-21 (run `50914872762`, tres jobs en verde).
 - Regeneración periódica de la auditoría.
 
 ## 9. Pruebas y validación

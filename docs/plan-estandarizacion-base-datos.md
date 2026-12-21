@@ -511,7 +511,7 @@ Validación realizada:
 - **Cuenta inicial:** `INITIAL_ADMIN_EMAIL` e `INITIAL_ADMIN_PASSWORD` se configuran fuera de Git; se exige contraseña de al menos 12 caracteres para crearla. La siembra no cambia contraseñas existentes ni convierte silenciosamente en administrador a una cuenta sin ese rol.
 - **Diplomados externos:** administración puede seguir registrando ofertas externas para control institucional en Diplomados. La capacitación externa individual con evidencia y folio es un flujo separado; no existe enlace automático entre ambos.
 - **Validación final:** suite completa con 219 pruebas aprobadas y 2279 aserciones en SQLite; `php -l` en todos los PHP modificados, `route:cache`/`route:clear`, `view:cache`/`view:clear` y `git diff --check` exitosos. El YAML de CI se validó localmente.
-- **Pendiente de despliegue:** aplicar la migración 53 en la base destino con respaldo y autorización; configurar correo y credenciales iniciales únicas fuera de Git; ejecutar por primera vez el workflow remoto en GitHub Actions antes de considerarlo validado. El Excel de referencia continúa local y excluido de Git.
+- **Pendiente de despliegue:** aplicar la migración 53 en la base destino con respaldo y autorización; configurar correo y credenciales iniciales únicas fuera de Git. El workflow remoto en GitHub Actions ya se validó el 2026-12-21 (run `50914872762`, tres jobs en verde). El Excel de referencia continúa local y excluido de Git.
 
 ## Criterio de aceptación global
 
