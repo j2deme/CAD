@@ -29,6 +29,7 @@ Añadir una fila al final con: identificador corto, fecha, decisión en una o do
 | D-17 | 2026-12-19 | La documentación operativa de la app vive en `config/operational-documentation.php` + `features/actual`; toda ruta web de negocio debe estar asociada a un proceso documentado. | vigente | `app/Http/Controllers/DocumentacionController.php`, `tests/Feature/DocumentacionTest.php` |
 | D-18 | 2026-12-21 | El CI omite cambios solo documentales (`docs/**`, `redesign/**`, `*.md`, `*.xlsx`), cancela ejecuciones superadas por rama y fija extensiones PHP requeridas por el lock. | vigente | `.github/workflows/validacion.yml` |
 | D-19 | 2026-12-21 | La documentación técnica del repositorio se centraliza en `docs/` (arquitectura, desarrollo, API y decisiones) además de los planes existentes. | vigente | `docs/README.md` |
+| D-20 | 2026-12-21 | Retirar `laravel-lang/common` de las dependencias de desarrollo: las traducciones ya están publicadas en `lang/` y los paquetes `laravel-lang/*` fueron marcados por el ataque de cadena de suministro de mayo de 2026; Composer 2.10 los bloquea por malware. El `vendor` local se verificó sin `helpers.php` ni `autoload.files`, por lo que no hubo compromiso. | vigente | `composer.json`, `composer.lock` |
 
 ## Decisiones pendientes
 
