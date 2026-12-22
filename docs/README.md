@@ -37,6 +37,7 @@ Guardarraíl en código: `config/rutas-compatibilidad.php` conserva el mapa de r
 | Documento | Para qué sirve |
 |---|---|
 | [README raíz](../README.md) | Instalación, requisitos y comandos básicos. |
+| [Despliegue](despliegue.md) | Runbook de instalación limpia en producción con Docker y base nueva `CAD`. |
 | [Cierre de preproducción](cierre-preproduccion.md) | Decisiones finales, validaciones y condiciones para desplegar. |
 | [Documentación operativa en la app](../config/operational-documentation.php) | Mapa de actores, recorridos y procesos que se muestra en `/documentacion`. |
 | `features/actual/*.feature` | Escenarios descriptivos del comportamiento actual; se muestran en la página de Documentación. |

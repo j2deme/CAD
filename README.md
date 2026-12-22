@@ -9,6 +9,7 @@ La documentación del repositorio está indexada en [`docs/README.md`](docs/READ
 - [Arquitectura](docs/arquitectura.md): stack, módulos, roles, flujos y deuda técnica.
 - [Desarrollo y CI](docs/desarrollo.md): entorno, seeders, pruebas, GitHub Actions y checklist previo al push.
 - [API](docs/api.md): contrato de la API Sanctum y cómo extenderla.
+- [Despliegue](docs/despliegue.md): runbook de instalación limpia en producción con Docker.
 - [Decisiones](docs/decisiones.md): registro de decisiones y pendientes.
 
 ## Documentación operativa
